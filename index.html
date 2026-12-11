@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup พรรณนารา</title>
+<meta name="claude:search" content="ม็อกอัปเว็บแอประบบบริหารร้านนวด ธีมพรรณนารา นวดเพื่อสุขภาพ ภาษาไทย คลิกดูได้ทุกหน้า: แดชบอร์ด คิววันนี้ ปฏิทินนัดแยกผู้ให้บริการและห้องเตียง ลูกค้าและสมาชิก คอร์สแพ็กเกจ หน้าคิดเงิน ค่ามือ สต๊อก รายงาน และตั้งค่า พร้อมหน้าจอแอปพนักงานและจองผ่าน LINE ในกรอบมือถือ ใช้ข้อมูลตัวอย่าง ไม่ต่อระบบหลังบ้าน โทนชมพูบัวเข้มกับสีทอง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Chonburi&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE calm working tool for a busy front desk: plain Thai labels, numbers first
+   IDEA the shop's day sheet and cash drawer, turned into one screen per job
+   PICTURE each screen's working thing (queue board, calendar lanes, bill) is the picture
+   COLOUR warm white ground, deep lotus-plum rail, gold accent, clay for warnings
+   TYPE Chonburi shop name, Anuphan headings + IBM Plex Sans Thai text; LAYOUT green side rail, top bar, content up to 1320px */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f4,#191215);--card:light-dark(#ffffff,#22181c);--ink:light-dark(#2a1a20,#f2e9ec);--mute:light-dark(#6a5560,#bba8b0);--g:light-dark(#7a3b4e,#b0607a);--gd:#3d2430;--g2:light-dark(#f6e8ec,#33212a);--y:#c9973f;--y2:light-dark(#f8efdc,#33280f);--yi:light-dark(#7d5a14,#efcb85);--r:light-dark(#b8432b,#f08a72);--r2:light-dark(#fbe9e4,#2e1a15);--b:light-dark(#2d5f8f,#8db8e3);--b2:light-dark(#e5eef7,#172636);--line:light-dark(#eadde2,#3a2a31);--soft:light-dark(#f4eef0,#2a1f24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ttl{font-family:Anuphan,"IBM Plex Sans Thai",sans-serif;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,32px);font-weight:700}h2{font-size:19px;font-weight:600}h3{font-size:16px;font-weight:600}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--gd);color:#f0e3e8;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px 16px;font:700 18px Anuphan,sans-serif;color:#fff}
+.logo i{width:40px;height:40px;border-radius:50%;background:#f8efdc;display:grid;place-items:center;flex:none}.logo i svg{width:28px;height:28px}.logo .bn{font:400 20px Chonburi,Anuphan,serif;letter-spacing:.01em}
+.logo small{display:block;font:500 12px "IBM Plex Sans Thai";color:#cfb3bf}
+.rail .grp{font-size:12px;color:#c2a2b0;padding:14px 10px 4px}
+.rail a{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 10px;border-radius:10px;color:#f0e3e8;text-decoration:none;font-weight:500}
+.rail a:hover{background:#ffffff14}.rail a.on{background:#fff;color:var(--gd)}
+.rail a .pill{margin-left:auto}
+svg.i{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(2.5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.srch{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:42px;background:var(--bg);max-width:460px}
+.srch input{border:0;background:none;outline:0;width:100%;font-size:15px}
+.who{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 14px Anuphan;background:var(--g2);color:var(--g);flex:none}
+.main{padding:22px max(2.5vw,16px) 60px;max-width:1360px;width:100%}
+.hd{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.hd .sub{color:var(--mute);font-size:14px;margin-top:4px}.hd .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}.btn.y{background:var(--y);border-color:var(--y);color:#1d1406}
+.btn.s{min-height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card>h2,.card>.ch{margin-bottom:12px}.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ch .r{margin-left:auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.kpi .l{color:var(--mute);font-size:13px}.kpi .v{font:700 28px/1.2 Anuphan;margin-top:4px;white-space:nowrap}.kpi .d{font-size:13px;margin-top:2px}
+.up{color:var(--g)}:root[data-theme=dark] .up{color:#e8a9bb}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .up{color:#e8a9bb}}
+.dn{color:var(--r)}.mute{color:var(--mute)}.sm{font-size:13px}.nw{white-space:nowrap}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.pill.g{background:var(--g2);color:var(--g)}.pill.y{background:var(--y2);color:var(--yi)}.pill.r{background:var(--r2);color:var(--r)}.pill.b{background:var(--b2);color:var(--b)}
+.rail .pill{background:var(--y);color:#1d1406}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}th.num{text-align:right}
+.scroll{overflow-x:auto}
+.list{display:flex;flex-direction:column}.li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.li .t{font:600 15px Anuphan;width:52px;flex:none}.li .x{flex:1}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--y2);font-size:14px}.alert.r{background:var(--r2)}.alert.g{background:var(--g2)}
+.alert svg{margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:230px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--mute)}
+.bars i{display:block;width:100%;max-width:34px;background:var(--g);border-radius:6px 6px 0 0}.bars i.now{background:var(--y)}
+.hrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.hrow .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.hrow .tr i{display:block;height:100%;background:var(--g);border-radius:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
+.tabs button.on{color:var(--ink);border-color:var(--y)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);padding:0 14px;min-height:38px;cursor:pointer;font-weight:600}.seg button.on{background:var(--g);color:#fff}
+/* calendar */
+.cal{position:relative;overflow-x:auto}
+.calin{min-width:900px}
+.cal .hrs{display:grid;grid-template-columns:150px repeat(11,minmax(0,1fr));font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.cal .hrs span{padding:6px 0 6px 4px;border-left:1px solid var(--line)}
+.lanerow{display:grid;grid-template-columns:150px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.lanerow .who2{padding:10px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.lanerow .who2 small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.lane{position:relative;height:64px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/11 - 1px),var(--line) calc(100%/11 - 1px) calc(100%/11))}
+.lane .off{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px)}
+.blk{position:absolute;top:6px;bottom:6px;border-radius:8px;padding:4px 8px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;border:1px solid transparent;text-align:left;color:#2a1a20}
+.blk b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blk span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-ok{background:#f3dde4;border-color:#d9a7b6}.k-in{background:#fde7c2;border-color:#e8b866}.k-done{background:#ebe6e8;border-color:#d4cacd;color:#54484d}.k-wait{background:#fff;border:1px dashed #8a9a91;color:#3f4f46}.k-ns{background:#fbe0d9;border-color:#e3a291;color:#7a2a18}
+.nowl{position:absolute;top:0;bottom:0;width:2px;background:var(--r);z-index:2;pointer-events:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+/* queue board */
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.bed{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:4px;min-height:120px}
+.bed.busy{background:var(--y2);border-color:#e8b866}.bed.free{background:var(--g2)}.bed.clean{background:var(--soft)}
+.bed .n{font:600 15px Anuphan;display:flex;justify-content:space-between}.meter{height:6px;border-radius:3px;background:#0000001a;overflow:hidden;margin-top:auto}.meter i{display:block;height:100%;background:var(--y)}
+.rot{display:flex;flex-direction:column;gap:8px}.rot .li{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rot .q{font:700 18px Anuphan;width:28px;color:var(--mute)}
+/* customer */
+.prof{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.prof .av{width:64px;height:64px;font-size:24px}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 12px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.course{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dots i{width:16px;height:16px;border-radius:50%;background:var(--g)}.dots i.u{background:var(--soft);border:1px solid var(--line)}
+/* pos */
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .x small{display:block;color:var(--mute);font-size:13px}
+.tot{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}.tot.big{font:700 26px Anuphan;padding-top:10px;border-top:1px solid var(--line);margin-top:6px}
+.pay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pay button{min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:13px}
+.pay button.on{border:2px solid var(--g);background:var(--g2)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--g)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.fld input,.fld select,.fld textarea{font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;background:var(--card)}
+/* settings */
+.set{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}.snav{display:flex;flex-direction:column;gap:2px}.snav button{text-align:left;border:0;background:none;padding:0 12px;min-height:42px;border-radius:10px;cursor:pointer;font-weight:500}.snav button.on{background:var(--g2);color:var(--g);font-weight:600}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--g);position:relative;flex:none;display:inline-block}.tog::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff}.tog.off{background:#b9c4be}.tog.off::after{right:auto;left:3px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row .x{flex:1}
+/* modal */
+.ov{position:fixed;inset:0;background:#0b1410a6;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:20;overflow:auto}.ov.on{display:flex}
+.mod{background:var(--card);border-radius:16px;width:min(560px,100%);padding:20px;display:flex;flex-direction:column;gap:14px}
+.mod .ch .x{margin-left:auto}
+.rcpt{font-size:14px;background:#fff;color:#2a1a20;border:1px dashed #b9c4be;border-radius:8px;padding:18px;font-variant-numeric:tabular-nums}
+.rcpt .c{text-align:center}.rcpt .tot{font-size:14px}.rcpt .tot.big{font-size:20px}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 20px}
+.pcap{font:600 15px Anuphan;margin-bottom:8px}.pcap small{display:block;font:400 13px "IBM Plex Sans Thai";color:var(--mute)}
+.ph{width:300px;max-width:100%;background:#1e1217;border-radius:36px;padding:10px;margin:0 auto}
+.scr{background:#fff;color:#2a1a20;border-radius:27px;overflow:hidden;height:600px;display:flex;flex-direction:column;font-size:13px}
+.ah{padding:16px 16px 10px;border-bottom:1px solid #efe3e7}.ah b{font:700 17px Anuphan;display:block}.ah span{color:#6a5560}
+.ah.ln{background:#06c755;color:#fff;border:0}.ah.ln span{color:#e5fbe9}
+.sbody{padding:12px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;flex:1}
+.pc{border:1px solid #efe3e7;border-radius:12px;padding:10px 12px}.pc.hl{border:2px solid #7a3b4e;background:#f8eef1}
+.pbtn{margin-top:auto;background:#7a3b4e;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:600}.pbtn.ln{background:#06c755}
+.tabbar{display:flex;border-top:1px solid #efe3e7;font-size:11px;color:#6b7a71}.tabbar span{flex:1;text-align:center;padding:8px 0}.tabbar span.on{color:#7a3b4e;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.slots span{border:1px solid #d9e2dc;border-radius:8px;text-align:center;padding:7px 0}.slots span.on{background:#06c755;color:#fff;border-color:#06c755}.slots span.x{color:#b5bfb9;text-decoration:line-through}
+.bubble{background:#f1f3f2;border-radius:14px;padding:10px 12px;align-self:flex-start;max-width:90%}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.g12,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px}.rail .grp,.logo small{display:none}.logo{padding:0 8px}.rail a{flex:none}.set{grid-template-columns:minmax(0,1fr)}.snav{flex-direction:row;overflow-x:auto}.snav button{flex:none}.top{position:static}}
+@media(max-width:600px){.g4,.g2{grid-template-columns:minmax(0,1fr)}.pay{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.view{animation:f .18s ease-out}@keyframes f{from{opacity:.4;transform:translateY(4px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M7 10h4M7 14h7M17 6V4"/></symbol>
+<symbol id="i-pos" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v4M12 17.5v.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+</svg>
+
+<div class="app">
+<nav class="rail" aria-label="เมนูหลัก">
+  <div class="logo"><i><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#7a3b4e"><path d="M16 5c3 4 3 10 0 15-3-5-3-11 0-15z"/><path d="M6 11c5 1 8 5 10 9-5 0-9-3-10-9z" opacity=".75"/><path d="M26 11c-5 1-8 5-10 9 5 0 9-3 10-9z" opacity=".75"/></g><path d="M5 23c4 2 18 2 22 0" stroke="#c9973f" stroke-width="2" fill="none" stroke-linecap="round"/></svg></i><div><span class="bn">พรรณนารา</span><small>Phannara Health Massage</small></div></div>
+  <div class="grp">งานประจำวัน</div>
+  <a href="#dashboard" data-r="dashboard"><svg class="i"><use href="#i-home"/></svg>ภาพรวม</a>
+  <a href="#queue" data-r="queue"><svg class="i"><use href="#i-q"/></svg>คิววันนี้<span class="pill">3 รอ</span></a>
+  <a href="#calendar" data-r="calendar"><svg class="i"><use href="#i-cal"/></svg>ตารางนัด</a>
+  <a href="#pos" data-r="pos"><svg class="i"><use href="#i-pos"/></svg>คิดเงิน</a>
+  <div class="grp">ลูกค้าและการขาย</div>
+  <a href="#customers" data-r="customers"><svg class="i"><use href="#i-user"/></svg>ลูกค้า / สมาชิก</a>
+  <a href="#courses" data-r="courses"><svg class="i"><use href="#i-tick"/></svg>คอร์ส / แพ็กเกจ</a>
+  <div class="grp">หลังร้าน</div>
+  <a href="#commission" data-r="commission"><svg class="i"><use href="#i-hand"/></svg>ค่ามือ</a>
+  <a href="#stock" data-r="stock"><svg class="i"><use href="#i-box"/></svg>สต๊อก</a>
+  <a href="#reports" data-r="reports"><svg class="i"><use href="#i-chart"/></svg>รายงาน</a>
+  <a href="#setup" data-r="setup"><svg class="i"><use href="#i-gear"/></svg>ตั้งค่า</a>
+  <div class="grp">หน้าจออื่น</div>
+  <a href="#mobile" data-r="mobile"><svg class="i"><use href="#i-phone"/></svg>แอปพนักงาน / LINE</a>
+</nav>
+<div>
+  <header class="top">
+    <label class="srch"><svg class="i"><use href="#i-search"/></svg><input id="gs" placeholder="ค้นหาลูกค้า: เบอร์โทร ชื่อ ชื่อเล่น รหัสสมาชิก" aria-label="ค้นหาลูกค้า"></label>
+    <select class="btn s" aria-label="สาขา"><option>สาขาหลัก</option><option>สาขา 2</option></select>
+    <span class="pill y">Mockup · ข้อมูลตัวอย่าง</span>
+    <div class="who"><svg class="i"><use href="#i-bell"/></svg><span class="av">ก</span><div>คุณกาญจนา<br><span class="mute sm">ผู้จัดการ</span></div></div>
+  </header>
+  <main class="main" id="view"></main>
+</div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="mod" id="mod"></div></div>
+
+<script>
+{
+const I=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const baht=n=>'฿'+n.toLocaleString('th-TH');
+const staff=[
+ {n:'พี่จันทร์',l:'อาวุโส',sh:'10:00–20:00',a:'จ'},{n:'พี่ต้อม',l:'อาวุโส',sh:'10:00–20:00',a:'ต'},{n:'น้องแพร',l:'ทั่วไป',sh:'12:00–21:00',a:'พ'},
+ {n:'น้องมิว',l:'ทั่วไป',sh:'10:00–19:00',a:'ม'},{n:'พี่นิด',l:'ทั่วไป',sh:'14:00–21:00',a:'น'},{n:'พี่แดง',l:'ฝึกงาน',sh:'ลาวันนี้',a:'ด'}];
+const res=['เตียง 1','เตียง 2','เตียง 3','เตียง 4','ห้อง VIP','ห้องคู่ A','เก้าอี้เท้า 1','เก้าอี้เท้า 2'];
+// s staff, r resource, t start hour, d minutes, k status
+const appt=[
+ {s:0,r:4,t:10,d:90,c:'คุณสมศรี',v:'นวดไทย 90',k:'done',q:1,co:1},{s:0,r:0,t:12,d:60,c:'คุณวิทย์',v:'นวดน้ำมัน 60',k:'done'},{s:0,r:4,t:13.5,d:120,c:'คุณสมศรี ใจดี',v:'นวดไทย 90 + ประคบ',k:'in',q:1,co:1},{s:0,r:0,t:16,d:90,c:'คุณเอ',v:'นวดน้ำมัน 90',k:'ok',q:1},{s:0,r:4,t:18,d:60,c:'Ms. Lin',v:'นวดไทย 60',k:'ok'},
+ {s:1,r:1,t:10.5,d:60,c:'คุณบอย',v:'นวดคอบ่าไหล่',k:'done'},{s:1,r:5,t:13,d:90,c:'คุณต่อ + คุณนก',v:'นวดคู่ 90',k:'in'},{s:1,r:1,t:15,d:60,c:'Walk-in',v:'นวดไทย 60',k:'wait'},{s:1,r:1,t:17,d:120,c:'คุณพงษ์',v:'นวดไทย 120',k:'ok',co:1},
+ {s:2,r:6,t:12,d:60,c:'คุณจอย',v:'นวดเท้า 60',k:'ns'},{s:2,r:5,t:13,d:90,c:'คุณต่อ + คุณนก',v:'นวดคู่ 90',k:'in'},{s:2,r:2,t:15.5,d:90,c:'คุณมายด์',v:'อโรมา 90',k:'ok',q:1},{s:2,r:2,t:18.5,d:60,c:'คุณเจ',v:'นวดไทย 60',k:'ok'},
+ {s:3,r:7,t:10,d:45,c:'คุณแอน',v:'นวดเท้า 45',k:'done'},{s:3,r:3,t:11.5,d:60,c:'คุณปู',v:'นวดไทย 60',k:'done',co:1},{s:3,r:3,t:14,d:60,c:'คุณนัท',v:'นวดน้ำมัน 60',k:'in'},{s:3,r:7,t:16,d:60,c:'คุณเก่ง',v:'นวดเท้า 60',k:'ok'},
+ {s:4,r:2,t:14,d:60,c:'คุณฝน',v:'คอบ่าไหล่ 30+เท้า',k:'ok'},{s:4,r:3,t:16.5,d:90,c:'คุณโอ๋',v:'นวดไทย 90',k:'ok',co:1},{s:4,r:6,t:19,d:60,c:'คุณบี',v:'นวดเท้า 60',k:'ok'},{s:-1,r:2,t:19.5,d:90,c:'คุณกิ๊ฟ',v:'นวดไทย 90',k:'ok'}];
+const sn=s=>s<0?'ยังไม่ระบุ':staff[s].n;
+const kName={ok:'ยืนยันแล้ว',in:'กำลังให้บริการ',done:'เสร็จแล้ว',wait:'รอเช็กอิน',ns:'ไม่มาตามนัด'};
+const NOW=14.6; // 14:36
+const hh=t=>{const h=Math.floor(t),m=Math.round((t-h)*60);return h+':'+String(m).padStart(2,'0')};
+const pct=t=>((t-10)/11*100).toFixed(2)+'%';
+let calMode='staff',setTab=0,payM=['PromptPay'],useCourse=true,tabCust=0;
+
+const V={};
+V.dashboard=()=>`
+<div class="hd"><div><h1>ภาพรวมวันนี้</h1><p class="sub">พุธ 9 ธ.ค. 2569 · อัปเดต 14:36 · สาขาหลัก</p></div>
+<div class="acts"><a class="btn" href="#queue">${I('plus')}รับ walk-in</a><a class="btn p" href="#calendar">${I('cal')}จองนัดใหม่</a></div></div>
+<div class="grid g4">
+ <div class="card kpi"><div class="l">ยอดขายวันนี้</div><div class="v">฿18,450</div><div class="d up">+12% จากพุธที่แล้ว</div></div>
+ <div class="card kpi"><div class="l">ลูกค้าวันนี้</div><div class="v">32 คน</div><div class="d mute">ใหม่ 5 · กลับมา 27</div></div>
+ <div class="card kpi"><div class="l">คิวที่เหลือวันนี้</div><div class="v">11 คิว</div><div class="d mute">ถึงคิวสุดท้าย 20:00</div></div>
+ <div class="card kpi"><div class="l">เตียงว่างตอนนี้</div><div class="v">3 / 8</div><div class="d dn">ไม่มาตามนัด 1 คิว</div></div>
+</div>
+<div class="grid g21" style="margin-top:14px">
+ <div class="card"><div class="ch"><h2>ยอดขายรายชั่วโมง</h2><span class="r mute sm">บาท · แท่งสีเหลือง = ชั่วโมงนี้</span></div>
+  <div class="bars">${[[10,1200],[11,2100],[12,2650],[13,3900],[14,2400],[15,0],[16,0],[17,0],[18,0],[19,0],[20,0]].map(([h,v],i)=>`<div><span>${v?(v/1000).toFixed(1)+'k':''}</span><i class="${h==14?'now':''}" style="height:${v/4000*100}%"></i><span>${h}</span></div>`).join('')}</div>
+  <p class="note">นัดที่จองไว้หลัง 15:00 คาดว่าจะเพิ่มอีกประมาณ ฿7,900</p></div>
+ <div class="card"><h2>ต้องดูแล</h2><div class="list" style="gap:8px">
+  <div class="alert r">${I('warn')}<div><b>คุณสมศรี ใจดี</b> แพ้น้ำมันยูคาลิปตัส · ห้ามนวดเข่าขวา<br><span class="sm">อยู่ห้อง VIP กับพี่จันทร์</span></div></div>
+  <div class="alert">${I('tick')}<div>คอร์สใกล้หมดอายุใน 30 วัน <b>5 คน</b><br><a class="sm" href="#courses">ส่งเตือนทาง LINE</a></div></div>
+  <div class="alert">${I('box')}<div>น้ำมันอโรมา ลาเวนเดอร์ เหลือ <b>2 ขวด</b> (ต่ำกว่าจุดสั่งซื้อ)</div></div>
+  <div class="alert g">${I('bell')}<div>ลูกค้ากดยืนยันนัดผ่าน LINE แล้ว 9 จาก 11 คิว</div></div>
+ </div></div>
+</div>
+<div class="grid g3" style="margin-top:14px">
+ <div class="card"><div class="ch"><h2>คิวถัดไป</h2><a class="r sm" href="#calendar">ดูตาราง</a></div><div class="list">
+  ${appt.filter(a=>a.t>NOW).sort((a,b)=>a.t-b.t).slice(0,5).map(a=>`<div class="li"><span class="t">${hh(a.t)}</span><div class="x"><b>${a.c}</b><div class="sm mute">${a.v} · ${sn(a.s)} · ${res[a.r]}</div></div>${a.q?'<span class="pill b">request</span>':''}</div>`).join('')}</div></div>
+ <div class="card"><h2>บริการขายดีวันนี้</h2>${[['นวดไทย',14],['นวดน้ำมัน / อโรมา',8],['นวดเท้า',6],['คอบ่าไหล่',3],['นวดคู่',1]].map(([n,v])=>`<div class="hrow"><span>${n}</span><span class="tr"><i style="width:${v/14*100}%"></i></span><span class="num">${v}</span></div>`).join('')}</div>
+ <div class="card"><h2>ช่องทางชำระวันนี้</h2>${[['PromptPay',8650],['เงินสด',4300],['ตัดคอร์ส',3500],['บัตรเครดิต',1400],['โอน',600]].map(([n,v])=>`<div class="hrow"><span>${n}</span><span class="tr"><i style="width:${v/8650*100}%;background:var(--y)"></i></span><span class="num">${baht(v)}</span></div>`).join('')}<p class="note">ตัดคอร์สไม่นับเป็นเงินเข้าวันนี้ (รับเงินไปตอนขายคอร์สแล้ว)</p></div>
+</div>`;
+
+V.queue=()=>{
+ const beds=[[0,'free'],[1,'busy','คุณบอย→Walk-in รอ',0],[2,'free'],[3,'busy','คุณนัท · น้องมิว',38,22],[4,'busy','คุณสมศรี · พี่จันทร์',55,64],[5,'busy','คุณต่อ+คุณนก · คู่',75,22],[6,'clean','เก็บห้อง 5 นาที'],[7,'free']];
+ return `<div class="hd"><div><h1>คิววันนี้</h1><p class="sub">หน้าเคาน์เตอร์ · รับ walk-in และดูห้อง/เตียงแบบเรียลไทม์</p></div><div class="acts"><button class="btn p" data-m="walkin">${I('plus')}รับลูกค้า walk-in</button></div></div>
+<div class="grid g21">
+ <div class="card"><div class="ch"><h2>ห้อง / เตียง ตอนนี้</h2><span class="r legend"><span><i style="background:var(--g2)"></i>ว่าง</span><span><i style="background:var(--y2)"></i>ใช้งาน</span><span><i style="background:var(--soft)"></i>เก็บห้อง</span></span></div>
+  <div class="beds">${beds.map(([i,k,t,p,m])=>`<div class="bed ${k}"><div class="n">${res[i]}<span class="pill ${k=='free'?'g':k=='busy'?'y':''}">${k=='free'?'ว่าง':k=='busy'?(m?'เหลือ '+m+' น.':'รอ'):'เก็บห้อง'}</span></div><div class="sm">${t||'พร้อมรับลูกค้า'}</div>${k=='busy'&&p?`<div class="meter"><i style="width:${p}%"></i></div>`:''}${k=='free'?`<button class="btn s" data-m="walkin" style="margin-top:auto">ใช้เตียงนี้</button>`:''}</div>`).join('')}</div></div>
+ <div class="card"><div class="ch"><h2>คิวเวียน</h2><span class="r pill">กติกา: เช็กอินก่อนได้ก่อน</span></div>
+  <div class="rot">${[[3,'ว่าง 18 นาที','g'],[4,'เข้ากะ 14:00 · ยังไม่มีลูกค้า','g'],[1,'จบคิว 14:30 · มีนัด 15:00','y'],[2,'ให้บริการ เหลือ 22 นาที',''],[0,'ให้บริการ เหลือ 64 นาที',''],[5,'ลาวันนี้','']].map(([s,t,c],i)=>`<div class="li"><span class="q">${i+1}</span><span class="av">${staff[s].a}</span><div class="x"><b>${staff[s].n}</b><div class="sm mute">${t}</div></div>${c?`<span class="pill ${c}">${c=='g'?'ว่าง':'ใกล้ว่าง'}</span>`:''}</div>`).join('')}</div>
+  <p class="note">จบงานแล้วกลับไปท้ายคิว · คนที่ลูกค้าขอตัว (request) ไม่ถูกดึงไปรับ walk-in และได้ค่ามือพิเศษ</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h2>รายการรอเช็กอินและกำลังให้บริการ</h2><div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ลูกค้า</th><th>บริการ</th><th>ผู้ให้บริการ</th><th>ห้อง/เตียง</th><th>สถานะ</th><th></th></tr></thead><tbody>
+ ${appt.filter(a=>a.k=='in'||a.k=='wait'||a.k=='ns').map(a=>`<tr><td class="nw">${hh(a.t)}</td><td><b>${a.c}</b></td><td>${a.v}${a.co?' <span class="pill g">คอร์ส</span>':''}</td><td>${sn(a.s)}${a.q?' <span class="pill b">request</span>':''}</td><td>${res[a.r]}</td><td><span class="pill ${a.k=='in'?'y':a.k=='ns'?'r':''}">${kName[a.k]}</span></td><td>${a.k=='in'?`<a class="btn s p" href="#pos">จบบริการ / คิดเงิน</a>`:a.k=='wait'?`<button class="btn s">เช็กอิน</button>`:`<button class="btn s">ตัดคอร์สตามกติกา</button>`}</td></tr>`).join('')}
+</tbody></table></div></div>`};
+
+V.calendar=()=>{
+ const lanes=calMode=='staff'?staff.map((s,i)=>({h:`<span class="av">${s.a}</span><div>${s.n}<small>${s.sh}</small></div>`,f:a=>a.s==i,off:s.sh=='ลาวันนี้'?[[10,21]]:s.sh.startsWith('12')?[[10,12]]:s.sh.startsWith('14')?[[10,14]]:s.sh.endsWith('19:00')?[[19,21]]:[[20,21]]})).concat([{h:`<span class="av">?</span><div>ยังไม่ระบุ<small>จองล่วงหน้า รอจัดคน</small></div>`,f:a=>a.s<0,off:[]}]):res.map((r,i)=>({h:`<div>${r}<small>${i<4?'ห้องรวม':i==5?'2 เตียง':i>5?'นวดเท้า':'ห้องเดี่ยว'}</small></div>`,f:a=>a.r==i,off:[]}));
+ return `<div class="hd"><div><h1>ตารางนัด</h1><p class="sub">พุธ 9 ธ.ค. 2569 · คลิกที่นัดเพื่อดูรายละเอียด</p></div>
+<div class="acts"><div class="seg" role="group" aria-label="มุมมอง"><button data-cal="staff" class="${calMode=='staff'?'on':''}">ตามผู้ให้บริการ</button><button data-cal="room" class="${calMode=='room'?'on':''}">ตามห้อง/เตียง</button></div><div class="seg"><button class="on">วัน</button><button>สัปดาห์</button></div><button class="btn p" data-m="book">${I('plus')}จองนัด</button></div></div>
+<div class="card" style="padding:0"><div class="cal"><div class="calin">
+ <div class="hrs"><span style="border:0"></span>${Array.from({length:11},(_,i)=>`<span>${10+i}:00</span>`).join('')}</div>
+ ${lanes.map(L=>`<div class="lanerow"><div class="who2">${L.h}</div><div class="lane">${L.off.map(([a,b])=>`<div class="off" style="left:${pct(a)};width:${(b-a)/11*100}%"></div>`).join('')}<div class="nowl" style="left:${pct(NOW)}"></div>
+ ${appt.filter(L.f).map(a=>`<button class="blk k-${a.k}" style="left:calc(${pct(a.t)} + 2px);width:calc(${(a.d/60/11*100).toFixed(2)}% - 4px)" data-m="appt" data-i="${appt.indexOf(a)}"><b>${a.q?'★ ':''}${a.c}</b><span>${a.v}</span><span>${calMode=='staff'?res[a.r]:sn(a.s)}</span></button>`).join('')}</div></div>`).join('')}
+</div></div></div>
+<div class="legend" style="margin-top:12px"><span><i class="k-ok" style="border:1px solid"></i>ยืนยันแล้ว</span><span><i class="k-in" style="border:1px solid"></i>กำลังให้บริการ</span><span><i class="k-wait"></i>รอเช็กอิน</span><span><i class="k-done" style="border:1px solid"></i>เสร็จแล้ว</span><span><i class="k-ns" style="border:1px solid"></i>ไม่มาตามนัด</span><span>★ ลูกค้า request</span><span><i style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px)"></i>นอกกะ / ลา</span><span><i style="background:var(--r);width:3px"></i>เวลาปัจจุบัน</span></div>`};
+
+const custs=[['M-00231','คุณสมศรี ใจดี','ศรี','081-234-5678','นวดไทย 10 แถม 1 (เหลือ 4)','วันนี้','Gold',1],['M-00412','คุณพงษ์ศักดิ์ มีสุข','พงษ์','089-555-1020','เครดิตบริการ (เหลือ ฿2,100)','3 ธ.ค.','Silver',0],['M-00518','คุณมายด์ ทองดี','มายด์','062-118-7733','—','28 พ.ย.','',0],['M-00109','Ms. Lin Wei','Lin','095-771-0042','อโรมา 5 ครั้ง (เหลือ 2)','25 พ.ย.','',1],['M-00620','คุณโอ๋ สายใจ','โอ๋','080-440-9912','นวดไทย 10 แถม 1 (เหลือ 9)','20 พ.ย.','',0],['M-00633','คุณจอย พรรณา','จอย','086-300-4411','—','วันนี้ (ไม่มา)','',0]];
+V.customers=()=>`<div class="hd"><div><h1>ลูกค้า / สมาชิก</h1><p class="sub">1,284 คน · ออกรหัสสมาชิกให้อัตโนมัติ</p></div><div class="acts"><button class="btn">${I('dl')}นำเข้าจาก Excel</button><button class="btn p">${I('plus')}เพิ่มลูกค้า</button></div></div>
+<div class="grid g4" style="margin-bottom:14px">${[['Silver','ยอดสะสม ฿0–9,999','รับแต้ม 1 ต่อ ฿25',812],['Gold','฿10,000–29,999','แต้ม x1.5 · ส่วนลดวันเกิด 10%',356],['Platinum','฿30,000 ขึ้นไป','แต้ม x2 · นวดฟรีเดือนเกิด 60 นาที',116]].map(t=>`<div class="card kpi"><div class="ch"><span class="pill y">${t[0]}</span><span class="r mute sm">${t[3]} คน</span></div><div class="sm" style="margin-top:8px"><b>${t[1]}</b></div><div class="sm mute">${t[2]}</div></div>`).join('')}<div class="card kpi"><div class="l">แต้มคงค้างทั้งร้าน</div><div class="v">48,920</div><div class="d mute">แลก 100 แต้ม = ส่วนลด ฿50</div></div></div>
+<div class="card"><div class="ch" style="margin-bottom:12px"><label class="srch" style="max-width:none"><svg class="i"><use href="#i-search"/></svg><input placeholder="พิมพ์เบอร์ ชื่อ ชื่อเล่น หรือรหัส" value="" aria-label="ค้นหา"></label>
+<div class="seg"><button class="on">ทั้งหมด</button><button>มีคอร์สคงเหลือ</button><button>ไม่มา 60 วัน</button></div></div>
+<div class="scroll"><table class="stack"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>เบอร์โทร</th><th>คอร์สคงเหลือ</th><th>มาล่าสุด</th><th>ข้อควรระวัง</th></tr></thead><tbody>
+${custs.map(c=>`<tr><td class="nw">${c[0]}</td><td><a href="#customer"><b>${c[1]}</b></a> <span class="mute sm">(${c[2]})</span> ${c[6]?`<span class="pill y">${c[6]}</span>`:''}</td><td class="nw">${c[3]}</td><td>${c[4]}</td><td class="nw">${c[5]}</td><td>${c[7]?'<span class="pill r">มีข้อมูลสุขภาพ</span>':''}</td></tr>`).join('')}
+</tbody></table></div></div>`;
+
+V.customer=()=>`<div class="hd"><div class="prof"><span class="av">ศ</span><div><h1>คุณสมศรี ใจดี <span class="pill y">Gold</span></h1><p class="sub">M-00231 · 081-234-5678 · หญิง · 58 ปี · LINE เชื่อมแล้ว · ลูกค้าตั้งแต่ ม.ค. 2568 · แต้มสะสม 1,240</p></div></div>
+<div class="acts"><a class="btn" href="#calendar">${I('cal')}จองนัด</a><a class="btn p" href="#pos">${I('pos')}เปิดบิล</a></div></div>
+<div class="alert r" style="margin-bottom:14px">${I('warn')}<div><b>แจ้งผู้ให้บริการก่อนเริ่ม:</b> ความดันสูง · แพ้น้ำมันยูคาลิปตัส · ห้ามนวดหัวเข่าขวา (ผ่าตัด 2567)</div></div>
+<div class="tabs" role="tablist">${['ภาพรวม','ประวัติบริการ','ฟอร์มและ body chart','ความยินยอม (PDPA)'].map((t,i)=>`<button data-ct="${i}" class="${tabCust==i?'on':''}">${t}</button>`).join('')}</div>
+${[`<div class="grid g12"><div class="grid">
+ <div class="card"><h2>ข้อมูลส่วนตัว</h2><dl class="kv"><dt>ชื่อเล่น</dt><dd>ศรี</dd><dt>วันเกิด</dt><dd>14 ก.พ. 2511 · ส่วนลดวันเกิด 10%</dd><dt>ผู้จ่ายเงิน</dt><dd>คุณนภา ใจดี (ลูกสาว) ซื้อคอร์สให้</dd><dt>อาชีพ</dt><dd>ข้าราชการเกษียณ <span class="mute sm">(ฟิลด์ที่ร้านเพิ่มเอง)</span></dd></dl></div>
+ <div class="card"><h2>ความชอบ</h2><dl class="kv"><dt>แรงนวด</dt><dd>ปานกลาง ถึง หนัก</dd><dt>ผู้ให้บริการ</dt><dd>พี่จันทร์ (request ประจำ)</dd><dt>ห้อง</dt><dd>ห้อง VIP, แอร์ไม่เย็นมาก</dd><dt>บันทึกล่าสุด</dt><dd>เน้นบ่าซ้าย ตึงมาก</dd></dl></div></div>
+ <div class="grid">
+ <div class="card"><div class="ch"><h2>คอร์สและเครดิต</h2><a class="r btn s" href="#courses">ขายคอร์สเพิ่ม</a></div><div class="grid">
+  <div class="course"><div class="ch"><b>นวดไทย 90 นาที · 10 แถม 1</b><span class="r pill g">ใช้อยู่</span></div><div class="dots">${Array.from({length:11},(_,i)=>`<i class="${i>=7?'u':''}"></i>`).join('')}</div><div class="sm mute">ใช้แล้ว 7 จาก 11 · <b style="color:var(--ink)">เหลือ 4 ครั้ง</b> · หมดอายุ 31 มี.ค. 2570 · ใช้ข้ามบริการได้ (นวดน้ำมัน 60 = 1.5 ครั้ง)</div></div>
+  <div class="course"><div class="ch"><b>เครดิตบริการ ฿3,000 (ได้ ฿3,300)</b><span class="r pill y">ใกล้หมดอายุ</span></div><div class="hrow" style="grid-template-columns:minmax(0,1fr) auto"><span class="tr"><i style="width:38%;background:var(--y)"></i></span><span class="num">เหลือ ฿1,250</span></div><div class="sm mute">ใช้ได้ทุกบริการและสินค้า · หมดอายุ 5 ม.ค. 2570 · แชร์กับ คุณนภา</div></div>
+ </div></div>
+ <div class="card"><h2>มาล่าสุด</h2><div class="list">${[['9 ธ.ค.','นวดไทย 90 + ประคบ','พี่จันทร์','ตัดคอร์ส 1 ครั้ง'],['2 ธ.ค.','นวดไทย 90','พี่จันทร์','ตัดคอร์ส 1 ครั้ง'],['18 พ.ย.','อโรมา 60','น้องแพร','เครดิต ฿650']].map(r=>`<div class="li"><span class="t" style="width:60px">${r[0]}</span><div class="x"><b>${r[1]}</b><div class="sm mute">${r[2]} · ${r[3]}</div></div></div>`).join('')}</div></div></div></div>`,
+`<div class="card scroll"><table class="stack"><thead><tr><th>วันที่</th><th>บริการ</th><th>ผู้ให้บริการ</th><th>เวลาจริง</th><th>ชำระ</th><th>บันทึกหลังบริการ</th></tr></thead><tbody>${[['9 ธ.ค. 69','นวดไทย 90 + ประคบ','พี่จันทร์','13:32–(กำลังทำ)','คอร์ส + ฿150','—'],['2 ธ.ค. 69','นวดไทย 90','พี่จันทร์','10:05–11:38','คอร์ส','เน้นบ่าซ้าย ตึงมาก แรงหนัก'],['18 พ.ย. 69','อโรมา 60','น้องแพร','15:00–16:02','เครดิต ฿650','ลูกค้าบอกกลิ่นลาเวนเดอร์ดี'],['4 พ.ย. 69','นวดไทย 90','พี่จันทร์','11:00–12:31','คอร์ส','หลีกเลี่ยงเข่าขวาตามประวัติ']].map(r=>`<tr>${r.map((c,i)=>`<td class="${i==0||i==3?'nw':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+`<div class="grid g2"><div class="card"><h2>Body chart</h2><svg viewBox="0 0 200 300" style="width:100%;max-height:340px" role="img" aria-label="ภาพร่างกาย จุดปวดที่บ่าซ้าย จุดห้ามนวดที่เข่าขวา"><g fill="var(--soft)" stroke="var(--mute)" stroke-width="1.5"><circle cx="100" cy="34" r="20"/><path d="M70 62h60l10 90h-14l-6-60v80l8 110h-18l-8-100h-4l-8 100H72l8-110V92l-6 60H60z"/></g><circle cx="78" cy="70" r="10" fill="#e8a33d" opacity=".85"/><circle cx="114" cy="232" r="10" fill="#b8432b" opacity=".85"/><text x="10" y="66" font-size="11" fill="currentColor">ปวดบ่าซ้าย</text><text x="128" y="236" font-size="11" fill="currentColor">ห้ามนวด</text></svg><p class="note">กดบนรูปเพื่อเพิ่มจุด · ผู้ให้บริการเห็นในแอปก่อนเริ่ม</p></div>
+<div class="card"><h2>แบบสอบถามสุขภาพ</h2><div class="list">${[['ความดันโลหิตสูง','ใช่'],['ตั้งครรภ์','ไม่'],['แพ้น้ำมัน / สมุนไพร','ยูคาลิปตัส'],['ผ่าตัดใน 2 ปี','เข่าขวา 2567'],['ลงชื่อ','ลายเซ็นบนแท็บเล็ต 2 ธ.ค. 69']].map(r=>`<div class="li"><div class="x">${r[0]}</div><b>${r[1]}</b></div>`).join('')}</div><p class="note">ฟอร์มสร้างจากหน้าตั้งค่า ร้านแก้ช่องคำถามเองได้</p></div></div>`,
+`<div class="card"><h2>ความยินยอมแยกตามวัตถุประสงค์</h2>${[['ใช้ข้อมูลสุขภาพเพื่อให้บริการ','จำเป็น · เซ็น 4 ม.ค. 68',1],['รับโปรโมชันทาง LINE','ยินยอม 4 ม.ค. 68',1],['ถ่ายรูปก่อน-หลังเพื่อรีวิว','ไม่ยินยอม',0]].map(r=>`<div class="row"><div class="x"><b>${r[0]}</b><div class="sm mute">${r[1]}</div></div><span class="tog ${r[2]?'':'off'}" role="img" aria-label="${r[2]?'เปิด':'ปิด'}"></span></div>`).join('')}<p class="note">เพิกถอนได้ทุกเมื่อ ระบบเก็บประวัติการให้และถอนความยินยอมไว้ทั้งหมด</p></div>`][tabCust]}`;
+
+V.courses=()=>`<div class="hd"><div><h1>คอร์ส / แพ็กเกจ</h1><p class="sub">ตั้งแพ็กเกจที่ขาย และดูคอร์สที่ลูกค้ายังใช้ไม่หมด</p></div><div class="acts"><button class="btn p">${I('plus')}สร้างแพ็กเกจ</button></div></div>
+<div class="grid g4">
+ <div class="card kpi"><div class="l">คอร์สที่ยังใช้อยู่</div><div class="v">214</div></div>
+ <div class="card kpi"><div class="l">ครั้งคงเหลือรวม</div><div class="v">1,036 ครั้ง</div></div>
+ <div class="card kpi"><div class="l">มูลค่าบริการค้างให้</div><div class="v">฿412,600</div><div class="d mute">ขายแล้ว ยังไม่ได้ให้บริการ</div></div>
+ <div class="card kpi"><div class="l">หมดอายุใน 30 วัน</div><div class="v dn">5 คน</div><div class="d"><a href="#mobile">ดูข้อความเตือน LINE</a></div></div>
+</div>
+<div class="grid g3" style="margin-top:14px">
+ ${[['นวดไทย 90 · 10 แถม 1','฿5,000','11 ครั้ง · อายุ 6 เดือน','ใช้ได้: นวดไทย 90 · ข้ามบริการ: นวดน้ำมัน 60 = 1.5 ครั้ง, นวดเท้า 60 = 1 ครั้ง','86 ขายแล้ว'],['อโรมา 60 · 5 ครั้ง','฿3,000','5 ครั้ง · อายุ 4 เดือน','ใช้ได้: อโรมา 60 / นวดน้ำมัน 60 · ทุกสาขา','41 ขายแล้ว'],['เครดิตบริการ ฿3,000','฿3,000','ได้มูลค่า ฿3,300 · อายุ 3 เดือน','ใช้ได้ทุกบริการและสินค้า ตัดเป็นบาทตามราคาจริง','52 ขายแล้ว']].map(p=>`<div class="card"><div class="ch"><h2>${p[0]}</h2><span class="r ttl" style="font-size:20px;font-weight:700">${p[1]}</span></div><p class="sm">${p[2]}</p><p class="sm mute" style="margin-top:6px">${p[3]}</p><div class="ch" style="margin-top:12px"><span class="pill g">${p[4]}</span><button class="r btn s">แก้ไข</button></div></div>`).join('')}
+</div>
+<div class="card" style="margin-top:14px"><div class="ch"><h2>ตั้งกติกาแพ็กเกจ (ตัวอย่างหน้าสร้าง)</h2></div><div class="grid g3">
+ <label class="fld">ประเภท<select><option>นับครั้ง</option><option>เครดิตเป็นบาท</option></select></label>
+ <label class="fld">จำนวนครั้ง<input value="10 + แถม 1"></label>
+ <label class="fld">อายุคอร์ส<select><option>6 เดือนนับจากวันซื้อ</option><option>นับจากใช้ครั้งแรก</option></select></label>
+ <label class="fld">บริการหลัก<select><option>นวดไทย 90 นาที</option></select></label>
+ <label class="fld">ใช้ข้ามบริการ (อัตราแลก)<input value="นวดน้ำมัน 60 = 1.5 ครั้ง"></label>
+ <label class="fld">สาขาที่ใช้ได้<select><option>ทุกสาขา</option><option>เฉพาะสาขาที่ซื้อ</option></select></label>
+</div><p class="note">แก้แพ็กเกจทีหลังได้ คอร์สที่ขายไปแล้วยังใช้กติกาเดิม · ระบบตัดคอร์สที่ใกล้หมดอายุก่อนเสมอ</p></div>
+<div class="card" style="margin-top:14px"><h2>ประวัติตัดคอร์สล่าสุด</h2><div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ลูกค้า</th><th>คอร์ส</th><th class="num">ตัด</th><th class="num">คงเหลือ</th><th>โดย</th><th></th></tr></thead><tbody>
+${[['14:02','คุณปู','นวดไทย 10 แถม 1','1 ครั้ง','6','น้องมิว (อัตโนมัติ)'],['12:00','คุณจอย','อโรมา 5 ครั้ง','1 ครั้ง','3','กติกา no-show'],['11:38','คุณสมศรี ใจดี','นวดไทย 10 แถม 1','1 ครั้ง','4','พี่จันทร์ (อัตโนมัติ)']].map(r=>`<tr><td class="nw">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td>${r[5]}</td><td><button class="btn s">ย้อนรายการ</button></td></tr>`).join('')}</tbody></table></div></div>`;
+
+V.pos=()=>{const items=[['นวดไทย 90 นาที','พี่จันทร์ · request · 13:32–15:02',500,'svc'],['ประคบสมุนไพร (เสริม)','พี่จันทร์',150,''],['น้ำมันนวดสมุนไพร 100 มล.','สินค้า',290,'']];
+ const sub=940,cd=useCourse?500:0,disc=0,tip=100,total=sub-cd-disc+tip;
+ return `<div class="hd"><div><h1>คิดเงิน</h1><p class="sub">บิลของ <a href="#customer">คุณสมศรี ใจดี</a> · M-00231 · ห้อง VIP</p></div><div class="acts"><button class="btn">พักบิล</button><button class="btn">${I('lock')}ปิดยอดรายวัน</button></div></div>
+<div class="grid g21"><div class="grid">
+ <div class="card"><div class="ch"><h2>รายการ</h2><button class="r btn s">${I('plus')}เพิ่มบริการ / สินค้า / คอร์ส</button></div>
+  ${items.map(i=>`<div class="line"><div class="x"><b>${i[0]}</b><small>${i[1]}</small></div><span class="num">${baht(i[2])}</span><button class="btn s" aria-label="ลบ">${I('x')}</button></div>`).join('')}
+  <label class="chk"><input type="checkbox" id="uc" ${useCourse?'checked':''}> ตัดคอร์ส “นวดไทย 10 แถม 1” 1 ครั้ง (เหลือ 4 → ${useCourse?3:4}) <span class="pill g">ใกล้หมดอายุก่อน</span></label>
+  <div class="line"><div class="x"><b>ทิป พี่จันทร์</b><small>แยกจากรายได้ร้าน ส่งเข้ายอดผู้ให้บริการ</small></div><span class="num">${baht(tip)}</span><span></span></div>
+ </div>
+ <div class="card"><h2>วิธีชำระ</h2><div class="pay">${['PromptPay','เงินสด','โอน','บัตร'].map(p=>`<button data-pay="${p}" class="${payM.includes(p)?'on':''}">${I(p=='PromptPay'?'q':p=='บัตร'?'tick':'pos')}${p}</button>`).join('')}</div>
+  ${payM.length>1?`<div class="grid g2" style="margin-top:12px">${payM.map((p,i)=>`<label class="fld">${p}<input value="${i==0?Math.ceil(total/2):Math.floor(total/2)}" inputmode="numeric"></label>`).join('')}</div>`:'<p class="note">เลือกได้หลายวิธีเพื่อแบ่งจ่าย</p>'}<p class="note">PromptPay สร้าง QR ตามยอดบิลนี้ · เงินโอนตรวจสลิปอัตโนมัติ กันสลิปปลอม</p>
+ </div></div>
+ <div class="card" style="align-self:start"><h2>สรุปบิล</h2>
+  <div class="tot"><span>รวมรายการ</span><span class="num">${baht(sub)}</span></div>
+  <div class="tot"><span>ตัดคอร์ส</span><span class="num up">${cd?'−'+baht(cd):'฿0'}</span></div>
+  <div class="tot"><span>ส่วนลด <button class="btn s" style="min-height:28px">ใส่ส่วนลด</button></span><span class="num">฿0</span></div>
+  <div class="tot"><span>ทิป</span><span class="num">${baht(tip)}</span></div>
+  <div class="tot big"><span>ชำระ</span><span class="num">${baht(total)}</span></div>
+  <p class="note">ส่วนลดเกิน 10% ต้องให้ผู้จัดการใส่รหัสอนุมัติ</p>
+  <button class="btn y" style="width:100%;margin-top:14px;min-height:52px;font-size:17px" data-m="rcpt">รับเงิน ${baht(total)}</button>
+  <p class="note">กดแล้วระบบจะตัดคอร์ส ออกใบเสร็จ คิดค่ามือ และตัดสต๊อกให้ในขั้นตอนเดียว</p></div>
+</div>`};
+
+const com=[['พี่จันทร์',6,480,1180,150,200],['พี่ต้อม',5,390,960,50,100],['น้องแพร',3,240,610,50,0],['น้องมิว',5,285,690,0,60],['พี่นิด',1,60,120,0,0]];
+V.commission=()=>`<div class="hd"><div><h1>ค่ามือ</h1><p class="sub">คิดให้อัตโนมัติเมื่อจบบริการ · ผู้ให้บริการเห็นยอดของตัวเองในแอป</p></div><div class="acts"><div class="seg"><button class="on">วันนี้</button><button>สัปดาห์นี้</button><button>เดือนนี้</button></div><button class="btn">${I('dl')}Excel</button><button class="btn p">${I('lock')}ปิดงวด</button></div></div>
+<div class="grid g21"><div class="card"><h2>สรุปรายผู้ให้บริการ · 9 ธ.ค.</h2><div class="scroll"><table class="stack"><thead><tr><th>ผู้ให้บริการ</th><th class="num">ลูกค้า</th><th class="num">นาที</th><th class="num">ค่ามือ</th><th class="num">request</th><th class="num">ทิป</th><th class="num">รวม</th></tr></thead><tbody>
+${com.map(c=>`<tr><td><b>${c[0]}</b></td><td class="num">${c[1]}</td><td class="num">${c[2]}</td><td class="num">${baht(c[3])}</td><td class="num">${baht(c[4])}</td><td class="num">${baht(c[5])}</td><td class="num"><b>${baht(c[3]+c[4]+c[5])}</b></td></tr>`).join('')}
+<tr><td><b>รวม</b></td><td class="num">20</td><td class="num">1,455</td><td class="num">฿3,560</td><td class="num">฿250</td><td class="num">฿360</td><td class="num"><b>฿4,170</b></td></tr></tbody></table></div><p class="note">ยอดยังไม่ปิดงวด แก้ไขได้ พร้อมบันทึกประวัติว่าใครแก้</p></div>
+<div class="card"><h2>กติกาค่ามือที่ใช้</h2><div class="list">${[['นวดไทย 60 / 90 / 120','ต่อครั้ง ฿120 / ฿170 / ฿220'],['นวดน้ำมัน / อโรมา','35% ของราคาบริการ'],['นวดเท้า, คอบ่าไหล่','ต่อนาที ฿2'],['ขั้นบันได (รายเดือน)','เกิน 120 ชม. +฿10/ครั้ง'],['ลูกค้า request','+฿50 ต่อครั้ง'],['ต่อเวลา','คิดตามนาทีจริงที่จับเวลา']].map(r=>`<div class="li"><div class="x"><b>${r[0]}</b><div class="sm mute">${r[1]}</div></div></div>`).join('')}</div><a class="btn s" href="#setup" style="margin-top:8px">แก้กติกาในตั้งค่า</a></div></div>
+<div class="card" style="margin-top:14px"><h2>รายละเอียด พี่จันทร์ วันนี้</h2><div class="scroll"><table class="stack"><thead><tr><th>เวลา</th><th>ลูกค้า</th><th>บริการ</th><th>กติกา</th><th class="num">ค่ามือ</th></tr></thead><tbody>
+${[['10:00–11:32','คุณสมศรี ใจดี','นวดไทย 90 (request)','ต่อครั้ง + request','฿220'],['12:00–13:01','คุณวิทย์','นวดน้ำมัน 60','35% ของ ฿650','฿228'],['13:32–','คุณสมศรี ใจดี','นวดไทย 90 + ประคบ (request)','กำลังให้บริการ','—']].map(r=>`<tr>${r.map((c,i)=>`<td class="${i==4?'num':i==0?'nw':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+
+V.stock=()=>`<div class="hd"><div><h1>สต๊อก</h1><p class="sub">ของใช้ในร้านและสินค้าขาย · ตัดอัตโนมัติตามบริการ</p></div><div class="acts"><button class="btn">นับสต๊อก</button><button class="btn">โอนระหว่างสาขา</button><button class="btn p">${I('plus')}รับเข้า</button></div></div>
+<div class="grid g21"><div class="card"><div class="scroll"><table class="stack"><thead><tr><th>รายการ</th><th>ประเภท</th><th class="num">คงเหลือ</th><th class="num">จุดสั่งซื้อ</th><th>lot หมดอายุก่อน</th><th>สถานะ</th></tr></thead><tbody>
+${[['น้ำมันอโรมา ลาเวนเดอร์','ของใช้','2 ขวด','4 ขวด','03/2570','r'],['น้ำมันนวดสมุนไพร 100 มล.','สินค้าขาย','18 ขวด','10 ขวด','08/2570','g'],['ลูกประคบสมุนไพร','ของใช้','34 ลูก','20 ลูก','01/2570','y'],['ผ้าขนหนูผืนใหญ่','ของใช้','60 ผืน','40 ผืน','—','g'],['ยาหม่องสมุนไพร','สินค้าขาย','25 ขวด','10 ขวด','11/2570','g']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="nw">${r[4]}</td><td><span class="pill ${r[5]}">${r[5]=='r'?'ต่ำกว่าจุดสั่ง':r[5]=='y'?'lot ใกล้หมดอายุ':'ปกติ'}</span></td></tr>`).join('')}</tbody></table></div></div>
+<div class="card"><h2>สูตรตัดสต๊อกตามบริการ</h2><div class="list">${[['นวดน้ำมัน 60','น้ำมันนวด 30 มล. · ผ้า 2 ผืน'],['อโรมา 90','น้ำมันอโรมา 45 มล. · ผ้า 2 ผืน'],['ประคบสมุนไพร','ลูกประคบ 2 ลูก']].map(r=>`<div class="li"><div class="x"><b>${r[0]}</b><div class="sm mute">${r[1]}</div></div></div>`).join('')}</div>
+<h2 style="margin-top:14px">ความเคลื่อนไหวล่าสุด</h2><div class="list sm">${[['14:02','ตัดอัตโนมัติ','น้ำมันนวด −30 มล.'],['10:15','รับเข้า','ลูกประคบ +20 (lot 01/70)'],['เมื่อวาน','ปรับยอด','ผ้าขนหนู −2 (ชำรุด)']].map(r=>`<div class="li"><span class="t" style="font-size:13px;width:60px">${r[0]}</span><div class="x">${r[1]} · ${r[2]}</div></div>`).join('')}</div></div></div>`;
+
+V.reports=()=>`<div class="hd"><div><h1>รายงาน</h1><p class="sub">ธันวาคม 2569 (1–9 ธ.ค.) · สาขาหลัก</p></div><div class="acts"><div class="seg"><button>วัน</button><button class="on">เดือน</button><button>กำหนดเอง</button></div><button class="btn">${I('dl')}Excel</button><button class="btn">${I('dl')}PDF</button></div></div>
+<div class="grid g4">
+ <div class="card kpi"><div class="l">ยอดขายเดือนนี้</div><div class="v">฿162,300</div><div class="d up">+8% เทียบช่วงเดียวกันเดือนก่อน</div></div>
+ <div class="card kpi"><div class="l">ขายคอร์สได้</div><div class="v">฿41,000</div><div class="d mute">9 คอร์ส</div></div>
+ <div class="card kpi"><div class="l">ลูกค้ากลับมาใช้ซ้ำ</div><div class="v">71%</div><div class="d mute">ใหม่ 38 คน</div></div>
+ <div class="card kpi"><div class="l">ไม่มาตามนัด</div><div class="v">4.2%</div><div class="d dn">11 คิว · ส่วนใหญ่ช่วง 12:00–13:00</div></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+ <div class="card"><h2>ยอดขายตามบริการ</h2>${[['นวดไทย',58200],['นวดน้ำมัน / อโรมา',47900],['นวดเท้า',21600],['คอบ่าไหล่',9800],['นวดคู่',12400],['สินค้า',12400]].map(([n,v])=>`<div class="hrow"><span>${n}</span><span class="tr"><i style="width:${v/58200*100}%"></i></span><span class="num">${baht(v)}</span></div>`).join('')}</div>
+ <div class="card"><h2>ภาระคอร์สคงค้าง</h2><div class="ttl" style="font-size:40px;font-weight:700">฿412,600</div><p class="mute">มูลค่าบริการที่ลูกค้าจ่ายแล้วแต่ยังไม่ได้ใช้ · 1,036 ครั้ง</p>
+ ${[['หมดอายุใน 30 วัน',18200],['31–90 วัน',96400],['มากกว่า 90 วัน',298000]].map(([n,v])=>`<div class="hrow"><span>${n}</span><span class="tr"><i style="width:${v/298000*100}%;background:var(--y)"></i></span><span class="num">${baht(v)}</span></div>`).join('')}</div>
+ <div class="card"><h2>อัตราการใช้เตียง</h2><div class="bars">${[['จ',52],['อ',48],['พ',61],['พฤ',58],['ศ',79],['ส',92],['อา',88]].map(([d,v])=>`<div><span>${v}%</span><i style="height:${v}%"></i><span>${d}</span></div>`).join('')}</div></div>
+ <div class="card"><h2>ผลงานผู้ให้บริการ</h2><table><thead><tr><th>ชื่อ</th><th class="num">ลูกค้า</th><th class="num">request</th><th class="num">คะแนน</th></tr></thead><tbody>${[['พี่จันทร์',48,'31','4.9'],['พี่ต้อม',44,'18','4.8'],['น้องมิว',39,'6','4.7'],['น้องแพร',31,'9','4.8']].map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('')}</tbody></table></div>
+</div>`;
+
+const setPanels=[
+['ข้อมูลร้าน',`<div class="grid g2"><label class="fld">ชื่อร้าน<input value="พรรณนารา นวดเพื่อสุขภาพ"></label><label class="fld">ประเภทธุรกิจ<select><option>ร้านนวด</option><option>สปา</option><option>คลินิก (ภายหลัง)</option></select></label><label class="fld">เวลาเปิด-ปิด<input value="10:00 – 21:00 ทุกวัน"></label><label class="fld">เลขผู้เสียภาษี (บนใบเสร็จ)<input value="0105xxxxxxxxx"></label></div><p class="note">ข้อมูลนี้ใช้บนใบเสร็จและข้อความ LINE</p>`],
+['สาขา',`${[['สาขาหลัก','8 เตียง/ห้อง · 6 ผู้ให้บริการ'],['สาขา 2','6 เตียง/ห้อง · 5 ผู้ให้บริการ']].map(r=>`<div class="row"><div class="x"><b>${r[0]}</b><div class="sm mute">${r[1]}</div></div><button class="btn s">แก้ไข</button></div>`).join('')}<div class="row"><div class="x"><b>ลูกค้าและคอร์สใช้ข้ามสาขา</b><div class="sm mute">ให้คอร์สที่ซื้อสาขาหนึ่งใช้อีกสาขาได้</div></div><span class="tog"></span></div>`],
+['บริการ',`<table class="stack"><thead><tr><th>บริการ</th><th>หมวด</th><th class="num">ระยะเวลา</th><th class="num">ราคา</th><th>ทรัพยากรที่ใช้</th></tr></thead><tbody>${[['นวดไทย','นวด','60 / 90 / 120','฿350 / ฿500 / ฿650','เตียง'],['นวดน้ำมัน','นวด','60 / 90','฿650 / ฿900','เตียง, ห้อง VIP'],['นวดเท้า','เท้า','45 / 60','฿300 / ฿400','เก้าอี้เท้า'],['นวดคู่','คู่','90','฿1,800','ห้องคู่ + 2 คน'],['ประคบสมุนไพร','เสริม','+15','฿150','—']].map(r=>`<tr>${r.map((c,i)=>`<td class="${i==2||i==3?'num':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">ร้านใหม่ได้ชุดบริการตั้งต้นของร้านนวดให้แล้ว แก้ต่อได้ · ตั้งราคาแยกตามช่องทางได้ เช่น walk-in, โรงแรมพาร์ตเนอร์</p>`],
+['ผู้ให้บริการและสิทธิ์',`<table class="stack"><thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>ประเภทจ้าง</th><th>สาขา</th><th>กะ</th></tr></thead><tbody>${staff.map((s,i)=>`<tr><td><b>${s.n}</b></td><td>ผู้ให้บริการ (${s.l})</td><td>${i==4?'พาร์ตไทม์':i==5?'ฟรีแลนซ์':'ประจำ'}</td><td>${i==1?'สาขาหลัก, สาขา 2':'สาขาหลัก'}</td><td class="nw">${s.sh}</td></tr>`).join('')}<tr><td><b>คุณกาญจนา</b></td><td>ผู้จัดการ</td><td>ประจำ</td><td>ทุกสาขา</td><td>—</td></tr></tbody></table><p class="note">ผู้ให้บริการไม่เห็นยอดขายรวม · แคชเชียร์ให้ส่วนลดได้ไม่เกิน 10%</p>`],
+['ห้อง / เตียง',`<div class="beds">${res.map((r,i)=>`<div class="bed"><div class="n">${r}</div><div class="sm mute">${i<4?'ห้องรวม':i==5?'ห้องคู่ 2 เตียง':i>5?'นวดเท้า':'ห้องเดี่ยว'}</div><div class="sm">เวลาพักระหว่างคิว ${i>5?5:10} นาที</div></div>`).join('')}</div>`],
+['กติกานัด / คอร์ส / no-show',`${[['ห้ามจองชน','ผู้ให้บริการ ห้อง และเตียง จองซ้อนไม่ได้',1],['เวลาพักระหว่างคิว (buffer)','10 นาที เก็บห้อง เปลี่ยนผ้า',1],['ไม่มาตามนัด','มาสาย 20 นาที = no-show · ตัดคอร์ส 1 ครั้ง',1],['ใช้คอร์สใกล้หมดอายุก่อน','เลือกให้อัตโนมัติตอนคิดเงิน',1],['ลูกค้าจองเองผ่าน LINE','เปิดจองล่วงหน้าได้ 30 วัน',1]].map(r=>`<div class="row"><div class="x"><b>${r[0]}</b><div class="sm mute">${r[1]}</div></div><span class="tog ${r[2]?'':'off'}"></span></div>`).join('')}`],
+['ค่ามือ',`<div class="grid g2"><label class="fld">นวดไทย 90<select><option>ต่อครั้ง ฿170</option><option>% ของราคา</option><option>ต่อนาที</option><option>ขั้นบันได</option></select></label><label class="fld">นวดน้ำมัน<select><option>35% ของราคา</option></select></label><label class="fld">โบนัสเมื่อลูกค้า request<input value="฿50 ต่อครั้ง"></label><label class="fld">รอบปิดงวด<select><option>รายสัปดาห์ (ทุกวันอาทิตย์)</option><option>รายวัน</option><option>รายเดือน</option></select></label></div>`],
+['แจ้งเตือน LINE',`${[['เตือนนัดล่วงหน้า','1 วันก่อน และ 2 ชั่วโมงก่อน',1],['ให้ลูกค้ากดยืนยัน / ขอเลื่อนนัด','อัปเดตสถานะนัดในระบบเอง',1],['แจ้งคอร์สคงเหลือ / ใกล้หมดอายุ','30 วันก่อนหมดอายุ',1],['ส่งใบเสร็จทาง LINE','หลังรับเงิน',1],['สรุปปิดยอดรายวันให้เจ้าของ','ยอดขายและค่ามือส่งเข้า LINE ทุกคืน',1],['ภาษาข้อความ','ไทย / อังกฤษ / จีน ตามที่ลูกค้าเลือก',1]].map(r=>`<div class="row"><div class="x"><b>${r[0]}</b><div class="sm mute">${r[1]}</div></div><span class="tog ${r[2]?'':'off'}"></span></div>`).join('')}`]];
+V.setup=()=>`<div class="hd"><div><h1>ตั้งค่า</h1><p class="sub">ร้านปรับเองได้ ไม่ต้องรอผู้พัฒนา</p></div></div>
+<div class="set"><div class="snav card" style="padding:8px">${setPanels.map((p,i)=>`<button data-st="${i}" class="${setTab==i?'on':''}">${p[0]}</button>`).join('')}</div><div class="card"><h2 style="margin-bottom:12px">${setPanels[setTab][0]}</h2><div class="scroll">${setPanels[setTab][1]}</div></div></div>`;
+
+const ph=(cap,sub,body)=>`<div><div class="pcap">${cap}<small>${sub}</small></div><div class="ph"><div class="scr">${body}</div></div></div>`;
+V.mobile=()=>`<div class="hd"><div><h1>แอปพนักงานและ LINE</h1><p class="sub">ม็อกอัปหน้าจอมือถือ: แอปผู้ให้บริการ (React Native) และหน้าจองของลูกค้าใน LINE (LIFF)</p></div></div>
+<h2 style="margin-bottom:12px">แอปผู้ให้บริการ</h2><div class="phones">
+${ph('คิวของฉันวันนี้','เห็นเฉพาะงานของตัวเอง',`<div class="ah"><b>สวัสดี พี่จันทร์</b><span>พุธ 9 ธ.ค. · 5 คิว</span></div><div class="sbody">
+<div class="pc" style="opacity:.6">10:00 · คุณสมศรี ใจดี<br><b>นวดไทย 90</b> · เสร็จแล้ว</div><div class="pc" style="opacity:.6">12:00 · คุณวิทย์<br><b>นวดน้ำมัน 60</b> · เสร็จแล้ว</div>
+<div class="pc hl">13:30 · ห้อง VIP · ★ request<br><b>คุณสมศรี ใจดี</b><br>นวดไทย 90 + ประคบ<br><span style="color:#b8432b">⚠ แพ้ยูคาลิปตัส · ห้ามนวดเข่าขวา</span></div>
+<div class="pc">16:00 · เตียง 1<br><b>คุณเอ</b> · นวดน้ำมัน 90</div><div class="pc">18:00 · ห้อง VIP<br><b>Ms. Lin</b> · นวดไทย 60</div></div>
+<div class="tabbar"><span class="on">คิว</span><span>ค่ามือ</span><span>ตารางกะ</span><span>ฉัน</span></div>`)}
+${ph('กำลังให้บริการ','จับเวลาจริง ดูข้อมูลสุขภาพก่อนเริ่ม',`<div class="ah"><b>คุณสมศรี ใจดี</b><span>นวดไทย 90 + ประคบ · ห้อง VIP</span></div><div class="sbody">
+<div class="pc" style="background:#fbe9e4;border-color:#f0c2b5"><b>ข้อควรระวัง</b><br>ความดันสูง · แพ้น้ำมันยูคาลิปตัส<br>ห้ามนวดหัวเข่าขวา</div>
+<div style="text-align:center;padding:6px 0"><div style="font:700 44px Anuphan">01:04:12</div><div style="color:#6a5560">เริ่ม 13:32 · เหลือ 26 นาที</div></div>
+<div class="pc"><b>ครั้งก่อน (2 ธ.ค.)</b><br>เน้นบ่าซ้าย ตึงมาก · แรงหนัก</div>
+<div style="display:flex;gap:8px"><div class="pc" style="flex:1;text-align:center">+ ต่อเวลา 30 น.</div><div class="pc" style="flex:1;text-align:center">เปลี่ยนบริการ</div></div>
+<div class="pbtn">จบบริการ + บันทึก</div></div>`)}
+${ph('ค่ามือของฉัน','ยอดของตัวเองเท่านั้น',`<div class="ah"><b>ค่ามือของฉัน</b><span>สัปดาห์นี้ · 7–13 ธ.ค.</span></div><div class="sbody">
+<div style="text-align:center;padding:8px 0"><div style="color:#6a5560">รวมสัปดาห์นี้ (ยังไม่ปิดงวด)</div><div style="font:700 38px Anuphan">฿4,860</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center"><div class="pc"><b>21</b><br>ลูกค้า</div><div class="pc"><b>12</b><br>request</div><div class="pc"><b>฿520</b><br>ทิป</div></div>
+<div class="pc">วันนี้ · ฿448 + ทิป ฿200<br><span style="color:#6a5560">2 คิวเสร็จ · 1 กำลังทำ</span></div><div class="pc">อังคาร 8 ธ.ค. · ฿1,210</div><div class="pc">จันทร์ 7 ธ.ค. · ฿980</div></div>
+<div class="tabbar"><span>คิว</span><span class="on">ค่ามือ</span><span>ตารางกะ</span><span>ฉัน</span></div>`)}
+</div>
+<h2 style="margin:28px 0 12px">ลูกค้าจองผ่าน LINE และข้อความแจ้งเตือน</h2><div class="phones">
+${ph('1. เลือกบริการ','เปิดจากเมนู LINE OA ของร้าน',`<div class="ah ln"><b>จองคิว · พรรณนารา</b><span>สาขาหลัก</span></div><div class="sbody">
+<div class="pc" style="background:#f8eef1">คอร์สของคุณ: <b>นวดไทย 90</b> เหลือ 3 ครั้ง</div>
+<div class="pc hl"><b>นวดไทย 90 นาที</b><br>฿500 · ใช้คอร์สได้</div><div class="pc"><b>นวดน้ำมันอโรมา 60 นาที</b><br>฿650</div><div class="pc"><b>นวดเท้า 60 นาที</b><br>฿400</div><div class="pc"><b>นวดคู่ 90 นาที</b><br>฿1,800</div>
+<div class="pbtn ln">ถัดไป</div></div>`)}
+${ph('2. เลือกผู้ให้บริการและเวลา','แสดงเฉพาะเวลาที่ว่างจริง',`<div class="ah ln"><b>เลือกเวลา</b><span>นวดไทย 90 นาที</span></div><div class="sbody">
+<div><b>ผู้ให้บริการ</b></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pc" style="padding:6px 10px">ใครก็ได้</span><span class="pc hl" style="padding:6px 10px">พี่จันทร์</span><span class="pc" style="padding:6px 10px">พี่ต้อม</span></div>
+<div><b>เสาร์ 12 ธ.ค.</b></div><div class="slots">${['10:00','11:30','13:00','14:30','16:00','17:30'].map((t,i)=>`<span class="${i==2?'on':i==1||i==4?'x':''}">${t}</span>`).join('')}</div>
+<div style="color:#6a5560">ขีดฆ่า = เต็มแล้ว</div><div class="pc" style="background:#fdf1dc;border-color:#f0d49c">มัดจำ ฿100 ผ่าน PromptPay<br><span style="color:#6a5560">หักจากยอดวันที่มา · ร้านตั้งเปิด/ปิดได้</span></div><div class="pbtn ln">จอง 13:00 กับพี่จันทร์</div></div>`)}
+${ph('3. ยืนยัน และเตือนนัด','ข้อความจาก LINE OA ของร้าน',`<div class="ah ln"><b>พรรณนารา</b><span>LINE Official</span></div><div class="sbody" style="background:#8fb1a0">
+<div class="bubble"><b style="color:#06a14a">จองสำเร็จ</b><br><b>เสาร์ 12 ธ.ค. 13:00</b><br>นวดไทย 90 · พี่จันทร์<br>ใช้คอร์ส: เหลือ 3 → 2 ครั้ง</div>
+<div class="bubble">เตือนนัด: พรุ่งนี้ 13:00 มีนัดนวดไทย 90 นาที<div style="display:flex;gap:6px;margin-top:8px"><span style="flex:1;text-align:center;background:#06c755;color:#fff;border-radius:8px;padding:5px">ยืนยัน</span><span style="flex:1;text-align:center;background:#eef2ef;border-radius:8px;padding:5px">ขอเลื่อน</span></div></div>
+<div class="bubble">ใบเสร็จ R-PNR-6912-0148<br>ยอดชำระ ฿540 · ขอบคุณค่ะ</div></div>`)}
+</div>`;
+
+const M={
+ walkin:()=>`<div class="ch"><h2>รับลูกค้า walk-in</h2><button class="btn s x" data-close aria-label="ปิด">${I('x')}</button></div>
+ <label class="fld">ลูกค้า<input placeholder="ค้นหาเบอร์ / ชื่อ หรือ “ลูกค้าทั่วไป”"></label>
+ <div class="grid g2"><label class="fld">บริการ<select><option>นวดไทย 60 นาที · ฿350</option><option>นวดเท้า 60 นาที · ฿400</option></select></label><label class="fld">ผู้ให้บริการ<select><option>น้องมิว (คิวถัดไป)</option><option>พี่นิด</option></select></label></div>
+ <label class="fld">ห้อง / เตียง<select><option>เตียง 1 (ว่าง)</option><option>เตียง 3 (ว่าง)</option></select></label>
+ <label class="chk"><input type="checkbox"> นวด 4 มือ (ผู้ให้บริการ 2 คน เตียงเดียว แบ่งทิปรายคน)</label>
+ <div class="alert g">${I('tick')}<div>ว่างตอนนี้ถึง 15:50 · ไม่ชนกับนัดถัดไป</div></div>
+ <button class="btn p" data-close>เริ่มให้บริการ</button>`,
+ book:()=>`<div class="ch"><h2>จองนัดใหม่</h2><button class="btn s x" data-close aria-label="ปิด">${I('x')}</button></div>
+ <label class="fld">ลูกค้า<input value="คุณพงษ์ศักดิ์ มีสุข · 089-555-1020"></label>
+ <div class="grid g2"><label class="fld">บริการ<select><option>นวดไทย 120 นาที</option></select></label><label class="fld">วันที่<input value="พฤ 10 ธ.ค. 2569"></label>
+ <label class="fld">ผู้ให้บริการ<select><option>พี่ต้อม (ลูกค้า request)</option><option>ใครก็ได้</option></select></label><label class="fld">ห้อง / เตียง<select><option>เลือกให้อัตโนมัติ</option></select></label></div>
+ <div><div class="sm mute" style="margin-bottom:6px">เวลาที่ว่าง (รวมเวลาพัก 10 นาที)</div><div style="display:flex;gap:6px;flex-wrap:wrap">${['10:00','12:10','14:20','17:00'].map((t,i)=>`<button class="btn s ${i==2?'p':''}">${t}</button>`).join('')}</div></div>
+ <label class="chk"><input type="checkbox"> นัดซ้ำทุกสัปดาห์ (สร้างล่วงหน้าทั้งชุด)</label>
+ <div class="alert">${I('bell')}<div>ส่ง LINE ยืนยันทันที และเตือน 1 วันก่อน</div></div>
+ <button class="btn p" data-close>บันทึกนัด</button>`,
+ appt:i=>{const a=appt[i];return `<div class="ch"><h2>${a.c}</h2><button class="btn s x" data-close aria-label="ปิด">${I('x')}</button></div>
+ <dl class="kv"><dt>บริการ</dt><dd>${a.v}</dd><dt>เวลา</dt><dd>${hh(a.t)}–${hh(a.t+a.d/60)} (${a.d} นาที)</dd><dt>ผู้ให้บริการ</dt><dd>${sn(a.s)}${a.q?' · ลูกค้า request':''}</dd><dt>ห้อง/เตียง</dt><dd>${res[a.r]}</dd><dt>สถานะ</dt><dd>${kName[a.k]}</dd><dt>ชำระ</dt><dd>${a.co?'ใช้คอร์ส':'จ่ายหน้าร้าน'}</dd></dl>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-close>เลื่อนนัด</button><button class="btn" data-close>ไม่มาตามนัด</button>${a.k=='in'?'<a class="btn p" href="#pos">จบบริการ / คิดเงิน</a>':'<button class="btn p" data-close>เช็กอิน</button>'}</div>`},
+ rcpt:()=>`<div class="ch"><h2>รับเงินสำเร็จ</h2><button class="btn s x" data-close aria-label="ปิด">${I('x')}</button></div>
+ <div class="rcpt"><div class="c"><b>พรรณนารา นวดเพื่อสุขภาพ</b><br>สาขาหลัก · เลขผู้เสียภาษี 0105xxxxxxxxx<br>ใบเสร็จ R-PNR-6912-0148 · 9/12/69 15:04</div><hr>
+ <div class="tot"><span>นวดไทย 90 นาที</span><span>500.00</span></div><div class="tot"><span>ประคบสมุนไพร</span><span>150.00</span></div><div class="tot"><span>น้ำมันนวดสมุนไพร 100 มล.</span><span>290.00</span></div>${useCourse?'<div class="tot"><span>ตัดคอร์ส (เหลือ 3)</span><span>-500.00</span></div>':''}<div class="tot"><span>ทิป</span><span>100.00</span></div>
+ <div class="tot big"><span>รวม</span><span>${(useCourse?540:1040).toFixed(2)}</span></div><div class="tot"><span>ชำระ</span><span>${payM.join(' + ')}</span></div><div class="c" style="margin-top:8px">ผู้ให้บริการ: พี่จันทร์ · แคชเชียร์: กาญจนา</div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-close>พิมพ์</button><button class="btn" data-close>ส่งทาง LINE</button><button class="btn" data-close>ยกเลิกบิล (ระบุเหตุผล)</button></div>
+ <div class="alert g">${I('tick')}<div>ตัดคอร์สแล้ว · ค่ามือพี่จันทร์ +฿270 · ตัดสต๊อกน้ำมัน 1 ขวด, ลูกประคบ 2 ลูก</div></div>`};
+
+const view=document.getElementById('view'),ov=document.getElementById('ov'),mod=document.getElementById('mod');
+const routes=Object.keys(V);
+function render(){let r=location.hash.slice(1);if(!routes.includes(r))r='dashboard';view.innerHTML=`<div class="view">${V[r]()}</div>`;document.querySelectorAll('.rail a').forEach(a=>a.classList.toggle('on',a.dataset.r==r||(r=='customer'&&a.dataset.r=='customers')));}
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
+function openM(k,i){mod.innerHTML=M[k](i);ov.classList.add('on');mod.querySelector('button,input')?.focus()}
+addEventListener('hashchange',()=>{ov.classList.remove('on');render();scrollTo(0,0)});
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.m){openM(t.dataset.m,t.dataset.i);return}
+ if(t.hasAttribute('data-close')){ov.classList.remove('on');return}
+ if(t.dataset.cal){calMode=t.dataset.cal;rerender();return}
+ if(t.dataset.st){setTab=+t.dataset.st;rerender();return}
+ if(t.dataset.ct){tabCust=+t.dataset.ct;rerender();return}
+ if(t.dataset.pay){const p=t.dataset.pay;payM=payM.includes(p)?(payM.length>1?payM.filter(x=>x!=p):payM):[...payM,p];rerender();return}
+ if(t.closest('#ov')&&t.tagName=='A')ov.classList.remove('on');});
+ov.addEventListener('click',e=>{if(e.target==ov)ov.classList.remove('on')});
+ov.addEventListener('keydown',e=>{if(e.key=='Escape')ov.classList.remove('on')});
+document.addEventListener('change',e=>{if(e.target.id=='uc'){useCourse=e.target.checked;rerender()}});
+document.getElementById('gs').addEventListener('keydown',e=>{if(e.key=='Enter')location.hash='customer'});
+render();
+}
+</script>
+</body>
+</html>
