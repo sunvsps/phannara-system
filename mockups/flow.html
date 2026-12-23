@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flow การทำงาน Reception และเจ้าของร้าน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FAF5EB;color:#241910;font:15px/1.5 "Noto Sans Thai",sans-serif;padding:24px;overflow-x:auto}h1{font-size:25px;margin:0 0 4px;color:#3D2426}p{margin:0 0 18px}
+.c{position:relative;width:1120px;height:985px}.l{position:absolute;top:0;bottom:0;border:1px solid #D7C3B4;border-radius:14px;background:#F6EFE2}.l b{display:block;text-align:center;background:#3D2426;color:#fff;border-radius:13px 13px 0 0;padding:10px;font-size:16px}
+.b{box-sizing:border-box;position:absolute;background:#FFFDF9;border:1px solid #857467;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.45}.b>b:first-child{display:block;font-size:15px}.w{background:#FFEED8;border-color:#C89D4C}.g{background:#D1E8D6;border-color:#384B3E}.d{background:#384B3E;color:#fff;border-color:#384B3E}.r{background:#FBE3DF;border-color:#BA1A1A}
+svg{position:absolute;inset:0;pointer-events:none}path{fill:none;stroke:#524439;stroke-width:2}.t{position:absolute;font-size:13.5px;font-weight:600;background:#F6EFE2;padding:0 5px}</style></head><body>
+<h1>Reception และเจ้าของร้านทำงานต่อกันอย่างไร</h1><p>Reception บันทึกหน้างานครั้งเดียว ยอดไหลเข้าบัญชีเอง เจ้าของร้านแค่ตรวจ จ่ายค่ามือ และปิดยอด</p>
+<div class="c"><div class="l" style="left:0;width:450px"><b>Reception</b></div><div class="l" style="left:462px;width:300px"><b>ระบบบัญชี (อัตโนมัติ)</b></div><div class="l" style="left:774px;width:346px"><b>เจ้าของร้าน</b></div>
+<svg width="1120" height="985"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#524439;stroke:none"/></marker></defs>
+<g marker-end="url(#a)"></g>
+<path marker-end="url(#a)" d="M430 120H490"/><path marker-end="url(#a)" d="M330 172V240"/><path marker-end="url(#a)" d="M430 290H490"/><path marker-end="url(#a)" d="M120 342V410"/><path marker-end="url(#a)" d="M330 342V410"/><path marker-end="url(#a)" d="M430 460H490"/>
+<path marker-end="url(#a)" d="M612 172V240"/><path marker-end="url(#a)" d="M612 342V410"/><path marker-end="url(#a)" d="M612 512V570"/><path marker-end="url(#a)" d="M734 120H804"/>
+<path marker-end="url(#a)" d="M804 460H768V600H734"/><path marker-end="url(#a)" d="M804 640H734"/><path marker-end="url(#a)" d="M612 672V745H804"/><path marker-end="url(#a)" d="M947 812V870"/><path marker-end="url(#a)" d="M804 785H612V870"/><path marker-end="url(#a)" d="M490 920H225V512"/></svg>
+<div class="b" style="left:20px;top:70px;width:200px;height:272px"><b>1ข. ลูกค้า Walk-in</b>กรอกชื่อ เวลา โปรแกรม หมอนวด เตียง<br><br>กรอก <b>Health screen</b> ในฟอร์มเดียวกัน<br>บันทึกแล้วเริ่มนวดได้เลย<br>ยอดเข้าบัญชีเป็น “เช็คอินแล้ว”</div>
+<div class="b" style="left:230px;top:70px;width:200px;height:102px"><b>1ก. ลงคิวล่วงหน้า</b>ชื่อ เวลา โปรแกรม หมอนวด ยังไม่ถามสุขภาพ</div>
+<div class="b" style="left:230px;top:240px;width:200px;height:102px"><b>2. ลูกค้ามา กดเช็คอิน</b>Health screen เด้งให้กรอกก่อนเริ่มนวด</div>
+<div class="b" style="left:20px;top:410px;width:410px;height:102px"><b>3. นวดเสร็จ กดเก็บเงิน</b>เลือกส่วนลดและช่องทาง: เงินสด PromptPay บัตร Alipay แล้วยืนยันรับชำระ</div>
+<div class="b w" style="left:490px;top:70px;width:244px;height:102px"><b>รอยืนยัน</b>เห็นยอดล่วงหน้า แต่ยังไม่นับเป็นรายรับ ถ้ายกเลิกคิว ยอดถูกตัดออก</div>
+<div class="b g" style="left:490px;top:240px;width:244px;height:102px"><b>เช็คอินแล้ว</b>กำลังนวด ยังไม่นับเป็นรายรับ</div>
+<div class="b d" style="left:490px;top:410px;width:244px;height:102px"><b>จ่ายแล้ว</b>นับเป็นรายรับ และคิดค่ามือ 40% ให้หมอนวดคนนั้นทันที</div>
+<div class="b" style="left:490px;top:570px;width:244px;height:102px"><b>สรุปกำไรของวัน</b>รายรับ − ค่ามือ − รายจ่ายร้าน และยอดที่ควรมีแต่ละช่องทาง</div>
+<div class="b" style="left:804px;top:70px;width:286px;height:102px"><b>ดูยอดระหว่างวัน</b>จ่ายแล้วเท่าไร รอยืนยันอีกเท่าไร</div>
+<div class="b" style="left:804px;top:410px;width:286px;height:102px"><b>4. บันทึกรายจ่ายร้าน</b>สมุนไพร ซักรีด ค่าน้ำค่าไฟ ระบุว่าจ่ายจากช่องทางไหน</div>
+<div class="b" style="left:804px;top:570px;width:286px;height:102px"><b>5. จ่ายค่ามือรายคน</b>ระบบบอกยอดค้างจ่าย กดจ่ายแล้วเงินสดที่ควรมีลดลงตาม</div>
+<div class="b" style="left:804px;top:710px;width:286px;height:102px"><b>6. นับเงินจริงเทียบกับระบบ</b>ใส่ยอดที่นับได้ทีละช่องทาง ระบบบอกว่าตรง ขาด หรือเกิน</div>
+<div class="b d" style="left:804px;top:870px;width:286px;height:95px"><b>7. ปิดยอดวันนี้</b>ล็อกรายการ แล้วรวมเข้าสรุปรายเดือน</div>
+<div class="b r" style="left:490px;top:870px;width:244px;height:95px"><b>หารายการที่ผิด</b>เช่น ลืมเก็บเงิน หรือเลือกช่องทางผิด แล้วแก้กลับ</div>
+<span class="t" style="left:955px;top:829px">ตรงกัน</span><span class="t" style="left:640px;top:797px">ไม่ตรง</span><span class="t" style="left:240px;top:893px">แก้ที่รายการเดิม แล้วเก็บเงินใหม่</span>
+</div></body></html>
