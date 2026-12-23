@@ -1,0 +1,129 @@
+// หนึ่งวันของร้าน: Reception รับลูกค้า เก็บเงิน แล้วเจ้าของร้านปิดยอด ทำต่อเนื่องกันบนฐานข้อมูลเดียว
+import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { session } from './helpers';
+
+test.describe.configure({ mode: 'serial' });
+const WALKIN = 'คุณวอล์คอิน', BOOKED = 'คุณจองไว้';
+
+test('Reception: ลูกค้า Walk-in กรอกฟอร์ม → ระบบจัดหมอและเตียง → เริ่มนวด', async ({ page }) => {
+  await session(page, 'reception');
+  await page.goto('/reception/queue');
+  await page.getByRole('button', { name: /รับลูกค้า Walk-in/ }).click();
+  const box = page.getByRole('dialog');
+  await box.getByLabel(/ชื่อลูกค้า/).fill(WALKIN);
+  await box.getByLabel('เพศลูกค้า').selectOption('M');
+  await box.getByText('นวดเท้า', { exact: true }).click();
+  await box.locator('b').getByText('30 นาที', { exact: true }).click();
+  await box.getByLabel('ตั้งครรภ์').check();
+  await expect(box.getByTestId('health-status')).toContainText('มีข้อควรระวัง 1 ข้อ');
+  await box.getByRole('button', { name: /บันทึก Walk-in ฿200/ }).click();
+  await expect(page.getByRole('status')).toContainText(`${WALKIN} เริ่มนวดกับ P'In แล้ว`);
+  await expect(page.locator('main')).toContainText(WALKIN);
+});
+
+test('Reception: ลงคิวล่วงหน้า → เช็คอิน บันทึกว่ามาถึงแล้ว', async ({ page }) => {
+  await session(page, 'reception');
+  await page.goto('/reception/payments');
+  await page.getByRole('button', { name: /ลงคิวล่วงหน้า/ }).click();
+  const box = page.getByRole('dialog');
+  await box.getByLabel(/ชื่อลูกค้า/).fill(BOOKED);
+  await box.getByLabel(/^เวลา/).selectOption('18');
+  await box.getByLabel(/^นาที/).selectOption('0');
+  await box.getByRole('button', { name: /ลงคิว ฿/ }).click();
+  await expect(page.getByRole('status')).toContainText(`${BOOKED} 18:00`);
+  const row = page.locator('main .rows > *', { hasText: BOOKED });
+  await row.getByRole('button', { name: 'เช็คอิน' }).click();
+  await expect(box.getByTestId('health-status')).toContainText('ไม่มีข้อควรระวัง');
+  await box.getByRole('button', { name: /มาถึงแล้ว/ }).click();
+  await expect(row).toContainText('มาถึงแล้ว');
+});
+
+test('Reception: เก็บเงิน และแก้ช่องทางที่กดผิดเองได้', async ({ page }) => {
+  await session(page, 'reception');
+  await page.goto('/reception/payments');
+  const row = page.locator('main .rows > *', { hasText: WALKIN });
+  await row.getByRole('button', { name: 'เก็บเงิน', exact: true }).click();
+  const box = page.getByRole('dialog');
+  await expect(box.getByTestId('total')).toHaveText('฿200');
+  await box.getByText('เงินสด', { exact: true }).click();
+  await box.getByRole('button', { name: 'ยืนยันรับชำระ' }).click();
+  await expect(row).toContainText('จ่ายแล้ว');
+  await row.getByRole('button').first().click();
+  await box.getByRole('button', { name: /แก้ช่องทาง/ }).click();
+  await box.getByRole('button', { name: 'PromptPay' }).click();
+  await expect(row).toContainText('PromptPay');
+});
+
+test('เจ้าของร้าน: เงินที่ Reception เก็บขึ้นบัญชีทันที และบันทึกรายจ่ายได้', async ({ page }) => {
+  await session(page, 'owner');
+  await page.goto('/owner/accounts/today');
+  await expect(page.getByTestId('profit')).toHaveText('฿538'); // 418 + 200 − ค่ามือ 80
+  await page.getByRole('button', { name: 'จ่ายเงิน', exact: true }).click();
+  const box = page.getByRole('dialog');
+  await box.getByText('ซักรีด', { exact: true }).click();
+  await box.getByLabel(/จำนวนเงิน/).fill('38');
+  await box.getByText('เงินสด', { exact: true }).click();
+  await box.getByRole('button', { name: 'บันทึก', exact: true }).click();
+  await expect(page.getByTestId('profit')).toHaveText('฿500');
+});
+
+test('เจ้าของร้าน: ปิดยอด 4 ขั้น เงินขาดบันทึกไว้ แล้วเปิดยอดกลับมาแก้ได้', async ({ page }) => {
+  await session(page, 'owner');
+  await page.goto('/owner/accounts/close');
+  const box = page.getByRole('dialog'), main = page.locator('main'), step = (n: number) => page.getByRole('button', { name: new RegExp(`^${n}\\.`) });
+
+  // 1 เก็บเงินให้ครบ: งานที่นวดอยู่เก็บเงิน งานที่จองไว้กดไม่มา
+  await expect(step(1)).toHaveAttribute('aria-current', 'step');
+  for (let left = 3; left > 0; left--) {
+    await main.getByRole('button', { name: 'เก็บเงิน', exact: true }).first().click();
+    await box.getByText('เงินสด', { exact: true }).click();
+    await box.getByRole('button', { name: 'ยืนยันรับชำระ' }).click();
+    await expect(main.getByRole('button', { name: 'เก็บเงิน', exact: true })).toHaveCount(left - 1);
+  }
+  for (let left = 3; left > 0; left--) {
+    await main.getByRole('button', { name: 'ไม่มา', exact: true }).first().click();
+    await box.locator('.btn').last().click();
+    await expect(main.getByRole('button', { name: 'ไม่มา', exact: true })).toHaveCount(left - 1);
+  }
+  await expect(main).toContainText('เก็บครบทุกงานแล้ว');
+  // 2 รายจ่าย
+  await page.getByRole('button', { name: /ต่อไป: เช็ครายจ่าย/ }).click();
+  await page.getByRole('button', { name: /กดเมื่อเช็คบิลครบ/ }).click();
+  await page.getByRole('button', { name: /ต่อไป: จ่ายค่ามือ/ }).click();
+  // 3 ค่ามือทุกคน
+  for (let left = 4; left > 0; left--) {
+    await main.getByRole('button', { name: /^จ่าย P'/ }).first().click();
+    await box.getByRole('button', { name: /โอน PromptPay แล้ว/ }).click();
+    await expect(main.getByRole('button', { name: /^จ่าย P'/ })).toHaveCount(left - 1);
+  }
+  await page.getByRole('button', { name: /ต่อไป: นับเงิน/ }).click();
+  // 4 นับเงิน: เงินสดขาด 20 บาท ช่องอื่นตรง
+  for (const m of ['PromptPay', 'บัตร']) await main.getByRole('button', { name: `${m} นับได้เท่าที่ควรมี` }).click();
+  await main.getByRole('button', { name: 'เงินสด นับได้เท่าที่ควรมี' }).click();
+  const cash = page.getByLabel('ยอดนับจริง เงินสด'), all = Number(await cash.inputValue());
+  await cash.fill(String(all - 20));
+  await expect(main).toContainText('ขาด ฿20');
+  await page.getByRole('button', { name: 'ปิดยอดพร้อมส่วนต่าง' }).click();
+  await box.getByRole('button', { name: 'ปิดยอด', exact: true }).click();
+  await expect(main).toContainText('เงินสดขาด ฿20');
+
+  // ปิดแล้ว Reception แก้อะไรไม่ได้ จนกว่าจะเปิดยอด
+  expect((await page.request.post('/api/expenses', { data: { day: '2026-12-15', title: 'x', category: 'x', amount: 1, method: 'cash' } })).status()).toBe(409);
+  await page.getByRole('button', { name: 'เปิดยอดเพื่อแก้' }).click();
+  await box.getByRole('button', { name: 'เปิดยอด', exact: true }).click();
+  await step(4).click();
+  await expect(cash).toHaveValue(String(all - 20)); // ยอดที่นับไว้ไม่หาย
+});
+
+test('เจ้าของร้าน: ดาวน์โหลด Excel และดูประวัติว่าใครทำอะไร', async ({ page }) => {
+  await session(page, 'owner');
+  await page.goto('/owner/accounts/reports?report=jobs&range=today');
+  await expect(page.locator('tbody')).toContainText(WALKIN);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'ดาวน์โหลด Excel' }).click()]);
+  expect(file.suggestedFilename()).toMatch(/\.xlsx$/);
+  expect((await readFile(await file.path())).subarray(0, 2).toString()).toBe('PK');
+  await page.goto('/owner/activity?kind=money');
+  await expect(page.locator('main')).toContainText(`แก้การรับเงิน ${WALKIN}`);
+  await expect(page.locator('main')).toContainText('เปิดยอดเพื่อแก้');
+});

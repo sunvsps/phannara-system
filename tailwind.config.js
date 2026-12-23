@@ -2,7 +2,7 @@
 import forms from '@tailwindcss/forms';
 const px = (s, l, w, ls = '0px') => [`${s}px`, { lineHeight: `${l}px`, letterSpacing: ls, fontWeight: String(w) }];
 export default {
-  content: ['./public/*.{html,js}'],
+  content: ['./web/index.html', './web/src/**/*.{ts,tsx}'],
   plugins: [forms],
   theme: {
     extend: {
