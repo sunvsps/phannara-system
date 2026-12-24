@@ -1,0 +1,61 @@
+{
+  "name": "phannara-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "db": "docker compose up -d --wait",
+    "postinstall": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "demo": "node --env-file-if-exists=.env prisma/demo.ts",
+    "dev": "node --env-file-if-exists=.env --watch server/server.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "prisma migrate deploy && node --env-file-if-exists=.env server/server.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json && tsc -p tsconfig.test.json",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "node --env-file-if-exists=.env --test --test-concurrency=1 \"test/*.test.ts\"",
+    "test:web": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/static": "^11.0.0",
+    "@fastify/type-provider-typebox": "^6.3.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@tanstack/react-query": "^5.108.9",
+    "aws4fetch": "^1.0.20",
+    "fastify": "^5.12.10",
+    "prisma": "^7.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "typebox": "^1.4.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/forms": "^0.5.11",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.26.1"
+  }
+}

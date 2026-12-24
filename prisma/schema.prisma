@@ -1,0 +1,310 @@
+// โครงสร้างฐานข้อมูลของร้าน ชื่อ field ตรงกับคอลัมน์และ JSON ที่ API ส่ง
+// กฎที่ Prisma ยังเขียนใน schema ไม่ได้ อยู่ใน prisma/migrations: ห้ามคิวซ้อน (EXCLUDE), CHECK ของยอดเงินและสถานะ
+// ทุกตารางมี id เป็น UUID v7 ที่ฐานข้อมูลสร้างให้ (uuid_v7() ใน migrations) เรียงตาม id = เรียงตามลำดับที่บันทึก
+// วันที่เป็นวันของร้าน (เวลาไทย) เวลาเป็นนาทีนับจากเที่ยงคืน เงินเป็นบาทเต็ม
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../server/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+  previewFeatures     = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- คนที่ใช้ระบบ ----------
+
+model User {
+  id         String      @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  username   String      @unique
+  role       String // reception | owner
+  pass_hash  String
+  active     Boolean     @default(true)
+  name       String      @default("")
+  sessions   Session[]
+  audit      Audit[]
+  closings   Closing[]
+  course_log CourseLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id         String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  token_hash String   @unique
+  user_id    String   @db.Uuid
+  expires_at DateTime @db.Timestamptz(6)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("sessions")
+}
+
+/// ใครทำอะไร เมื่อไร เพิ่มได้อย่างเดียว
+model Audit {
+  id      String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  at      DateTime @default(now()) @db.Timestamptz(6)
+  user_id String?  @db.Uuid
+  action  String
+  detail  Json
+  user    User?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([user_id, id], map: "audit_user")
+  @@map("audit")
+}
+
+// ---------- ร้าน ----------
+
+model Therapist {
+  id         String       @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  name       String       @unique
+  nick       String
+  gender     String // F | M
+  sort       Int          @default(0)
+  active     Boolean      @default(true)
+  phone      String       @default("")
+  age        Int?
+  years      Int?
+  languages  String       @default("")
+  specialty  String       @default("")
+  bio        String       @default("")
+  cert       String       @default("")
+  photo_key  String? // ชื่อไฟล์ใน R2
+  photo      Bytes? // ใช้เฉพาะเครื่องที่ไม่ได้ตั้งค่า R2
+  attendance Attendance[]
+  jobs       Job[]
+  payouts    Payout[]
+
+  @@map("therapists")
+}
+
+model Attendance {
+  id           String    @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  day          DateTime  @db.Date
+  therapist_id String    @db.Uuid
+  arrived      Int
+  left_at      Int?
+  therapist    Therapist @relation(fields: [therapist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([day, therapist_id])
+  @@map("attendance")
+}
+
+model Bed {
+  id     String  @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  name   String  @unique
+  kind   String // thai | oil | foot | spare
+  sort   Int     @default(0)
+  active Boolean @default(true)
+  jobs   Job[]
+
+  @@map("beds")
+}
+
+model Service {
+  id      String  @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  name    String
+  kind    String // thai | oil | foot
+  minutes Int
+  price   Int
+  sort    Int     @default(0)
+  active  Boolean @default(true)
+  jobs    Job[]
+  courses Course[]
+
+  @@unique([name, minutes])
+  @@map("services")
+}
+
+model Promotion {
+  id       String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  name     String
+  detail   String   @default("")
+  type     String // discount | bonus
+  pct      Int?
+  tier     String?
+  from_min Int?
+  to_min   Int?
+  kinds    String[]
+  buy      Int?
+  free     Int?
+  active   Boolean  @default(true)
+  jobs     Job[]
+
+  @@map("promotions")
+}
+
+// ---------- ลูกค้าและคิว ----------
+
+model Customer {
+  id         String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  name       String
+  phone      String   @default("")
+  gender     String   @default("F") // F | M | O
+  age        Int?
+  country    String   @default("")
+  tier       String   @default("Standard Guest")
+  notes      String   @default("")
+  health     Json?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  courses    Course[]
+  jobs       Job[]
+
+  @@map("customers")
+}
+
+model Job {
+  id           String                  @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  day          DateTime                @db.Date
+  start_min    Int
+  end_min      Int
+  minutes      Int
+  service_name String
+  price        Int
+  customer     String
+  gender       String
+  therapist_id String                  @db.Uuid
+  bed_id       String                  @db.Uuid
+  source       String // booking | walkin
+  requested    Boolean                 @default(false)
+  status       String                  @default("pend") // pend | in | paid | cancelled
+  health       Json?
+  discount_pct Int                     @default(0)
+  net          Int?
+  commission   Int?
+  pay_method   String? // cash | promptpay | card | alipay | course
+  paid_at      DateTime?               @db.Timestamptz(6)
+  created_at   DateTime                @default(now()) @db.Timestamptz(6)
+  /// ฐานข้อมูลคำนวณเอง ใช้กับกฎห้ามคิวซ้อน
+  slot         Unsupported("tsrange")? @default(dbgenerated("tsrange((day + ((start_min)::double precision * '00:01:00'::interval)), (day + ((end_min)::double precision * '00:01:00'::interval)))"))
+  customer_id  String?                 @db.Uuid
+  kind         String
+  oil          String                  @default("")
+  note         String                  @default("")
+  promo_id     String?                 @db.Uuid
+  promo_name   String                  @default("")
+  course_id    String?                 @db.Uuid
+  here_min     Int?
+  service_id   String?                 @db.Uuid
+  course_log   CourseLog[]
+  form         JobForm?
+  bed          Bed                     @relation(fields: [bed_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  course       Course?                 @relation(fields: [course_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile      Customer?               @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  service      Service?                @relation(fields: [service_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  promotion    Promotion?              @relation(fields: [promo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  therapist    Therapist               @relation(fields: [therapist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([day, bed_id], map: "bed_one_active", where: raw("(status = 'in'::text)"))
+  @@unique([day, therapist_id], map: "therapist_one_active", where: raw("(status = 'in'::text)"))
+  @@index([customer_id], map: "jobs_customer")
+  @@index([day], map: "jobs_day")
+  @@map("jobs")
+}
+
+/// รูปใบกรอกข้อมูลลูกค้า (ลายมือ)
+model JobForm {
+  id        String  @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  job_id    String  @unique @db.Uuid
+  image_key String? // ชื่อไฟล์ใน R2
+  image     Bytes? // ใช้เฉพาะเครื่องที่ไม่ได้ตั้งค่า R2
+  job       Job     @relation(fields: [job_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("job_forms")
+}
+
+model Course {
+  id          String      @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  customer_id String      @db.Uuid
+  package     String
+  total       Int
+  remaining   Int
+  price       Int
+  sold_day    DateTime    @db.Date
+  expires     DateTime    @db.Date
+  pay_method  String? // ว่าง = ขายก่อนเริ่มใช้ระบบ ไม่นับเป็นรายรับ
+  active      Boolean     @default(true)
+  voided      Boolean     @default(false)
+  service_id  String?     @db.Uuid
+  /// โปรแกรมและเวลาที่ขาย ว่าง = คอร์สเก่าที่ไม่ได้ผูกโปรแกรม ตัดได้ทุกโปรแกรม
+  service_name String?
+  minutes     Int?
+  service     Service?    @relation(fields: [service_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  log         CourseLog[]
+  customer    Customer    @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  jobs        Job[]
+
+  @@index([customer_id], map: "courses_customer")
+  @@index([sold_day], map: "courses_sold")
+  @@map("courses")
+}
+
+model CourseLog {
+  id        String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  at        DateTime @default(now()) @db.Timestamptz(6)
+  course_id String   @db.Uuid
+  delta     Int
+  remaining Int
+  action    String
+  job_id    String?  @db.Uuid
+  user_id   String?  @db.Uuid
+  course    Course   @relation(fields: [course_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  job       Job?     @relation(fields: [job_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user      User?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("course_log")
+}
+
+// ---------- บัญชี ----------
+
+model Expense {
+  id       String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  day      DateTime @db.Date
+  title    String
+  category String
+  amount   Int
+  method   String // cash | promptpay | card
+
+  @@index([day], map: "expenses_day")
+  @@map("expenses")
+}
+
+/// จ่ายค่ามือ: day = วันที่เงินออก, for_day = วันที่ทำงาน (ว่าง = วันเดียวกัน)
+model Payout {
+  id           String    @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  day          DateTime  @db.Date
+  therapist_id String    @db.Uuid
+  amount       Int
+  method       String // cash | promptpay
+  for_day      DateTime? @db.Date
+  therapist    Therapist @relation(fields: [therapist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([day], map: "payouts_day")
+  @@map("payouts")
+}
+
+/// เงินทอนตั้งต้น ใช้ต่อไปทุกวันจนกว่าจะแก้
+model CashFloat {
+  id     String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  day    DateTime @unique @db.Date
+  amount Int
+
+  @@map("floats")
+}
+
+model Closing {
+  id        String   @id @default(dbgenerated("uuid_v7()")) @db.Uuid
+  day       DateTime @unique @db.Date
+  expected  Json
+  counted   Json
+  diff      Int
+  closed_by String   @db.Uuid
+  closed_at DateTime @default(now()) @db.Timestamptz(6)
+  note      String   @default("")
+  user      User     @relation(fields: [closed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("closings")
+}

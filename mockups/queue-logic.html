@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Logic การจัดคิวหมอนวด</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FAF5EB;color:#241910;font:15px/1.5 "Noto Sans Thai",sans-serif;padding:24px;overflow-x:auto}h1{font-size:25px;margin:0 0 4px;color:#3D2426}h2{font-size:19px;color:#3D2426;margin:28px 0 6px}p{margin:0 0 20px}
+.c{position:relative;width:1120px;height:970px}.b{box-sizing:border-box;position:absolute;background:#FFFDF9;border:1px solid #857467;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45}.b>b:first-child{display:block;font-size:15.5px}
+.q{background:#FFEED8;border:2px solid #C89D4C}.d{background:#384B3E;color:#fff;border-color:#384B3E}.s{background:#3D2426;color:#fff;text-align:center}
+svg{position:absolute;inset:0}path{fill:none;stroke:#524439;stroke-width:2}.t{position:absolute;font-size:14px;font-weight:600;background:#FAF5EB;padding:0 5px}i{font-style:normal;background:#BA1A1A;color:#fff;border-radius:20px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+ol{width:1080px;margin:0;padding-left:22px}li{margin-bottom:9px}table{width:1090px;border-collapse:collapse;background:#FFFDF9}th{background:#3D2426;color:#fff;text-align:left;font-weight:600}th,td{padding:10px 14px;border:1px solid #D7C3B4}</style></head><body>
+<h1>ระบบเลือกหมอนวดให้ลูกค้าอย่างไร</h1><p>กติกาที่ยืนยันแล้ว 23 ธ.ค. 2026: งานน้อยกว่าได้ก่อน และนับคนที่จะเสร็จภายใน 10 นาทีเป็นคนว่างด้วย</p>
+<div class="c"><svg width="1120" height="970"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#524439;stroke:none"/></marker></defs>
+<g><path marker-end="url(#a)" d="M560 54V100"/><path marker-end="url(#a)" d="M560 184V240"/><path marker-end="url(#a)" d="M560 324V380"/><path marker-end="url(#a)" d="M560 464V520"/><path marker-end="url(#a)" d="M560 634V690"/><path marker-end="url(#a)" d="M560 774V830"/>
+<path marker-end="url(#a)" d="M720 142H800"/><path marker-end="url(#a)" d="M720 282H800"/><path marker-end="url(#a)" d="M720 422H800"/><path marker-end="url(#a)" d="M720 732H800"/><path marker-end="url(#a)" d="M400 282H320"/>
+<path marker-end="url(#a)" d="M945 474V577H720"/><path marker-end="url(#a)" d="M945 784V850H720"/><path marker-end="url(#a)" d="M1090 142H1108V890H720"/><path marker-end="url(#a)" d="M170 334V422H400"/></g></svg>
+<div class="b s" style="left:400px;top:0;width:320px;height:54px;padding-top:14px"><b>ลูกค้าจองคิว หรือ Walk-in</b></div>
+<div class="b q" style="left:400px;top:100px;width:320px;height:84px"><b>1. ลูกค้าระบุหมอนวดไหม</b>กติกาข้อ 3: ลูกค้า Request ข้ามลำดับได้</div>
+<div class="b" style="left:800px;top:90px;width:290px;height:104px"><b>ใช้หมอคนที่ขอ</b>ว่าง: ลงคิวให้เลย<br>ไม่ว่าง: เสนอเวลาอื่น หรือเปลี่ยนหมอ<br>งานนี้นับเป็นรอบของหมอด้วย</div>
+<div class="b q" style="left:400px;top:240px;width:320px;height:84px"><b>2. มีหมอว่าง หรือเสร็จใน 10 นาทีไหม</b>ต้องมีเตียง และไม่ชนคิวที่จองไว้</div>
+<div class="b" style="left:800px;top:230px;width:290px;height:104px"><b>เสนอรอบถัดไป</b>หมอที่เสร็จเร็วที่สุดได้ก่อน ถ้าลูกค้าตกลงเวลาใหม่ เริ่มตรวจจากข้อ 1</div>
+<div class="b q" style="left:400px;top:380px;width:320px;height:84px"><b>3. ลูกค้าหญิง มีหมอหญิงว่างไหม</b>กติกาข้อ 4: หญิงคู่หญิงเป็นหลัก ลูกค้าชายใช้หมอได้ทุกคน</div>
+<div class="b" style="left:800px;top:370px;width:290px;height:104px"><b>ถามลูกค้าก่อน</b>รับหมอชายได้: ไปจัดลำดับต่อ<br>ไม่รับ: รอหมอหญิงรอบถัดไป</div>
+<div class="b" style="left:400px;top:520px;width:320px;height:114px"><b>4. เรียงลำดับหมอที่เหลือ</b>งานน้อยกว่าเป็นคิวที่ 1<br>งานเท่ากัน ใคร Check-in ถึงร้านก่อนได้ก่อน</div>
+<div class="b" style="left:20px;top:230px;width:300px;height:104px;border-style:dashed"><b>ลูกค้ารีบ หรือรอเกิน 10 นาทีแล้ว</b>ดูเฉพาะหมอที่ว่างทันที<br><i>ยังไม่มีในระบบ</i></div>
+<div class="b q" style="left:400px;top:690px;width:320px;height:84px"><b>5. มีลูกค้ารอพร้อมกันหลายคนไหม</b>และมีหมอว่างพร้อมกันหลายคน</div>
+<div class="b" style="left:800px;top:680px;width:290px;height:104px"><b>จับคู่ตามราคา</b>งานแพงสุดให้คิวที่ 1 งานรองลงมาให้คิวที่ 2 โดยยังรักษาหญิงคู่หญิง</div>
+<div class="b d" style="left:400px;top:830px;width:320px;height:120px"><b>6. ได้หมอนวดและเตียงแล้ว</b>ลงตารางและส่งยอดเข้าบัญชี<br>เมื่อเริ่มนวด นับงานเพิ่ม 1 แล้วกลับไปเรียงคิวใหม่ที่ข้อ 4</div>
+<span class="t" style="left:738px;top:117px">ใช่</span><span class="t" style="left:570px;top:200px">ไม่ระบุ</span><span class="t" style="left:738px;top:257px">ไม่มี</span><span class="t" style="left:570px;top:340px">มี</span><span class="t" style="left:738px;top:397px">ไม่มี</span><span class="t" style="left:570px;top:480px">มี หรือเป็นลูกค้าชาย</span><span class="t" style="left:738px;top:707px">ใช่</span><span class="t" style="left:570px;top:790px">คนเดียว</span><span class="t" style="left:346px;top:257px">รีบ</span><span class="t" style="left:570px;top:650px">ได้ลำดับแล้ว</span><span class="t" style="left:955px;top:500px">รับหมอชาย</span></div>
+<h2>ตัวอย่าง: พี่ส้ม Check-in 10:40 ทำแล้ว 3 งาน, พี่เมย์ Check-in 10:50 ทำแล้ว 2 งาน</h2>
+<table><tr><th>สถานการณ์</th><th>ใครได้งาน</th><th>เพราะอะไร</th></tr>
+<tr><td>ว่างทั้งคู่</td><td><b>พี่เมย์</b></td><td>งานน้อยกว่า แม้มาทีหลัง</td></tr>
+<tr><td>พี่ส้มว่าง พี่เมย์อีก 10 นาทีเสร็จ</td><td><b>พี่เมย์</b></td><td>ลูกค้ารอไม่เกิน 10 นาที พี่เมย์ยังไม่เสียคิว</td></tr>
+<tr><td>พี่ส้มว่าง พี่เมย์ติดนวดอีกนานกว่า 10 นาที</td><td><b>พี่ส้ม</b></td><td>พี่เมย์ยังไม่พร้อม จึงข้ามไปคนถัดไป</td></tr>
+<tr><td>พี่ส้มว่าง พี่เมย์อีก 10 นาทีเสร็จ แต่ลูกค้ารีบ <i>ยังไม่มีในระบบ</i></td><td><b>พี่ส้ม</b></td><td>ลูกค้าไม่รอ ใช้คนที่ว่างทันที</td></tr>
+<tr><td>ว่างทั้งคู่ และทำงานมาเท่ากัน</td><td><b>พี่ส้ม</b></td><td>Check-in ถึงร้านก่อน</td></tr>
+<tr><td>ว่างทั้งคู่ ลูกค้ามาพร้อมกัน 2 คน งาน 750 และ 400 บาท</td><td><b>พี่เมย์ 750<br>พี่ส้ม 400</b></td><td>พี่เมย์เป็นคิวที่ 1 จึงได้งานราคาสูงกว่า</td></tr></table></body></html>

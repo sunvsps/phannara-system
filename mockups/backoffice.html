@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup หลังบ้าน Phannara Massage</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&family=Poppins:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--brown:#3D2426;--creme:#F6EFE2;--gold:#C89D4C;--gold-d:#7B5809;--gold-l:#FFEED8;--green:#384B3E;--green-l:#D1E8D6;--bg:#FAF5EB;--line:#D7C3B4;--line-l:#EADFCF;--ink:#241910;--ink2:#524439;--red:#BA1A1A;--red-l:#FBE3DF;--card:#FFFDF9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Poppins,"Noto Sans Thai",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font-size:25px;line-height:1.35;margin:0;font-weight:600}
+h2{font-size:17px;margin:0 0 12px;font-weight:600}
+p{margin:0}.mut{color:var(--ink2);font-size:13.5px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+aside{background:var(--brown);color:var(--creme);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font:700 25px/1.1 Playfair,serif;color:var(--gold);padding:0 10px 18px}
+.brand small{display:block;font:400 13px/1.6 Poppins,"Noto Sans Thai",sans-serif;color:var(--creme)}
+.role{display:grid;grid-template-columns:1fr 1fr;border:1px solid #7a5b57;border-radius:8px;overflow:hidden;margin-bottom:18px}
+.role button{background:none;border:0;color:var(--creme);min-height:42px;font-size:14px}
+.role .on{background:var(--gold);color:var(--brown);font-weight:600}
+nav button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:none;border:0;color:var(--creme);min-height:44px;padding:6px 12px;border-radius:8px}
+nav button:hover{background:#523436}nav .on{background:#60403f;font-weight:600}
+nav b{background:var(--gold);color:var(--brown);border-radius:20px;padding:0 8px;font-size:13px}
+nav p{font-size:13px;color:#cdb6a8;padding:14px 12px 4px}
+main{padding:24px 28px 60px;max-width:1380px;width:100%}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+.btn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:6px 16px;font-weight:500}
+.btn:hover{border-color:var(--gold-d)}.btn.p{background:var(--brown);color:#fff;border-color:var(--brown)}.btn.r{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--card);border:1px solid var(--line-l);border-radius:12px;padding:18px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.todo{background:var(--gold-l);border-color:#ecd1a2}
+.li{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line-l)}
+.li:first-of-type{border-top:0}.todo .li{border-color:#ecd1a2}.li>div:first-child{min-width:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:13.5px;font-weight:500;color:var(--ink2);padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line-l);vertical-align:middle}td.n,th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:6px;padding:2px 9px;font-size:13px;font-weight:500;white-space:nowrap;background:#EFE5D4}
+.slip{background:var(--gold-l);color:#5b3f00}.here{background:#F4DFCF}.on_{background:var(--green);color:#fff}.fin{background:var(--red-l);color:#8c1212}.paid{background:var(--green-l);color:#0C1F14}.cancel{text-decoration:line-through}
+.warn{color:#8c1212;font-weight:500;font-size:13.5px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 44px;margin-bottom:6px}.stats div span{display:block;font-size:13.5px;color:var(--ink2)}.stats strong{font-size:27px;font-weight:600;line-height:1.3}
+label{display:block;font-size:13.5px;font-weight:500;color:var(--ink2)}
+input:not([type=checkbox]),select{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 11px;font-size:15px;color:var(--ink);margin-top:3px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:40px;margin-right:16px;color:var(--ink);font-weight:400}.chk input{width:19px;height:19px;accent-color:var(--brown)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}.seg button{border:0;background:none;min-height:42px;padding:4px 16px}.seg .on{background:var(--brown);color:#fff}
+.tl{min-width:960px;position:relative}.tr{display:grid;grid-template-columns:148px 1fr;border-top:1px solid var(--line-l)}.tr>div:first-child{padding:8px 8px 8px 0;font-weight:500;line-height:1.35}
+.lane{position:relative;min-height:54px;background:repeating-linear-gradient(90deg,var(--line-l) 0 1px,transparent 1px 10%)}
+.hrs{position:relative;height:26px}.hrs span{position:absolute;font-size:13px;color:var(--ink2)}
+.blk{position:absolute;top:5px;bottom:5px;border:1px solid #0002;border-radius:6px;text-align:left;padding:2px 7px;font-size:13px;line-height:1.35;overflow:hidden;white-space:nowrap}
+.cl{position:absolute;top:5px;bottom:5px;background:repeating-linear-gradient(45deg,#d7c3b4 0 3px,transparent 3px 7px);border-radius:4px}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2;pointer-events:none}
+.bars{display:flex;align-items:flex-end;gap:10px;height:210px;padding-top:10px}.bars div{flex:1;text-align:center;font-size:13px;min-width:0}.bars i{display:block;background:var(--green);border-radius:4px 4px 0 0;margin:3px auto;max-width:54px}
+dialog{border:0;padding:24px;width:min(480px,100vw);height:100vh;max-height:none;margin:0 0 0 auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#24191080}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:12px 20px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:92vw}#toast.s{opacity:1}
+.sum{display:flex;justify-content:space-between;padding:5px 0}.sum.t{border-top:1px solid var(--line);font-size:20px;font-weight:600;margin-top:6px;padding-top:10px}
+@media(max-width:900px){.app{display:block}aside{position:static;height:auto;padding:14px}nav{display:flex;overflow-x:auto}nav button{width:auto;white-space:nowrap;gap:8px}nav p{display:none}.role{margin-bottom:10px}main{padding:18px 16px 60px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.form{grid-template-columns:1fr}.li{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside><div class="brand">Phannara<small>ระบบหลังบ้าน (mockup)</small></div>
+<div class="role" id="role"></div><nav id="nav"></nav></aside>
+<main id="main"></main></div>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+const NOW=855,OPEN=660,CLOSE=1260,CLEAN=15,DEP=150,RATE=.4;
+const TH=["P'Som","P'Aor","P'May","P'In"],THN={"P'Som":"พี่ส้ม, หญิง","P'Aor":"พี่อ้อ, หญิง","P'May":"พี่เมย์, หญิง","P'In":"พี่อิน, ชาย"};
+const BEDS=[...[1,2,3,4,5,6].map(i=>'เตียงไทย '+i),...[1,2,3,4].map(i=>'เตียง Oil '+i),...[1,2,3,4,5].map(i=>'เก้าอี้เท้า '+i),'ฟูกเสริม 1'];
+let MENU=[['นวดแผนโบราณ','เตียงไทย',{60:400,90:600,120:800}],['นวดผ่อนคลาย','เตียงไทย',{60:350,90:500,120:700}],['นวดหลัง คอ บ่า ไหล่','เตียงไทย',{30:250,60:400,90:600,120:800}],['นวดดีพทิชชู','เตียงไทย',{60:600,90:900,120:1200}],['นวดประคบสมุนไพร','เตียงไทย',{90:750,120:900}],['นวดน้ำมันอโรมา','เตียง Oil',{60:500,90:750,120:1000}],['นวดไทยน้ำมัน','เตียง Oil',{60:500,90:750,120:1000}],['นวดเท้า','เก้าอี้เท้า',{30:200,60:300,90:450,120:600}],['สครับผิวกาย','เตียง Oil',{60:650}],['นวดหน้า','เตียงไทย',{45:500}]];
+const J=(id,s,d,p,pr,c,g,t,b,st,src,dep,h='')=>({id,s,d,p,pr,c,g,t,b,st,src,dep,h});
+let jobs=[J(1,660,60,'นวดแผนโบราณ',400,'คุณกมลวรรณ','หญิง',"P'Som",'เตียงไทย 1','paid','LINE',150),J(2,690,90,'นวดดีพทิชชู',900,'Mr. David Miller','ชาย',"P'In",'เตียงไทย 3','paid','เว็บ',150),J(3,675,60,'สครับผิวกาย',650,'คุณพิมพ์ชนก','หญิง',"P'Aor",'เตียง Oil 1','paid','Walk-in',0),J(4,750,60,'นวดเท้า',300,'คุณธนากร','ชาย',"P'Som",'เก้าอี้เท้า 1','fin','Walk-in',0),J(5,795,90,'นวดน้ำมันอโรมา',750,'Ms. Chloe Martin','หญิง',"P'Aor",'เตียง Oil 1','on','เว็บ',150,'แพ้น้ำมันถั่ว'),J(6,810,60,'นวดหลัง คอ บ่า ไหล่',400,'คุณวิภา','หญิง',"P'May",'เตียงไทย 2','on','โทร',0),J(7,855,60,'นวดแผนโบราณ',400,'คุณสมชาย','ชาย',"P'In",'เตียงไทย 1','here','LINE',150,'ความดันสูง เลี่ยงกดแรงบริเวณคอ'),J(8,930,60,'นวดดีพทิชชู',600,'Mr. Tanaka','ชาย',"P'In",'เตียงไทย 3','slip','เว็บ',150),J(9,900,90,'นวดประคบสมุนไพร',750,'คุณอรทัย','หญิง',"P'Som",'เตียงไทย 2','wait','เว็บ',150),J(10,960,45,'นวดหน้า',500,'คุณสุดา','หญิง',"P'May",'เตียงไทย 4','wait','โทร',0),J(11,1020,90,'นวดไทยน้ำมัน',750,'Ms. Lee','หญิง',"P'Aor",'เตียง Oil 2','slip','เว็บ',150)];
+jobs.filter(j=>j.st=='paid').forEach(j=>j.net=j.pr);
+jobs[9].req=1050;
+const ST={slip:'รอตรวจสลิป',wait:'จองแล้ว',here:'มาถึงแล้ว',on:'กำลังนวด',fin:'รอเก็บเงิน',paid:'ปิดงานแล้ว',cancel:'ยกเลิก'};
+let exp=[['ลูกประคบสมุนไพรสด','สมุนไพรและน้ำมัน',400],['ซักผ้าปูเตียงและผ้าเช็ดตัว','ซักรีด',250]],refunds=[];
+let cust=[['คุณธนากร','081-xxx-2210',6,'ชอบนวดเท้า น้ำหนักกลาง','-'],['คุณกมลวรรณ','LINE',14,"ชอบ P'Som นวดแผนโบราณ",'-'],['Ms. Chloe Martin','WhatsApp',2,'ชอบน้ำมันลาเวนเดอร์','แพ้น้ำมันถั่ว'],['คุณสมชาย','LINE',5,'ชอบน้ำหนักเบา','ความดันสูง เลี่ยงกดแรงบริเวณคอ']];
+let courses=[{c:'คุณธนากร',n:'นวดเท้า 60 นาที 10 ครั้ง',l:4,t:10,e:'30 มิ.ย. 2027'},{c:'คุณกมลวรรณ',n:'นวดแผนโบราณ 10 แถม 1',l:7,t:11,e:'12 พ.ย. 2027'}];
+let promos=[['Happy Hour 11:00–13:00','ลด 10%',1],['ผู้เข้าพัก Home Stay','ลด 10%',1],['ซื้อคอร์ส 10 แถม 1','อายุ 1 ปี',1]];
+let staff=[['เจ้าของร้าน','เจ้าของร้าน','ทุกหน้า'],['Reception 1','Reception','หน้าร้าน'],...TH.map(t=>[t+' ('+THN[t]+')','หมอนวด','งานของตัวเอง'])];
+let role='r',page='queue',view='t',bill=4,period='7',use='none',method='PromptPay',find='';
+let bk={c:'',g:'หญิง',src:'โทร',m:0,d:60,s:900,t:'',h:[]};
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const T=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),B=n=>'฿'+Math.round(n).toLocaleString();
+const live=j=>j.st!='cancel',tag=j=>`<span class="tag ${j.st=='on'?'on_':j.st}">${ST[j.st]}</span>`;
+const free=(k,v,s,d,x)=>!jobs.some(j=>live(j)&&j.id!=x&&j[k]==v&&s<j.s+j.d+CLEAN&&j.s<s+d+CLEAN);
+const opt=(a,v)=>a.map(o=>{let[k,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(l)}</option>`}).join('');
+const slots=(()=>{let a=[];for(let m=OPEN;m<CLOSE;m+=15)a.push([m,T(m)]);return a})();
+let tt;function toast(m){let e=$('#toast');e.textContent=m;e.className='s';clearTimeout(tt);tt=setTimeout(()=>e.className='',3200)}
+const job=i=>jobs.find(j=>j.id==i);
+const NAV={r:[['queue','คิววันนี้'],['table','ตารางหมอนวดและเตียง'],['book','จองแทนลูกค้า'],['pay','รับชำระเงิน']],o:[['rev','รายได้'],['cost','รายจ่ายและค่ามือ'],['menu','เมนูและราคา'],['staff','พนักงานและความปลอดภัย'],['cust','ลูกค้าและคอร์ส']]};
+function todos(){let a=[];jobs.forEach(j=>{if(j.st=='slip')a.push([`ตรวจสลิปมัดจำ ${esc(j.c)}`,`${B(j.dep)} คิว ${T(j.s)} ${j.p}`,`<button class="btn p" onclick="slip(${j.id},1)">ยอดเข้าแล้ว</button><button class="btn r" onclick="slip(${j.id},0)">ไม่พบยอด</button>`]);
+if(j.st=='here'&&j.h)a.push([`${esc(j.c)} มีข้อควรระวัง`,esc(j.h),`<button class="btn" onclick="detail(${j.id})">ดูก่อนเริ่มนวด</button>`]);
+if(j.req&&live(j))a.push([`${esc(j.c)} ขอเลื่อนคิว`,`${T(j.s)} เป็น ${T(j.req)} หมอ${free('t',j.t,j.req,j.d,j.id)&&free('b',j.b,j.req,j.d,j.id)?'และเตียงว่าง':'หรือเตียงไม่ว่าง'}`,`<button class="btn p" onclick="moveReq(${j.id})">อนุมัติ</button>`]);
+if(j.st=='fin')a.push([`เก็บเงิน ${esc(j.c)}`,`${j.p} เหลือ ${B(j.pr-j.dep)}`,`<button class="btn p" onclick="bill=${j.id};go('pay')">เก็บเงิน</button>`])});return a}
+function go(p){page=p;use='none';draw();scrollTo(0,0)}
+function setRole(r){role=r;go(r=='r'?'queue':'rev')}
+function draw(){
+$('#role').innerHTML=`<button class="${role=='r'?'on':''}" onclick="setRole('r')">Reception</button><button class="${role=='o'?'on':''}" onclick="setRole('o')">เจ้าของร้าน</button>`;
+let n=todos().length,f=a=>a.map(([k,l])=>`<button class="${page==k?'on':''}" onclick="go('${k}')">${l}${k=='queue'&&n?`<b>${n}</b>`:''}</button>`).join('');
+$('#nav').innerHTML=role=='r'?f(NAV.r):f(NAV.o)+'<p>หน้าร้าน</p>'+f(NAV.r);
+$('#main').innerHTML=P[page]()}
+const head=(h,s,b='')=>`<div class="top"><div><h1>${h}</h1><p class="mut">${s}</p></div><div class="row">${b}</div></div>`;
+const next=j=>({wait:['here','ลูกค้ามาถึง'],here:['on','เริ่มนวด'],on:['fin','นวดเสร็จ']})[j.st];
+const P={
+queue(){let td=todos(),l=jobs.filter(live).sort((a,b)=>a.s-b.s),act=l.filter(j=>j.st!='paid'),done=l.filter(j=>j.st=='paid');
+let R=j=>{let x=next(j);return`<tr><td class="num"><b>${T(j.s)}</b><br><span class="mut">ถึง ${T(j.s+j.d)}</span></td><td><b>${esc(j.c)}</b> <span class="mut">${j.src}</span><br>${j.p} ${j.d} นาที${j.h?`<br><span class="warn">ระวัง: ${esc(j.h)}</span>`:''}</td><td>${j.t}<br><span class="mut">${j.b}</span></td><td>${tag(j)}</td><td class="n"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap">${x?`<button class="btn p" onclick="step(${j.id})">${x[1]}</button>`:''}<button class="btn" onclick="detail(${j.id})">ดู / แก้</button></div></td></tr>`};
+return head('คิววันนี้','อังคาร 15 ธ.ค. 2026 เวลา 14:15 รวมทุกช่องทาง: เว็บ LINE โทร และ Walk-in','<button class="btn p" onclick="go(\'book\')">เพิ่มคิว</button>')
++(td.length?`<section class="panel todo"><h2>ต้องทำตอนนี้ ${td.length} เรื่อง</h2>${td.map(t=>`<div class="li"><div><b>${t[0]}</b><p class="mut">${t[1]}</p></div><div class="row">${t[2]}</div></div>`).join('')}</section>`:'')
++`<section class="panel"><h2>ใครว่างตอนนี้</h2><div class="stats">${TH.map(t=>{let c=l.find(j=>j.t==t&&j.st=='on'),h=l.find(j=>j.t==t&&j.st=='here'),nx=l.find(j=>j.t==t&&j.s>NOW&&['wait','slip'].includes(j.st));return`<div><b>${t}</b><span>${c?'กำลังนวด เสร็จ '+T(c.s+c.d):h?'ลูกค้ามาถึงแล้ว รอเริ่ม':'ว่าง'+(nx?' ถึง '+T(nx.s):'')}</span></div>`}).join('')}<div><b>เตียงและเก้าอี้</b><span>ว่าง ${16-l.filter(j=>['on','here'].includes(j.st)).length} จาก 16 จุด</span></div></div></section>
+<section class="panel"><h2>คิวที่ยังไม่ปิด ${act.length} งาน</h2><div class="scroll"><table><tr><th>เวลา</th><th>ลูกค้าและโปรแกรม</th><th>หมอนวด / เตียง</th><th>สถานะ</th><th></th></tr>${act.map(R).join('')}</table></div></section>
+<section class="panel"><h2>ปิดงานแล้ว ${done.length} งาน</h2><div class="scroll"><table>${done.map(R).join('')}</table></div></section>`},
+table(){let rows=view=='t'?TH:BEDS,k=view,x=m=>(m-OPEN)/6+'%';
+return head('ตารางหมอนวดและเตียง','กดที่งานเพื่อเปลี่ยนเวลา หมอนวด หรือเตียง แถบลายคือเวลาทำความสะอาด 15 นาที',`<div class="seg"><button class="${k=='t'?'on':''}" onclick="view='t';draw()">หมอนวด</button><button class="${k=='b'?'on':''}" onclick="view='b';draw()">เตียง</button></div><button class="btn p" onclick="go('book')">เพิ่มคิว</button>`)
++`<section class="panel scroll"><div class="tl"><div class="tr" style="border:0"><div></div><div class="hrs">${[...Array(10)].map((_,i)=>`<span style="left:${i*10}%">${T(OPEN+i*60)}</span>`).join('')}</div></div>${rows.map(r=>{let mine=jobs.filter(j=>live(j)&&j[k]==r),c=mine.find(j=>j.st=='on');return`<div class="tr"><div>${r}<br><span class="mut">${c?'เสร็จ '+T(c.s+c.d):mine.some(j=>j.st=='here')?'รอเริ่ม':'ว่างตอนนี้'}</span></div><div class="lane"><i class="now" style="left:${x(NOW)}"></i>${mine.map(j=>`<button class="blk tag ${j.st=='on'?'on_':j.st}" style="left:${x(j.s)};width:${j.d/6}%" onclick="detail(${j.id})">${esc(j.c)}<br>${view=='t'?j.b:j.t}</button><i class="cl" style="left:${x(j.s+j.d)};width:${CLEAN/6}%"></i>`).join('')}</div></div>`}).join('')}</div></section>`},
+book(){let m=MENU[bk.m];if(!m[2][bk.d])bk.d=+Object.keys(m[2])[0];
+let bed=BEDS.find(b=>b.startsWith(m[1])&&free('b',b,bk.s,bk.d)),fr=TH.filter(t=>free('t',t,bk.s,bk.d)),order=[...fr].sort((a,b)=>(bk.g=='หญิง'?(a=="P'In")-(b=="P'In"):0)||jobs.filter(j=>live(j)&&j.t==a).length-jobs.filter(j=>live(j)&&j.t==b).length),t=bk.t||order[0];
+let err=bk.s<NOW?'เวลานี้ผ่านไปแล้ว':bk.s+bk.d>CLOSE?'เกินเวลาปิดร้าน 21:00':!bed?'ไม่มี'+m[1]+'ว่างเวลานี้':!fr.length?'ไม่มีหมอนวดว่างเวลานี้':bk.t&&!fr.includes(bk.t)?bk.t+' ไม่ว่างเวลานี้':'';
+let alt=slots.map(s=>s[0]).filter(s=>s>=NOW&&s+bk.d<=CLOSE&&(bk.t?free('t',bk.t,s,bk.d):TH.some(q=>free('t',q,s,bk.d)))&&BEDS.some(b=>b.startsWith(m[1])&&free('b',b,s,bk.d))).sort((a,b)=>Math.abs(a-bk.s)-Math.abs(b-bk.s)).slice(0,3).sort((a,b)=>a-b);
+let old=cust.find(c=>c[0]==bk.c);bk.ok=err?null:{t,bed};
+return head('จองแทนลูกค้า','ใช้ตารางเดียวกับหน้าเว็บ คิวจึงไม่ซ้อน')+`<div class="two"><section class="panel form">
+<label class="full">ชื่อลูกค้า พิมพ์หรือเลือกลูกค้าเดิม<input list="cl" value="${esc(bk.c)}" onchange="bk.c=this.value.trim();draw()"><datalist id="cl">${cust.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist></label>
+${old?`<p class="full mut">ลูกค้าเดิม มาแล้ว ${old[2]} ครั้ง ${esc(old[3])}${old[4]!='-'?`<br><span class="warn">ระวัง: ${esc(old[4])}</span>`:''}</p>`:''}
+<label>เพศ<select onchange="bk.g=this.value;draw()">${opt(['หญิง','ชาย'],bk.g)}</select></label>
+<label>ช่องทาง<select onchange="bk.src=this.value">${opt(['โทร','LINE','Walk-in'],bk.src)}</select></label>
+<label>โปรแกรม<select onchange="bk.m=+this.value;draw()">${opt(MENU.map((x,i)=>[i,x[0]]),bk.m)}</select></label>
+<label>ระยะเวลา<select onchange="bk.d=+this.value;draw()">${opt(Object.entries(m[2]).map(([d,p])=>[d,`${d} นาที ${B(p)}`]),bk.d)}</select></label>
+<label>เวลาเริ่ม<select onchange="bk.s=+this.value;draw()">${opt(slots.filter(s=>s[0]>=NOW),bk.s)}</select></label>
+<label>หมอนวด<select onchange="bk.t=this.value;draw()">${opt([['','ไม่ระบุ ให้ระบบเลือกตามคิว'],...TH.map(q=>[q,q+(fr.includes(q)?'':' (ไม่ว่าง)')])],bk.t)}</select></label>
+<div class="full"><label>ข้อมูลสุขภาพ</label>${['ความดันสูง','ตั้งครรภ์','โรคหัวใจ','เพิ่งผ่าตัด','แพ้น้ำมัน'].map(h=>`<label class="chk"><input type="checkbox" ${bk.h.includes(h)?'checked':''} onchange="bk.h=this.checked?[...bk.h,'${h}']:bk.h.filter(z=>z!='${h}');draw()">${h}</label>`).join('')}</div></section>
+<section class="panel ${err?'todo':''}"><h2>${err||'คิวนี้ว่าง'}</h2>${err?`<p class="mut">เวลาใกล้เคียงที่จองได้</p><div class="row" style="margin-top:8px">${alt.map(s=>`<button class="btn" onclick="bk.s=${s};draw()">${T(s)}</button>`).join('')||'วันนี้เต็มแล้ว'}</div>`:`<div class="sum"><span>เวลา</span><b>${T(bk.s)}–${T(bk.s+bk.d)}</b></div><div class="sum"><span>หมอนวด</span><b>${t}</b></div><div class="sum"><span>จุดบริการ</span><b>${bed}</b></div><div class="sum t"><span>ราคา</span><span>${B(m[2][bk.d])}</span></div>${bk.h.length?`<p class="warn">ระบบจะเตือนหมอนวด: ${bk.h.join(', ')}</p>`:''}`}
+<button class="btn p" style="width:100%;margin-top:16px" ${err||!bk.c?'disabled':''} onclick="save()">บันทึกคิว</button>${!bk.c&&!err?'<p class="mut" style="margin-top:8px">ใส่ชื่อลูกค้าก่อนบันทึก</p>':''}</section></div>`},
+pay(){let l=jobs.filter(j=>['fin','on'].includes(j.st)),j=job(bill);if(!j||j.st!='fin')j=jobs.find(x=>x.st=='fin');
+let c=j&&courses.find(x=>x.c==j.c&&x.l>0&&x.n.includes(j.p)),disc=!j?0:use=='promo'?j.pr*.1:use=='course'?j.pr-j.dep:0,due=j?j.pr-j.dep-disc:0;
+return head('รับชำระเงิน','ปิดงานแล้ว เตียงจะกลับมาว่างและค่ามือคิดให้ทันที')+`<div class="two"><div><section class="panel"><h2>รอเก็บเงินและใกล้เสร็จ</h2>${l.map(x=>`<div class="li"><div><b>${esc(x.c)}</b> ${tag(x)}<p class="mut">${x.p} ${x.t} ${x.st=='on'?'เสร็จ '+T(x.s+x.d):x.b}</p></div><div class="row"><b class="num">${B(x.pr-x.dep)}</b>${x.st=='fin'?`<button class="btn" onclick="bill=${x.id};use='none';draw()">เลือก</button>`:''}</div></div>`).join('')||'<p class="mut">ไม่มีงานค้าง</p>'}</section>
+<section class="panel"><h2>สลิปมัดจำรอตรวจ</h2>${jobs.filter(x=>x.st=='slip').map(x=>`<div class="li"><div><b>${esc(x.c)}</b><p class="mut">${B(x.dep)} PromptPay คิว ${T(x.s)}</p></div><div class="row"><button class="btn p" onclick="slip(${x.id},1)">ยอดเข้าแล้ว</button><button class="btn r" onclick="slip(${x.id},0)">ไม่พบยอด</button></div></div>`).join('')||'<p class="mut">ตรวจครบแล้ว</p>'}</section>
+<section class="panel"><h2>บันทึกคืนมัดจำ</h2>${refunds.map((r,i)=>`<div class="li"><div><b>${esc(r.c)}</b><p class="mut">${B(r.a)} จากคิวที่ยกเลิก</p></div>${r.ok?'<span class="tag paid">คืนแล้ว</span>':`<button class="btn" onclick="refunds[${i}].ok=1;draw()">โอนคืนแล้ว</button>`}</div>`).join('')||'<p class="mut">วันนี้ยังไม่มี ถ้ายกเลิกคิวที่มีมัดจำ รายการจะมาอยู่ตรงนี้</p>'}</section></div>
+<section class="panel">${j?`<h2>บิลของ ${esc(j.c)}</h2><div class="sum"><span>${j.p} ${j.d} นาที</span><b>${B(j.pr)}</b></div><div class="sum"><span>${j.dep?'หักมัดจำที่จ่ายแล้ว':'ไม่มีมัดจำ เก็บเต็มจำนวน'}</span><b>${j.dep?'-'+B(j.dep):''}</b></div>
+<label style="margin-top:10px">ส่วนลดหรือคอร์ส<select onchange="use=this.value;draw()">${opt([['none','ไม่ใช้'],...(c?[['course',`ตัดคอร์ส ${c.n} (เหลือ ${c.l})`]]:[]),['promo','คูปองลด 10%']],use)}</select></label>
+${disc?`<div class="sum"><span>${use=='course'?'ตัดคอร์ส 1 ครั้ง':'ส่วนลด'}</span><b>-${B(disc)}</b></div>`:''}<div class="sum t"><span>เก็บวันนี้</span><span>${B(due)}</span></div>
+${due?`<label style="margin-top:10px">รับเงินทาง<select onchange="method=this.value">${opt(['PromptPay','เงินสด','บัตร','Alipay'],method)}</select></label>`:''}<button class="btn p" style="width:100%;margin-top:16px" onclick="close_(${j.id},${disc})">รับเงินและปิดงาน</button>`:'<h2>ไม่มีบิลรอเก็บ</h2><p class="mut">เมื่อกด “นวดเสร็จ” ในหน้าคิว บิลจะมาอยู่ตรงนี้</p>'}</section></div>`},
+rev(){let l=jobs.filter(live),sale=l.filter(j=>['paid','fin'].includes(j.st)),tot=sale.reduce((a,j)=>a+(j.net??j.pr),0),got=sale.reduce((a,j)=>a+(j.st=='paid'?j.net:j.dep),0);
+let H={7:[['พ.',5200],['พฤ.',4850],['ศ.',7900],['ส.',11200],['อา.',10450],['จ.',4300],['วันนี้',tot]],30:[['สัปดาห์ 1',41200],['สัปดาห์ 2',46800],['สัปดาห์ 3',44100],['สัปดาห์ 4',49300]],365:[['ก.ค.',152000],['ส.ค.',161500],['ก.ย.',148200],['ต.ค.',173400],['พ.ย.',189600],['ธ.ค.',91000]]}[period],mx=Math.max(...H.map(h=>h[1]));
+return head('รายได้วันนี้','อังคาร 15 ธ.ค. 2026 ถึงเวลา 14:15')+`<section class="panel"><div class="stats"><div><span>ยอดขาย ${sale.length} งาน</span><strong class="num">${B(tot)}</strong></div><div><span>รับแล้ว</span><strong class="num">${B(got)}</strong></div><div><span>ค้างรับ</span><strong class="num">${B(tot-got)}</strong></div><div><span>คิวที่เหลือวันนี้</span><strong>${l.length-sale.length} งาน</strong></div></div></section>
+<section class="panel"><div class="top"><h2>ยอดขายย้อนหลัง</h2><div class="seg">${[['7','7 วัน'],['30','4 สัปดาห์'],['365','6 เดือน']].map(([k,n])=>`<button class="${period==k?'on':''}" onclick="period='${k}';draw()">${n}</button>`).join('')}</div></div><div class="bars">${H.map(h=>`<div>${h[1]>=1e4?(h[1]/1e3).toFixed(1)+'k':h[1].toLocaleString()}<i style="height:${h[1]/mx*145}px"></i>${h[0]}</div>`).join('')}</div></section>
+<section class="panel"><h2>งานวันนี้แยกตามโปรแกรม</h2><table><tr><th>โปรแกรม</th><th class="n">งาน</th><th class="n">ยอดขาย</th></tr>${[...new Set(sale.map(j=>j.p))].map(p=>{let s=sale.filter(j=>j.p==p);return`<tr><td>${p}</td><td class="n">${s.length}</td><td class="n num">${B(s.reduce((a,j)=>a+(j.net??j.pr),0))}</td></tr>`}).join('')}</table></section>`},
+cost(){let d=jobs.filter(j=>j.st=='paid'),inc=d.reduce((a,j)=>a+j.net,0),w=d.reduce((a,j)=>a+j.pr*RATE,0),e=exp.reduce((a,x)=>a+x[2],0);
+return head('รายจ่ายและค่ามือ','คิดจากงานที่ปิดแล้วเท่านั้น ค่ามือ 40% ของราคาโปรแกรม')+`<section class="panel"><div class="stats"><div><span>รายรับจากงานที่ปิด</span><strong class="num">${B(inc)}</strong></div><div><span>ค่ามือ</span><strong class="num">-${B(w)}</strong></div><div><span>รายจ่ายร้าน</span><strong class="num">-${B(e)}</strong></div><div><span>กำไรวันนี้</span><strong class="num">${B(inc-w-e)}</strong></div></div></section>
+<div class="two"><div><section class="panel"><h2>ค่ามือรายคน</h2><table><tr><th>หมอนวด</th><th class="n">งานที่ปิด</th><th class="n">ค่ามือวันนี้</th></tr>${TH.map(t=>{let m=d.filter(j=>j.t==t);return`<tr><td>${t} <span class="mut">${THN[t]}</span></td><td class="n">${m.length}</td><td class="n num"><b>${B(m.reduce((a,j)=>a+j.pr*RATE,0))}</b></td></tr>`}).join('')}</table></section>
+<section class="panel"><h2>กำไรย้อนหลัง</h2><div class="scroll"><table><tr><th>เดือน</th><th class="n">รายรับ</th><th class="n">ค่ามือ</th><th class="n">รายจ่าย</th><th class="n">กำไร</th></tr>${[['พ.ย.',189600,38200],['ต.ค.',173400,35900],['ก.ย.',148200,33100]].map(([m,a,x])=>`<tr><td>${m}</td><td class="n num">${B(a)}</td><td class="n num">${B(a*RATE)}</td><td class="n num">${B(x)}</td><td class="n num"><b>${B(a*(1-RATE)-x)}</b></td></tr>`).join('')}</table></div></section></div>
+<section class="panel"><h2>รายจ่ายวันนี้</h2>${exp.map(x=>`<div class="li"><div>${esc(x[0])}<p class="mut">${x[1]}</p></div><b class="num">${B(x[2])}</b></div>`).join('')}<div class="form" style="margin-top:14px"><label class="full">รายการ<input id="en"></label><label>หมวด<select id="ec">${opt(['สมุนไพรและน้ำมัน','ซักรีด','ค่าน้ำค่าไฟ','ซ่อมบำรุง','อื่นๆ'])}</select></label><label>จำนวนเงิน<input id="ea" type="number" min="1" inputmode="numeric"></label><button class="btn p full" onclick="addExp()">บันทึกรายจ่าย</button></div></section></div>`},
+menu(){let D=[30,45,60,90,120];return head('เมนูและราคา','แก้ตัวเลขได้เลย ราคาใหม่ใช้กับคิวที่จองหลังจากนี้','<button class="btn p" onclick="MENU.push([\'โปรแกรมใหม่\',\'เตียงไทย\',{60:400}]);draw();toast(\'เพิ่มแถวใหม่ท้ายตารางแล้ว\')">เพิ่มโปรแกรม</button>')+`<section class="panel scroll"><table style="min-width:820px"><tr><th>โปรแกรม</th><th>จุดบริการ</th>${D.map(d=>`<th class="n">${d} นาที</th>`).join('')}</tr>${MENU.map((m,i)=>`<tr><td><input aria-label="ชื่อโปรแกรม" style="min-width:190px" value="${esc(m[0])}" onchange="MENU[${i}][0]=this.value"></td><td>${m[1]}</td>${D.map(d=>`<td><input aria-label="ราคา ${d} นาที" class="num" style="text-align:right;min-width:78px" type="number" value="${m[2][d]||''}" placeholder="-" onchange="this.value>0?MENU[${i}][2][${d}]=+this.value:delete MENU[${i}][2][${d}];toast('บันทึกราคาแล้ว')"></td>`).join('')}</tr>`).join('')}</table></section>`},
+staff(){return head('พนักงานและความปลอดภัย','แต่ละคนล็อกอินด้วยบัญชีของตัวเอง','<button class="btn p" onclick="staff.push([\'พนักงานใหม่\',\'Reception\',\'หน้าร้าน\']);draw()">เพิ่มพนักงาน</button>')+`<div class="two"><section class="panel"><h2>รายชื่อ ${staff.length} คน</h2><table><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>เห็นอะไร</th></tr>${staff.map((s,i)=>`<tr><td><input aria-label="ชื่อพนักงาน" value="${esc(s[0])}" onchange="staff[${i}][0]=this.value"></td><td>${s[1]}</td><td class="mut">${s[2]}</td></tr>`).join('')}</table></section>
+<div><section class="panel"><h2>ใครเห็นข้อมูลอะไร</h2><table><tr><th>ข้อมูล</th><th>เจ้าของ</th><th>Reception</th><th>หมอนวด</th></tr><tr><td>สุขภาพลูกค้า</td><td>เห็น</td><td>เห็น</td><td>เฉพาะงานตัวเอง</td></tr><tr><td>รายได้และกำไร</td><td>เห็น</td><td>ไม่เห็น</td><td>ไม่เห็น</td></tr><tr><td>ค่ามือ</td><td>ทุกคน</td><td>ไม่เห็น</td><td>ของตัวเอง</td></tr></table></section><section class="panel"><h2>สำรองข้อมูล</h2><p>ตั้งไว้ทุกวัน เวลา 03:00</p><p class="mut">ครั้งล่าสุด 15 ธ.ค. 2026 สำเร็จ (ข้อมูลตัวอย่าง)</p></section></div></div>`},
+cust(){let l=cust.filter(c=>c[0].toLowerCase().includes(find.toLowerCase()));return head('ลูกค้าและคอร์ส','ประวัติ ความชอบ และคอร์สคงเหลืออยู่ที่เดียวกัน')+`<section class="panel"><label style="max-width:340px;margin-bottom:12px">ค้นหาชื่อลูกค้า<input value="${esc(find)}" onchange="find=this.value;draw()"></label><div class="scroll"><table><tr><th>ลูกค้า</th><th class="n">มาแล้ว</th><th>ความชอบ</th><th>ข้อควรระวัง</th></tr>${l.map(c=>`<tr><td><b>${esc(c[0])}</b><br><span class="mut">${c[1]}</span></td><td class="n">${c[2]} ครั้ง</td><td>${esc(c[3])}</td><td>${c[4]=='-'?'ไม่มี':`<span class="warn">${esc(c[4])}</span>`}</td></tr>`).join('')||'<tr><td colspan="4">ไม่พบชื่อนี้</td></tr>'}</table></div></section>
+<div class="two"><section class="panel"><h2>คอร์สสมาชิก</h2><table><tr><th>ลูกค้า / คอร์ส</th><th class="n">คงเหลือ</th><th>หมดอายุ</th></tr>${courses.map(c=>`<tr><td><b>${c.c}</b><br><span class="mut">${c.n}</span></td><td class="n"><b>${c.l}</b> จาก ${c.t}</td><td class="num">${c.e}</td></tr>`).join('')}</table></section><section class="panel"><h2>โปรโมชันและคูปอง</h2>${promos.map((p,i)=>`<div class="li"><div>${p[0]}<p class="mut">${p[1]}</p></div><label class="chk" style="margin:0"><input type="checkbox" ${p[2]?'checked':''} onchange="promos[${i}][2]=this.checked;draw()">${p[2]?'เปิดอยู่':'ปิดอยู่'}</label></div>`).join('')}</section></div>`}};
+function step(i){let j=job(i);if(j.st=='here'&&jobs.some(x=>x.id!=i&&x.st=='on'&&(x.t==j.t||x.b==j.b)))return toast('หมอนวดหรือเตียงนี้ยังมีงานอยู่');j.st=next(j)[0];draw();toast(`${j.c}: ${ST[j.st]}`)}
+function slip(i,ok){let j=job(i);if(ok){j.st='wait';toast(`ยืนยันคิวแล้ว ส่งอีเมลถึงลูกค้า และแจ้ง ${j.t} ทาง LINE`)}else{j.st='cancel';toast('ปล่อยคิวแล้ว ส่งอีเมลแจ้งลูกค้า')}draw()}
+function moveReq(i){let j=job(i);if(!free('t',j.t,j.req,j.d,i)||!free('b',j.b,j.req,j.d,i))return toast('เวลานี้ไม่ว่าง กรุณาเลือกเวลาอื่น');j.s=j.req;delete j.req;draw();toast(`เลื่อนคิวแล้ว แจ้งลูกค้าทางอีเมล และแจ้ง ${j.t} ทาง LINE`)}
+function save(){let m=MENU[bk.m],o=bk.ok,old=cust.find(c=>c[0]==bk.c),h=[...bk.h,...(old&&old[4]!='-'?[old[4]]:[])].join(', ');jobs.push(J(Math.max(...jobs.map(j=>j.id))+1,bk.s,bk.d,m[0],m[2][bk.d],bk.c,bk.g,o.t,o.bed,'wait',bk.src,0,h));bk.c='';bk.h=[];bk.t='';go('queue');toast(`บันทึกคิวแล้ว แจ้ง ${o.t} ทาง LINE`)}
+function close_(i,disc){let j=job(i);if(use=='course')courses.find(x=>x.c==j.c&&x.n.includes(j.p)).l--;j.net=j.pr-disc;j.st='paid';use='none';draw();toast(`ปิดงานแล้ว ${j.b} ว่าง ค่ามือ ${j.t} ${B(j.pr*RATE)}`)}
+function addExp(){let n=$('#en').value.trim(),a=+$('#ea').value;if(!n||!(a>0))return toast('ใส่รายการและจำนวนเงินก่อน');exp.push([n,$('#ec').value,a]);draw();toast('บันทึกรายจ่ายแล้ว')}
+function detail(i){let j=job(i),ed=['slip','wait','here'].includes(j.st),d=$('#dlg');
+d.innerHTML=`<div class="top"><div><h1>${esc(j.c)}</h1><p>${tag(j)} <span class="mut">${j.src} ${j.g}</span></p></div><button class="btn" onclick="dlg.close()">ปิด</button></div>${j.h?`<section class="panel todo"><b>ข้อควรระวัง</b><p>${esc(j.h)}</p></section>`:''}
+<div class="sum"><span>โปรแกรม</span><b>${j.p} ${j.d} นาที</b></div><div class="sum"><span>ราคา</span><b>${B(j.pr)}</b></div><div class="sum"><span>มัดจำ</span><b>${j.dep?B(j.dep)+(j.st=='slip'?' รอตรวจ':''):'ไม่มี'}</b></div>
+${ed?`<div class="form" style="margin:16px 0"><label class="full">เวลาเริ่ม<select id="ds">${opt(slots,j.s)}</select></label><label>หมอนวด<select id="dt">${opt(TH,j.t)}</select></label><label>เตียง<select id="db">${opt(BEDS.filter(b=>b.startsWith(j.b.replace(/ \d+$/,''))||b.startsWith('ฟูก')),j.b)}</select></label></div><p id="de" class="warn"></p><button class="btn p" style="width:100%;margin:8px 0" onclick="edit(${i})">บันทึกการเปลี่ยน</button><button class="btn r" style="width:100%" onclick="cancel(${i})">ยกเลิกคิวนี้${j.dep&&j.st!='slip'?' และบันทึกคืนมัดจำ '+B(j.dep):''}</button>`:`<div class="sum"><span>เวลา</span><b>${T(j.s)}–${T(j.s+j.d)}</b></div><div class="sum"><span>หมอนวด</span><b>${j.t}</b></div><div class="sum"><span>จุดบริการ</span><b>${j.b}</b></div>`}`;d.showModal()}
+function edit(i){let j=job(i),s=+$('#ds').value,t=$('#dt').value,b=$('#db').value,e=s+j.d>CLOSE?'เกินเวลาปิดร้าน 21:00':!free('t',t,s,j.d,i)?`${t} ไม่ว่างเวลานี้`:!free('b',b,s,j.d,i)?`${b} ไม่ว่างเวลานี้`:'';if(e)return $('#de').textContent=e;Object.assign(j,{s,t,b});delete j.req;dlg.close();draw();toast(`บันทึกแล้ว แจ้ง ${t} ทาง LINE`)}
+function cancel(i){let j=job(i);if(j.dep&&j.st!='slip')refunds.push({c:j.c,a:j.dep});j.st='cancel';dlg.close();draw();toast(`ยกเลิกคิวแล้ว แจ้ง ${j.t} ทาง LINE`)}
+const dlg=$('#dlg');draw();
+</script>
+</body>
+</html>

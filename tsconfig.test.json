@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.server.json",
+  "compilerOptions": { "noImplicitAny": false },
+  "include": ["test", "e2e/server.ts"]
+}

@@ -1,0 +1,16 @@
+name: phannara
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: phannara
+      POSTGRES_PASSWORD: phannara
+      POSTGRES_DB: phannara
+    ports: ["127.0.0.1:5439:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phannara"]
+      interval: 1s
+      retries: 30
+volumes:
+  db:
