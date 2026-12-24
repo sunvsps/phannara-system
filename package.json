@@ -19,7 +19,8 @@
     "test": "npm run test:api && npm run test:web",
     "test:api": "node --env-file-if-exists=.env --test --test-concurrency=1 \"test/*.test.ts\"",
     "test:web": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "guide:shots": "GUIDE_SHOTS=1 playwright test guide-shots"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",

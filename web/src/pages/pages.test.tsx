@@ -26,12 +26,13 @@ describe('เข้าสู่ระบบและสิทธิ์', () => {
     expect(screen.queryByText('บัญชีร้าน')).not.toBeInTheDocument();
   });
   it('คู่มือ: ต้องล็อกอินก่อน แล้วกลับมาหน้าคู่มือ', async () => {
-    renderApp('/how-to-reception', { 'GET /me': fail(401, ''), 'POST /login': RECEPTION, 'GET /day': day() });
+    renderApp('/how-to-reception', { 'GET /me': fail(401, ''), 'POST /login': RECEPTION, 'GET /day': day(), 'GET /support': { support: { name: 'ผู้ดูแล', phone: '000-000-0000' } } });
     await userEvent.type(await screen.findByLabelText('ชื่อผู้ใช้'), 'reception');
     await userEvent.type(screen.getByLabelText('รหัสผ่าน'), 'x{Enter}');
     expect(await screen.findByRole('heading', { level: 1, name: 'คู่มือ Reception' })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: /เปิดร้าน/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: /หมอมาถึงร้าน/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'คู่มือเจ้าของร้าน' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: '000-000-0000', hidden: true })).toHaveAttribute('href', 'tel:0000000000');
   });
   it('คู่มือ: Reception เปิดของเจ้าของร้านไม่ได้', async () => {
     renderApp('/how-to-owner', { 'GET /me': RECEPTION, 'GET /day': day() });

@@ -15,5 +15,5 @@ await admin.$disconnect();
 url.pathname = `/${name}`;
 const db = await resetDatabase(url.href, { OWNER_PASSWORD: PASSWORD, RECEPTION_PASSWORD: PASSWORD });
 await demo(db, NOW.slice(0, 10));
-const app = await buildApp({ db, clock: fixedClock(NOW) });
+const app = await buildApp({ db, support: { name: 'ผู้ดูแล', phone: '000-000-0000' }, clock: fixedClock(NOW) });
 await app.listen({ port: PORT, host: '127.0.0.1' });

@@ -102,6 +102,9 @@
   .guide li > :is(ul, ol) { @apply mt-1.5; }
   .guide li::marker { @apply text-secondary font-semibold; }
   .guide blockquote { @apply px-4 py-3 rounded border border-shining-gold bg-secondary-container; }
+  .guide img { @apply block w-full max-w-[440px] h-auto my-2 rounded border border-outline-variant; }
+  details[open] > .fold .ic { transform: rotate(180deg); }
+  .fold::-webkit-details-marker { display: none; }
   .guide table { @apply w-full text-body-md; }
   .guide th { @apply text-left p-3 bg-primary text-on-primary text-label-lg; }
   .guide td { @apply p-3 align-top border-t border-outline-variant; }

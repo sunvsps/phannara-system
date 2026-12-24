@@ -7,6 +7,7 @@ export type JobStatus = 'pend' | 'in' | 'paid';
 export type Kind = 'thai' | 'oil' | 'foot';
 export type BedKind = Kind | 'spare';
 
+export interface Support { name: string; phone: string }
 export interface Me { username: string; name: string; role: Role }
 export interface Health { flag: boolean; conditions: string[]; note: string; /** ลูกค้ายินยอมให้เก็บรายละเอียดไหม ไม่มีค่า = ยังไม่ได้ถาม */ consent?: boolean }
 

@@ -6,7 +6,7 @@ TypeScript ทั้งหมด: React (`web/`) + Node Fastify (`server/`) + Po
 Requirement และ flow: [docs/requirements.md](docs/requirements.md)  
 ตารางในฐานข้อมูลและความสัมพันธ์: [docs/database.md](docs/database.md)  
 สำรองและกู้คืนข้อมูล: [docs/backup.md](docs/backup.md)  
-คู่มือผู้ใช้ แก้ไฟล์แล้ว build ใหม่ หน้าเว็บเปลี่ยนตาม: [docs/how-to-owner.md](docs/how-to-owner.md), [docs/how-to-reception.md](docs/how-to-reception.md)
+คู่มือผู้ใช้ แก้ไฟล์แล้ว build ใหม่ หน้าเว็บเปลี่ยนตาม: [docs/how-to-owner.md](docs/how-to-owner.md), [docs/how-to-reception.md](docs/how-to-reception.md) ภาพประกอบอยู่ใน `docs/guide/` ถ้าหน้าจอเปลี่ยน ถ่ายใหม่ด้วย `npm run guide:shots` ชื่อและเบอร์ผู้ดูแลที่ท้ายคู่มือ ตั้งที่ `SUPPORT_NAME` และ `SUPPORT_PHONE` ใน `.env` หรือ Variables ของ Railway
 
 ## รันในเครื่อง
 

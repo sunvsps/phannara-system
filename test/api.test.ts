@@ -32,6 +32,7 @@ after(() => stop());
 
 test('สิทธิ์: ต้องล็อกอิน และ Reception ไม่เห็นบัญชีหรือค่ามือ', async () => {
   assert.equal((await call(null, 'GET', '/day')).status, 401);
+  assert.equal((await call(null, 'GET', '/support')).status, 401, 'เบอร์ผู้ดูแลเห็นเฉพาะคนที่เข้าสู่ระบบแล้ว');
   assert.equal(await login('owner', 'wrong'), undefined);
   for (const [m, p, b] of [['GET', `/accounts?day=${DAY}`], ['GET', '/period?from=2026-12-01&to=2026-12-31&by=day'], ['GET', '/staff'], ['PUT', '/customers/00000000-0000-4000-8000-000000000000', { name: 'x', phone: '', gender: 'F', age: null, country: '', tier: 'VIP Member', notes: '', health: null }], ['POST', '/expenses', { day: DAY, title: 'x', category: 'x', amount: 1, method: 'cash' }], ['DELETE', `/close?day=${DAY}`]] as [string, string, object?][])
     assert.equal((await call(rec, m, p, b)).status, 403, p);
