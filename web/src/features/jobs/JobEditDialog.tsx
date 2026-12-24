@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { HealthForm } from '../../components/Health';
 import { Modal } from '../../components/Modal';
 import { ServicePicker } from '../../components/ServicePicker';
@@ -19,7 +19,8 @@ import { bedsFor } from '../../lib/jobs';
 import type { Job, Service } from '../../types';
 import { JobDetailDialog } from './JobDetailDialog';
 
-export function JobEditDialog({ job: j }: { job: Job }) {
+/** at = 'health' เปิดมาที่ข้อมูลสุขภาพเลย */
+export function JobEditDialog({ job: j, at }: { job: Job; at?: 'health' }) {
   const d = useDay();
   const owner = useIsOwner();
   const { open } = useDialog();
@@ -38,6 +39,7 @@ export function JobEditDialog({ job: j }: { job: Job }) {
     setService(s);
     f.set({ price: String(s.price), bed: options.some((b) => String(b.id) === v.bed) ? v.bed : String(options[0]?.id ?? '') });
   };
+  useEffect(() => { if (at) document.querySelector(`dialog[open] [data-field="${at}"]`)?.scrollIntoView({ block: 'center' }); }, [at]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const problem = sameHealth(health, before) ? null : healthProblem(health);

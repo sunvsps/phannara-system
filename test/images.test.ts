@@ -67,28 +67,35 @@ test('เปลี่ยนรูปหมอนวดแล้วไฟล์�
   assert.equal(files.size, 4);
 });
 
-test('รูปใบกรอกอยู่ใน R2 ต้องเข้าสู่ระบบจึงเห็น และเครื่องไม่จำรูปไว้', async () => {
+/** รูปใบกรอกที่แนบไว้ก่อนเลิกใช้ */
+const oldForm = async (n: number) => {
+  const image_key = `job-forms/${jobId}/${n}.jpg`;
+  await r2.put(image_key, photo(n) as never);
+  await ctx.db.jobForm.upsert({ where: { job_id: jobId }, create: { job_id: jobId, image_key }, update: { image_key } });
+  return image_key;
+};
+
+test('รูปใบกรอกเดิมยังดูได้เมื่อเข้าสู่ระบบ เครื่องไม่จำรูปไว้ และแนบรูปใหม่ไม่ได้', async () => {
   const url = `/api/jobs/${jobId}/form`;
   assert.equal((await send(rec, 'GET', url)).statusCode, 404);
-  for (const n of [2, 3]) assert.equal((await send(rec, 'PUT', url, photo(n))).statusCode, 200);
-  assert.equal([...files.keys()].filter((k) => k.startsWith(`/shop/job-forms/${jobId}/`)).length, 1);
+  await oldForm(3);
   const r = await send(rec, 'GET', url);
   assert.deepEqual(r.rawPayload, photo(3));
   assert.equal(r.headers['cache-control'], 'no-store');
   assert.equal((await send(undefined, 'GET', url)).statusCode, 401);
+  assert.equal((await send(rec, 'PUT', url, photo(4))).statusCode, 404);
 });
 
 test('R2 ใช้ไม่ได้: แจ้งว่าไม่สำเร็จ และรูปเดิมไม่หาย', async () => {
-  const url = `/api/jobs/${jobId}/form`;
+  const url = `/api/therapists/${som}/photo`;
   down = true;
-  assert.equal((await send(rec, 'PUT', url, photo(4))).statusCode, 500);
+  assert.equal((await send(own, 'PUT', url, photo(4))).statusCode, 500);
   down = false;
-  assert.deepEqual((await send(rec, 'GET', url)).rawPayload, photo(3));
+  assert.deepEqual((await send(rec, 'GET', url)).rawPayload, photo(1));
 });
 
 test('ลบข้อมูลลูกค้าแล้ว รูปใบกรอกใน R2 ถูกลบด้วย', async () => {
-  await send(rec, 'PUT', `/api/jobs/${jobId}/form`, photo(9));
-  const { image_key } = await ctx.db.jobForm.findUniqueOrThrow({ where: { job_id: jobId } });
+  const image_key = await oldForm(9);
   assert.ok(files.has(`/shop/${image_key}`));
   const { customer_id } = await ctx.db.job.update({ where: { id: jobId }, data: { status: 'cancelled' } });
   assert.equal((await ctx.ok(own, 'DELETE', `/customers/${customer_id}`)).warning, null);
