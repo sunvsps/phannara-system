@@ -85,14 +85,14 @@ export default function jobRoutes(app: App, { db, clock, store, images, auth, ow
     const b = req.body, own = req.user.role === 'owner', now = clock(), paid = j.status === 'paid';
     if (j.status === 'cancelled') throw new AppError(409, 'คิวนี้ยกเลิกไปแล้ว');
     if (!own && (paid || (b.price != null && b.price !== j.price))) throw new AppError(403, 'งานที่จ่ายแล้วและราคา แก้ได้เฉพาะเจ้าของร้าน');
-    const n = { customer: b.customer?.trim() || j.customer, note: b.note?.trim() ?? j.note, oil: b.oil?.trim() ?? j.oil, therapist: b.therapistId ?? j.therapist_id, bed: b.bedId ?? j.bed_id, start: b.start ?? j.start_min, service: j.service_name, kind: j.kind, minutes: j.minutes, price: b.price ?? j.price };
+    const n = { customer: b.customer?.trim() || j.customer, note: b.note?.trim() ?? j.note, oil: b.oil?.trim() ?? j.oil, therapist: b.therapistId ?? j.therapist_id, bed: b.bedId ?? j.bed_id, start: b.start ?? j.start_min, service: j.service_name, serviceId: j.service_id, kind: j.kind, minutes: j.minutes, price: b.price ?? j.price };
 
     if (b.serviceId) {
       const s = await tx.service.findFirst({ where: { id: b.serviceId, active: true } });
       if (!s) throw new AppError(400, 'ไม่พบโปรแกรมนี้');
       if (s.name !== j.service_name || s.minutes !== j.minutes) {
         if (paid) throw new AppError(409, 'งานที่จ่ายแล้วเปลี่ยนโปรแกรมไม่ได้ แก้กลับเป็นยังไม่จ่ายก่อน');
-        Object.assign(n, { service: s.name, kind: s.kind, minutes: s.minutes, price: own && b.price != null && b.price !== j.price ? b.price : s.price });
+        Object.assign(n, { service: s.name, serviceId: s.id, kind: s.kind, minutes: s.minutes, price: own && b.price != null && b.price !== j.price ? b.price : s.price });
       }
     }
     const to = b.day ?? j.day;
@@ -113,12 +113,12 @@ export default function jobRoutes(app: App, { db, clock, store, images, auth, ow
     // แก้ราคาของงานที่จ่ายแล้ว ยอดรับและค่ามือต้องตามไปด้วย
     const net = afterDiscount(n.price, j.discount_pct);
     await tx.job.update({ where: { id: j.id }, data: {
-      customer: n.customer, note: n.note, oil: n.oil, therapist_id: n.therapist, bed_id: n.bed, start_min: n.start, end_min: end, service_name: n.service, kind: n.kind, minutes: n.minutes, price: n.price,
+      customer: n.customer, note: n.note, oil: n.oil, therapist_id: n.therapist, bed_id: n.bed, start_min: n.start, end_min: end, service_name: n.service, service_id: n.serviceId, kind: n.kind, minutes: n.minutes, price: n.price,
       day: date(to), here_min: to === j.day ? j.here_min : null, ...(h && { health: h }), ...(paid && !j.course_id && { net, commission: share(net) }),
     } });
     if (j.customer_id && (b.phone != null || h)) await tx.customer.update({ where: { id: j.customer_id }, data: { ...(b.phone != null && { phone: b.phone.trim() }), ...(h && { health: h }) } });
     if (paid) for (const t of new Set([j.therapist_id, n.therapist])) await notOverpaid(tx, j.day, t);
-    const { customer: _name, note: _note, ...changes } = n; // ข้อมูลส่วนตัวของลูกค้าไม่เก็บในประวัติ ลบไม่ได้
+    const { customer: _name, note: _note, serviceId: _serviceId, ...changes } = n; // ข้อมูลส่วนตัวของลูกค้าไม่เก็บในประวัติ ลบไม่ได้
     await log(tx, req, 'job.edit', { jobId: j.id, from: { therapist: j.therapist_id, bed: j.bed_id, start: j.start_min, day: j.day, service: j.service_name, price: j.price }, to: { ...changes, day: to }, consent: h?.consent });
     return { ok: true };
   }));

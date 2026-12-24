@@ -21,13 +21,14 @@ export interface Promotion {
   id: string; name: string; detail: string; pct: number | null; type: 'discount' | 'bonus'; active: boolean;
   tier: string | null; kinds: Kind[] | null; from_min: number | null; to_min: number | null;
 }
-export interface DayCourse { id: string; customer_id: string; package: string; remaining: number }
+/** service_name ว่าง = คอร์สเก่าที่ไม่ได้ผูกโปรแกรม */
+export interface DayCourse { id: string; customer_id: string; package: string; remaining: number; service_id: string | null; service_name: string | null; minutes: number | null }
 export interface Job {
   id: string; day: string; start_min: number; end_min: number; minutes: number; service_name: string; price: number;
   customer: string; gender: Gender; therapist_id: string; bed_id: string; source: 'booking' | 'walkin'; requested: boolean;
   status: JobStatus; health: Health | null; known_health: Health | null; net: number | null; commission: number | null;
   pay_method: PayMethod | null; kind: Kind; oil: string; note: string; promo_id: string | null; promo_name: string | null;
-  course_id: string | null; course_package: string | null; customer_id: string | null; here_min: number | null;
+  service_id: string | null; course_id: string | null; course_package: string | null; customer_id: string | null; here_min: number | null;
   therapist: string; therapist_nick: string; bed: string; phone: string | null; tier: string | null; age: number | null;
   country: string | null; has_form: boolean;
 }
@@ -73,7 +74,7 @@ export interface Visit { service_name: string; minutes: number; day: string; sta
 export interface CustomerDetail extends Omit<Customer, 'visits' | 'last'> { history: Visit[] }
 export interface CustomerList { customers: Customer[]; tiers: string[] }
 
-export interface Course { id: string; customer: string; phone: string; tier: string; package: string; total: number; remaining: number; price: number; expires: string; pay_method: Method | null }
+export interface Course { id: string; customer: string; phone: string; tier: string; package: string; total: number; remaining: number; price: number; expires: string; pay_method: Method | null; service_name: string | null }
 export interface CourseLog { customer: string; action: string; package: string; therapist: string | null; remaining: number; total: number; at: string }
 export interface Courses { courses: Course[]; promotions: Promotion[]; log: CourseLog[]; tiers: string[] }
 

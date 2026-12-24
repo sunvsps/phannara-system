@@ -122,7 +122,7 @@ test('คอร์ส: รับเงินวันขาย ตัดคร�
   const acc = () => ok(own, 'GET', `/accounts?day=${DAY}`);
   const before = await acc();
   const cu = await ok(own, 'POST', '/customers', { name: 'คุณคอร์ส', phone: '081-000-0001', gender: 'M', age: 40, country: 'Thailand', tier: 'Gold Member', notes: '', health: null });
-  const body = { customerId: cu.id, package: 'นวดไทย', total: 10, price: 3300, expires: '2027-12-15', method: 'cash', promotionId: promo['Package 10 แถม 1'] };
+  const body = { customerId: cu.id, serviceId: service('Traditional', 60), total: 10, price: 3300, expires: '2027-12-15', method: 'cash', promotionId: promo['Package 10 แถม 1'] };
   assert.equal((await call(rec, 'POST', '/courses', body)).status, 403);
   const k = await ok(own, 'POST', '/courses', body);
   // Reception ดูคอร์สและโปรโมชั่นได้ แต่แก้ไม่ได้
@@ -154,6 +154,45 @@ test('คอร์ส: รับเงินวันขาย ตัดคร�
   const h = await ok(own, 'GET', `/customers/${cu.id}`);
   assert.deepEqual([h.history.length, h.history[0].promo_name], [1, 'Gold Member 10%']);
   await ok(rec, 'POST', `/jobs/${x.id}/pay`, { method: 'cash' });
+});
+
+test('คอร์สผูกกับโปรแกรม: ตัดได้เฉพาะโปรแกรมและเวลาที่ขาย เปลี่ยนชื่อโปรแกรมแล้วยังตัดได้', async () => {
+  const cu = await ok(own, 'POST', '/customers', { name: 'คุณผูกโปรแกรม', phone: '', gender: 'M', age: null, country: '', tier: 'Standard Guest', notes: '', health: null });
+  const sale = { customerId: cu.id, serviceId: service('Thai Relaxing', 90), total: 10, price: 4500, expires: '2027-12-15', method: 'cash' };
+  assert.equal((await call(own, 'POST', '/courses', { ...sale, serviceId: cu.id })).status, 400, 'ไม่มีโปรแกรมนี้');
+  assert.equal((await call(own, 'POST', '/courses', { ...sale, serviceId: undefined, package: 'พิมพ์เอง' })).status, 400, 'ต้องเลือกโปรแกรม');
+  const k = await ok(own, 'POST', '/courses', sale);
+  const D = '2027-04-20', left = async () => (await db.course.findUniqueOrThrow({ where: { id: k.id } })).remaining;
+  const book = async (serviceId: string, start: number) => {
+    const { jobs: [j] } = await ok(rec, 'POST', '/jobs', { day: D, source: 'booking', items: [item({ customer: 'คุณผูกโปรแกรม', customerId: cu.id, gender: 'M', serviceId, start })] });
+    await db.job.update({ where: { id: j.id }, data: { status: 'in', health: none } });
+    const pay = () => call(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'course', courseId: k.id });
+    return { id: j.id, pay, done: () => ok(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'cash' }) };
+  };
+  for (const [i, s] of [service('Thai Relaxing', 60), service('Deep', 90)].entries()) {
+    const j = await book(s, 700 + i * 100), r = await j.pay();
+    assert.deepEqual([r.status, await left()], [409, 10]);
+    assert.match(r.error, /Thai Relaxing.* 90 นาที เท่านั้น/);
+    await j.done();
+  }
+  const same = await book(sale.serviceId, 900);
+  assert.equal((await same.pay()).status, 200);
+  assert.deepEqual([await left(), (await db.job.findUniqueOrThrow({ where: { id: same.id } })).commission], [9, 180], 'ค่ามือ 40% ของ 450');
+
+  // เจ้าของร้านเปลี่ยนชื่อโปรแกรม แล้วเอาเวลาออกและใส่กลับ คอร์สเดิมยังตัดได้
+  const p = (await ok(own, 'GET', '/programs')).programs.find((x: Json) => x.name.startsWith('Thai Relaxing')), body = { name: p.name, kind: p.kind, options: p.options };
+  await ok(own, 'PUT', `/programs/${p.id}`, { ...body, name: 'Relax ผ่อนคลาย' });
+  assert.equal((await (await book(sale.serviceId, 1000)).pay()).status, 200);
+  await ok(own, 'PUT', `/programs/${p.id}`, { ...body, options: p.options.filter((o: Json) => o.minutes !== 90) });
+  await ok(own, 'PUT', `/programs/${p.id}`, body);
+  svc = (await ok(rec, 'GET', '/day')).services;
+  assert.notEqual(service('Thai Relaxing', 90), sale.serviceId);
+  assert.equal((await (await book(service('Thai Relaxing', 90), 1100)).pay()).status, 200);
+  assert.equal(await left(), 7);
+
+  // คอร์สเก่าที่ไม่ได้ผูกโปรแกรม ตัดได้ทุกงานเหมือนเดิม
+  await db.course.update({ where: { id: k.id }, data: { service_id: null, service_name: null, minutes: null } });
+  assert.equal((await (await book(service('Foot Massage', 30), 1200)).pay()).status, 200);
 });
 
 test('Session Detail: แก้ไขงาน ราคาแก้ได้เฉพาะเจ้าของร้าน และค่ามือย้ายตามหมอ', async () => {
@@ -298,7 +337,7 @@ test('รายงาน: ยอดตรงกับหน้าบัญชี
   const total = (r, k) => r.rows.reduce((s, x) => s + x[k], 0);
   const get = (k) => ok(own, 'GET', `/reports/${k}?${q}`);
   const cid = (await ok(own, 'GET', '/customers')).customers[0].id;
-  await ok(own, 'POST', '/courses', { customerId: cid, package: 'นวดเท้า <5>', total: 5, price: 1300, expires: '2027-12-31', method: 'promptpay' });
+  await ok(own, 'POST', '/courses', { customerId: cid, serviceId: service('Foot Massage', 60), total: 5, price: 1300, expires: '2027-12-31', method: 'promptpay' });
   const p = await ok(own, 'GET', `/period?${q}&by=day`);
   const [profit, jobs, ex, th2, prog, cus, meth, crs] = await Promise.all(['profit', 'jobs', 'expenses', 'therapists', 'programs', 'customers', 'methods', 'courses'].map(get));
   const rev = total(p, 'revenue'), com = total(p, 'commission'), exp = total(p, 'expense');

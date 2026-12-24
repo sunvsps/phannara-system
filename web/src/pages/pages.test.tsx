@@ -303,7 +303,7 @@ describe('รายชื่อลูกค้า', () => {
 });
 
 describe('คอร์สของลูกค้า', () => {
-  const course = { id: '7', package: 'นวดไทย 10 ครั้ง', remaining: 4, total: 10, expires: '2027-01-01' };
+  const course = { id: '7', package: 'นวดไทย 10 ครั้ง', remaining: 4, total: 10, expires: '2027-01-01', service_id: '1', service_name: 'Traditional Massage นวดแผนโบราณ', minutes: 60 };
   const known = { id: '1', name: 'คุณสมหวัง', tier: 'Gold Member', phone: '081-234-5678', gender: 'F', age: null, country: '', notes: '', health: null, visits: 3, courses: [course], last: null };
   it('ตารางคิวมีป้ายคอร์สเฉพาะงานที่ยังไม่จ่ายของลูกค้าที่มีคอร์ส', async () => {
     const jobs = [job({ customer: 'คุณมี' }), job({ id: '2', customer: 'คุณไม่มี', customer_id: '2', therapist_id: '2' }), job({ id: '3', customer: 'คุณจ่ายแล้ว', status: 'paid', pay_method: 'cash', net: 400, start_min: 700, end_min: 760 })];
@@ -318,13 +318,77 @@ describe('คอร์สของลูกค้า', () => {
     await userEvent.click((await screen.findAllByRole('button', { name: /ลงคิว/ }))[0]);
     const box = within(await dialog());
     await userEvent.type(box.getByLabelText(/เบอร์/), '0812');
-    const option = await box.findByRole('button', { name: /คุณสมหวัง/ });
+    const option = await box.findByRole('button', { name: /คุณสมหวัง/ }, { timeout: 3000 });
     expect(option).toHaveTextContent('คอร์ส เหลือ 4');
     await userEvent.click(option);
-    expect(box.getByLabelText(/ชื่อลูกค้า/)).toHaveValue('คุณสมหวัง');
+    expect(box.getByRole('group', { name: 'ลูกค้าที่เลือก' })).toHaveTextContent(/คุณสมหวัง.*ลูกค้าเดิม.*คอร์ส เหลือ 4/);
     expect(box.getByLabelText(/เบอร์/)).toHaveValue('081-234-5678');
-    expect(box.getByText(/ลูกค้าเดิม/)).toBeInTheDocument();
-    expect(box.queryByRole('button', { name: /คุณสมหวัง/ })).not.toBeInTheDocument();
+    expect(box.queryByRole('group', { name: 'เลือกลูกค้า' })).not.toBeInTheDocument();
+    // เปลี่ยนใจ เบอร์ของคนเดิมต้องไม่ติดไปกับคนถัดไป
+    await userEvent.click(box.getByRole('button', { name: /เปลี่ยนลูกค้า/ }));
+    expect(box.getByLabelText(/ชื่อลูกค้า/)).toHaveFocus();
+    expect(box.getByLabelText(/ชื่อลูกค้า/)).toHaveValue('');
+    expect(box.getByLabelText(/เบอร์/)).toHaveValue('');
+  });
+  it('ชื่อใกล้เคียงลูกค้าเดิม ต้องเลือกก่อน เลือกเป็นลูกค้าใหม่แล้วไปต่อได้', async () => {
+    const slot = { therapist: "P'Som", bed: 'เตียงไทย 1', start: 855, end: 915, price: 400, wait: 0 };
+    const sent = renderApp('/reception/queue', { 'GET /me': RECEPTION, 'GET /day': day(), 'GET /customers': { customers: [known], tiers: [] }, 'POST /preview': { hint: null, results: [slot], line: [], beds: [] }, 'POST /jobs': { jobs: [{ customer: 'คุณสม', status: 'pend', therapist: "P'Som", start: 855 }] } });
+    await userEvent.click((await screen.findAllByRole('button', { name: /ลงคิว/ }))[0]);
+    const box = within(await dialog()), next = () => box.getByRole('button', { name: /ตรวจสอบก่อนบันทึก/ });
+    await userEvent.type(box.getByLabelText(/ชื่อลูกค้า/), 'คุณสม');
+    await userEvent.click(box.getByLabelText(/หมายเหตุ/));
+    expect(box.queryByRole('group', { name: 'เลือกลูกค้า' })).not.toBeInTheDocument(); // แตะที่อื่นแล้วปิด
+    await userEvent.click(next());
+    expect(await box.findByText(/มีลูกค้าเดิมชื่อใกล้เคียง/)).toBeInTheDocument();
+    await userEvent.click(await box.findByRole('button', { name: /เพิ่ม “คุณสม” เป็นลูกค้าใหม่/ }, { timeout: 3000 }));
+    expect(box.getByRole('group', { name: 'ลูกค้าที่เลือก' })).toHaveTextContent(/คุณสม.*ลูกค้าใหม่/);
+    await userEvent.click(next());
+    await userEvent.click(await box.findByRole('button', { name: /ยืนยันลงคิว/ }));
+    await waitFor(() => expect(sent.find((x) => x.path === '/jobs')).toBeTruthy());
+    const [item] = sent.find((x) => x.path === '/jobs')!.body!.items as Record<string, unknown>[];
+    expect(item.customer).toBe('คุณสม');
+    expect(item.customerId).toBeUndefined();
+  });
+  it('Esc ปิดแค่รายชื่อ ฟอร์มยังอยู่', async () => {
+    renderApp('/reception/queue', { 'GET /me': RECEPTION, 'GET /day': day(), 'GET /customers': { customers: [known], tiers: [] }, 'POST /preview': { hint: null, results: [], line: [], beds: [] } });
+    await userEvent.click((await screen.findAllByRole('button', { name: /ลงคิว/ }))[0]);
+    const box = within(await dialog());
+    await userEvent.type(box.getByLabelText(/ชื่อลูกค้า/), 'คุณสม');
+    expect(await box.findByRole('button', { name: /คุณสมหวัง/ }, { timeout: 3000 })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(box.queryByRole('group', { name: 'เลือกลูกค้า' })).not.toBeInTheDocument();
+    expect(box.getByLabelText(/ชื่อลูกค้า/)).toHaveValue('คุณสม');
+  });
+  it('เก็บเงิน: ตัดได้เฉพาะคอร์สที่ตรงโปรแกรมและเวลา คอร์สอื่นบอกว่าใช้ไม่ได้', async () => {
+    const other = { ...course, id: '8', package: 'นวดเท้า 30 นาที', service_id: '2', service_name: 'Foot Massage นวดเท้า', minutes: 30 };
+    renderApp('/reception/payments', { 'GET /me': RECEPTION, 'GET /day': day({ jobs: [job()], courses: [course, other].map((c) => ({ ...c, customer_id: '1' })) }) });
+    await userEvent.click((await screen.findAllByRole('button', { name: /เก็บเงิน/ }))[0]);
+    const box = within(await dialog());
+    expect(box.getAllByRole('radio', { name: /ตัดคอร์ส/ })).toHaveLength(1);
+    expect(box.getByRole('radio', { name: /ตัดคอร์ส.*นวดไทย 10 ครั้ง/ })).toBeInTheDocument();
+    expect(box.getByText(/ใช้กับงานนี้ไม่ได้/)).toHaveTextContent('นวดเท้า 30 นาที (เหลือ 4)');
+  });
+  it('ขายคอร์ส: ต้องเลือกโปรแกรม ราคามาจากเมนู แก้เองได้', async () => {
+    const sent = renderApp('/owner/courses', { 'GET /me': OWNER, 'GET /day': day(), 'GET /courses': { courses: [], promotions: [], log: [], tiers: [] }, 'GET /customers': { customers: [], tiers: [] }, 'POST /courses': { total: 5 } });
+    await userEvent.click(await screen.findByRole('button', { name: /ขายคอร์สใหม่/ }));
+    const box = within(await dialog()), price = () => box.getByLabelText(/ราคาคอร์ส/);
+    await userEvent.type(box.getByLabelText(/ชื่อลูกค้า/), 'คุณใหม่');
+    await userEvent.type(price(), '1');
+    await userEvent.click(box.getByRole('button', { name: /สร้างคอร์ส/ }));
+    expect(await box.findByText('เลือกโปรแกรมของคอร์ส')).toBeInTheDocument();
+    await userEvent.click(box.getByRole('radio', { name: /นวดแผนโบราณ/ }));
+    expect(price()).toHaveValue(4000);
+    await userEvent.clear(box.getByLabelText(/จำนวนครั้ง/));
+    await userEvent.type(box.getByLabelText(/จำนวนครั้ง/), '5');
+    expect(price()).toHaveValue(2000);
+    await userEvent.clear(price());
+    expect(price()).toHaveValue(null);
+    await userEvent.type(price(), '1800');
+    expect(box.getByText(/ลดให้ลูกค้า ฿200/)).toBeInTheDocument();
+    await userEvent.click(box.getByRole('button', { name: /สร้างคอร์ส/ }));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].body).toMatchObject({ serviceId: '1', total: 5, price: 1800 });
+    expect(sent[0].body).not.toHaveProperty('package');
   });
   it('หน้าคอร์ส: Reception เห็นข้อมูลแต่ไม่มีปุ่มแก้ เจ้าของร้านมี', async () => {
     const data = { courses: [{ ...course, customer: 'คุณสมหวัง', phone: '', tier: 'Gold Member', price: 3000, pay_method: 'cash' }], promotions: day().promotions, log: [], tiers: [] };

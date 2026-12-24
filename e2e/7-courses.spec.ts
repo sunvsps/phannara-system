@@ -19,13 +19,26 @@ for (const [name, width, height] of [['มือถือ', 375, 812], ['iPad �
     await table.screenshot({ path: info.outputPath('queue.png') });
     await page.getByRole('button', { name: /ลงคิว/ }).first().click();
     const box = page.getByRole('dialog');
+    // รายชื่อลอยทับฟอร์ม ช่องข้างล่างต้องไม่ขยับ
+    await box.evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished))); // รอหน้าต่างเปิดนิ่งก่อนวัด
+    const program = box.getByText('โปรแกรมนวด').first(), before = await program.boundingBox();
+    await box.getByLabel(/ชื่อลูกค้า/).fill('คุณ');
+    const list = box.getByRole('group', { name: 'เลือกลูกค้า' });
+    await expect(list.getByText(/ลูกค้าเดิม \d+ คน/)).toBeVisible();
+    await expect(list.getByRole('button', { name: /เป็นลูกค้าใหม่/ })).toBeInViewport({ ratio: 1 });
+    expect(await program.boundingBox()).toEqual(before);
+    await page.screenshot({ path: info.outputPath('names.png') });
+    // Esc ปิดแค่รายชื่อ ไม่ถามทิ้งข้อมูล
+    await box.getByLabel(/ชื่อลูกค้า/).press('Escape');
+    await expect(list).toHaveCount(0);
+    await expect(box.getByRole('alertdialog')).toHaveCount(0);
+    await box.getByLabel(/ชื่อลูกค้า/).fill('');
     await box.getByLabel(/เบอร์/).fill(phone.replace(/\D/g, '').slice(0, 9));
     const option = box.getByRole('button', { name: new RegExp(customer) }).first();
     await expect(option).toContainText('คอร์ส');
     await option.scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath('suggest.png') });
     await option.click();
-    await expect(box.getByLabel(/ชื่อลูกค้า/)).toHaveValue(customer);
-    await expect(box.getByText(/ลูกค้าเดิม/)).toBeVisible();
+    await expect(box.getByRole('group', { name: 'ลูกค้าที่เลือก' })).toContainText(customer);
     await page.screenshot({ path: info.outputPath('picked.png') });
   });

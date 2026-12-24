@@ -5,7 +5,7 @@ import { useDialog } from '../../context/DialogContext';
 import { useAction } from '../../hooks/useAction';
 import { api } from '../../lib/api';
 import { baht, time } from '../../lib/format';
-import { isToday, netOf, nextEnd, splitName, statusOf } from '../../lib/jobs';
+import { courseCovers, isToday, netOf, nextEnd, splitName, statusOf } from '../../lib/jobs';
 import { byCheckIn, type QueueRow } from '../../lib/queue';
 import type { Job } from '../../types';
 import { JobDetailDialog } from '../jobs/JobDetailDialog';
@@ -90,7 +90,7 @@ function JobCard({ job: j }: { job: Job }) {
   const late = left != null && left < 0;
   const done = Math.min(100, Math.max(4, ((d.clock - j.start_min) / (j.end_min - j.start_min)) * 100));
   const status = !active ? (j.status === 'paid' ? 'เสร็จแล้ว' : statusOf(j)) : left == null ? 'กำลังนวด' : late ? `เกิน ${-left} นาที` : left === 0 ? 'ครบเวลาแล้ว' : `เหลือ ${left} นาที`;
-  const courses = j.status === 'paid' ? [] : d.courses.filter((c) => c.customer_id === j.customer_id);
+  const courses = j.status === 'paid' ? [] : d.courses.filter((c) => c.customer_id === j.customer_id && courseCovers(c, j));
   // ทุกการ์ดมี 4 บรรทัดเท่ากัน ชื่อที่ยาวตัดท้าย ดูชื่อเต็มได้ในรายละเอียดงาน
   return (
     <button type="button" title={j.service_name} className={`jb relative overflow-hidden ${late ? 'late' : j.status}`} onClick={() => open(<JobDetailDialog job={j} />)}>

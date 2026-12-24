@@ -26,7 +26,7 @@ export default function queueRoutes(app: App, { db, clock, store, auth }: Contex
     const [services, promotions, courses, closed] = await Promise.all([
       db.service.findMany({ where: { active: true }, orderBy: [{ sort: 'asc' }, { id: 'asc' }], select: { id: true, name: true, kind: true, minutes: true, price: true } }),
       db.promotion.findMany({ where: { type: 'discount' }, orderBy: { id: 'asc' }, select: { id: true, name: true, detail: true, pct: true, tier: true, from_min: true, to_min: true, kinds: true, active: true } }),
-      db.course.findMany({ where: { active: true, remaining: { gt: 0 }, expires: { gte: date(d) }, customer_id: { in: customers } }, orderBy: { expires: 'asc' }, select: { id: true, customer_id: true, package: true, remaining: true, total: true, expires: true } }),
+      db.course.findMany({ where: { active: true, remaining: { gt: 0 }, expires: { gte: date(d) }, customer_id: { in: customers } }, orderBy: { expires: 'asc' }, select: { id: true, customer_id: true, package: true, remaining: true, total: true, expires: true, service_id: true, service_name: true, minutes: true } }),
       isClosed(db, d),
     ]);
     // ค่ามือเป็นข้อมูลของเจ้าของร้าน ไม่ส่งไปที่เครื่อง Reception
@@ -86,7 +86,7 @@ export default function queueRoutes(app: App, { db, clock, store, auth }: Contex
         const status = walkin && !busy && r.start <= ctx.now! + 5 ? 'in' : 'pend';
         const { customerId, health: known } = await customerFor(tx, { ...x, customer }, walkin);
         const j = await tx.job.create({ data: {
-          day: date(d), start_min: r.start, end_min: r.end, minutes: x.minutes, service_name: x.name, kind: x.kind, price: x.price, customer, gender: x.gender, customer_id: customerId, note: x.note?.trim() ?? '',
+          day: date(d), start_min: r.start, end_min: r.end, minutes: x.minutes, service_name: x.name, service_id: x.serviceId, kind: x.kind, price: x.price, customer, gender: x.gender, customer_id: customerId, note: x.note?.trim() ?? '',
           therapist_id: r.therapist.id, bed_id: r.bed.id, source, requested: Boolean(x.therapistId), status, ...(walkin && { health: known, here_min: ctx.now }),
         } });
         await log(tx, req, 'job.create', { jobId: j.id, source, therapistId: r.therapist.id, price: x.price, consent: x.health?.consent });

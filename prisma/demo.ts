@@ -50,7 +50,7 @@ export async function demo(db: Db, today: string) {
     const net = o.course ? 0 : Math.round(s.price * (100 - (o.pct ?? 0)) / 100), commission = o.course ? 132 : Math.round(net * 0.4);
     const method = o.course ? 'course' : o.method, promo_name = o.pct ? 'Gold Member 10%' : '';
     jobs.push({
-      day: date(day), start_min: start, end_min: start + s.minutes, minutes: s.minutes, service_name: s.name, kind: s.kind, price: s.price, customer, gender, customer_id: customers[who].id, therapist_id, bed_id,
+      day: date(day), start_min: start, end_min: start + s.minutes, minutes: s.minutes, service_name: s.name, service_id: s.id, kind: s.kind, price: s.price, customer, gender, customer_id: customers[who].id, therapist_id, bed_id,
       source: o.booking ? 'booking' : 'walkin', status: method ? 'paid' : o.pend ? 'pend' : 'in', health: o.pend ? undefined : { ...(health ?? FINE) }, oil: o.oil ?? '', note: o.note ?? '', discount_pct: o.pct ?? 0,
       ...(method && { net, commission, pay_method: method, paid_at: new Date(Date.parse(`${day}T00:00:00+07:00`) + (start + s.minutes + 3) * 60_000) }), course_id: o.course, promo_id: o.pct ? gold : null, promo_name,
     });
@@ -92,14 +92,14 @@ export async function demo(db: Db, today: string) {
   }
 
   // คอร์สสมาชิกที่ซื้อก่อนเริ่มใช้ระบบ
-  const course = async (who: number, name: string, total: number, remaining: number, price: number, daysAgo: number) => {
+  const course = async (who: number, s: (typeof services)[number], total: number, remaining: number, price: number, daysAgo: number) => {
     const sold = addDays(today, -daysAgo);
-    const k = await db.course.create({ data: { customer_id: customers[who].id, package: name, total, remaining, price, sold_day: date(sold), expires: date(addDays(sold, 365)) } });
+    const k = await db.course.create({ data: { customer_id: customers[who].id, package: `${s.name} ${s.minutes} นาที`, service_id: s.id, service_name: s.name, minutes: s.minutes, total, remaining, price, sold_day: date(sold), expires: date(addDays(sold, 365)) } });
     await db.courseLog.create({ data: { at: date(sold), course_id: k.id, delta: total, remaining: total, action: `ซื้อคอร์ส ฿${price.toLocaleString('en-US')}`, user_id: userId.owner } });
     return k.id;
   };
-  await course(0, 'นวดไทย / ประคบสมุนไพร 10 ครั้ง', 11, 4, 3630, 120);
-  const lin = await course(4, 'นวดไทย 5 ครั้ง', 5, 2, 1650, 200);
+  await course(0, service('Traditional', 60), 11, 4, 3630, 120);
+  const lin = await course(4, service('Face Massage', 45), 5, 2, 1650, 200);
 
   // วันนี้ 14:15 ตามดีไซน์
   for (const [name, arrived] of [["P'Som", 640], ["P'In", 645], ["P'May", 650], ["P'Aor", 655]] as const) attendance.push({ day: date(today), therapist_id: th[name], arrived });

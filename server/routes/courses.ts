@@ -9,7 +9,7 @@ import { moveCourse } from '../services/payments.ts';
 import { isClosed } from '../services/store.ts';
 import { withKinds } from './queue.ts';
 
-const sale = obj({ customerId: optional(id), customer: optional(text(120)), phone: optional(text(60)), tier: optional(Type.Enum(TIERS)), package: text(160, 1), total: int(1, 100), price: int(0, 10_000_000), expires: day, method: Type.Enum([...METHODS, 'before']), used: optional(int(0, 99)), promotionId: optional(id) });
+const sale = obj({ customerId: optional(id), customer: optional(text(120)), phone: optional(text(60)), tier: optional(Type.Enum(TIERS)), serviceId: id, total: int(1, 100), price: int(0, 10_000_000), expires: day, method: Type.Enum([...METHODS, 'before']), used: optional(int(0, 99)), promotionId: optional(id) });
 const promotion = obj({ name: text(120, 1), detail: text(300), pct: int(1, 100), tier: nullable(Type.Enum(TIERS)), fromMin: nullable(int(0, 1440)), toMin: nullable(int(0, 1440)), kinds: nullable(Type.Array(Type.Enum(KINDS), { minItems: 1, uniqueItems: true })) });
 const toData = (b: Static<typeof promotion>) => {
   if ((b.fromMin == null) !== (b.toMin == null) || (b.fromMin != null && b.fromMin >= b.toMin!)) throw new AppError(400, 'ช่วงเวลาโปรโมชั่นไม่ถูกต้อง');
@@ -39,6 +39,8 @@ export default function courseRoutes(app: App, { db, clock, store, auth, owner }
     if (b.expires < today) throw new AppError(400, 'วันหมดอายุผ่านไปแล้ว');
     if (!before && b.price < 1) throw new AppError(400, 'กรุณาใส่ราคาคอร์ส');
     return change(today, async (tx) => {
+      const s = await tx.service.findFirst({ where: { id: b.serviceId, active: true } });
+      if (!s) throw new AppError(400, 'ไม่พบโปรแกรมนี้');
       const customerId = await buyer(tx, b);
       let total = b.total;
       if (b.promotionId) {
@@ -50,7 +52,7 @@ export default function courseRoutes(app: App, { db, clock, store, auth, owner }
       const used = before ? b.used ?? 0 : 0;
       if (used >= total) throw new AppError(400, 'ใช้ไปแล้วต้องน้อยกว่าจำนวนครั้งทั้งหมด');
       const remaining = total - used;
-      const k = await tx.course.create({ data: { customer_id: customerId, package: need(b.package, 'กรุณาใส่ชื่อคอร์ส'), total, remaining, price: b.price, sold_day: date(today), expires: date(b.expires), pay_method: before ? null : b.method } });
+      const k = await tx.course.create({ data: { customer_id: customerId, package: `${s.name} ${s.minutes} นาที`, service_id: s.id, service_name: s.name, minutes: s.minutes, total, remaining, price: b.price, sold_day: date(today), expires: date(b.expires), pay_method: before ? null : b.method } });
       await tx.courseLog.create({ data: { course_id: k.id, delta: remaining, remaining, action: before ? 'บันทึกคอร์สเดิม' : `ซื้อคอร์ส ฿${b.price.toLocaleString('en-US')}`, user_id: req.user.id } });
       await log(tx, req, 'course.create', { id: k.id, price: b.price, method: b.method });
       return { id: k.id, total };

@@ -3,7 +3,7 @@ import type { Accounts, Day, Job, Therapist } from '../types';
 export const therapist = (id: string, name: string, over: Partial<Therapist> = {}) => ({ id, name, nick: name, gender: 'F', sort: Number(id), photo: null, arrived: 640, left_at: null, ...over }) as Therapist;
 export const job = (over: Partial<Job> = {}) => ({
   id: '1', day: '2026-12-15', start_min: 810, end_min: 870, minutes: 60, service_name: 'Traditional Massage นวดแผนโบราณ', kind: 'thai', price: 400, customer: 'คุณทดสอบ', gender: 'F', therapist_id: '1', bed_id: '1', therapist: "P'Som", bed: 'เตียงไทย 1',
-  source: 'walkin', requested: false, status: 'in', health: { flag: false, conditions: [], note: '' }, known_health: null, discount_pct: 0, net: null, commission: null, pay_method: null, oil: '', note: '', promo_id: null, promo_name: '', course_id: null, customer_id: '1', here_min: null,
+  source: 'walkin', requested: false, status: 'in', health: { flag: false, conditions: [], note: '' }, known_health: null, discount_pct: 0, net: null, commission: null, pay_method: null, oil: '', note: '', promo_id: null, promo_name: '', service_id: '1', course_id: null, customer_id: '1', here_min: null,
   phone: '', tier: 'Standard Guest', age: null, country: null, customer_notes: null, course_package: null, has_form: false, ...over,
 }) as Job;
 

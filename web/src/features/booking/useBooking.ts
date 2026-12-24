@@ -10,7 +10,7 @@ export type Source = 'booking' | 'walkin';
 /** ลูกค้าหนึ่งคนในฟอร์มลงคิว */
 export interface Guest {
   customer: string; phone: string; note: string; gender: Gender; serviceId: string; start: number;
-  therapistId?: string; bedId?: string; acceptMale?: boolean; known?: Customer; health: HealthDraft;
+  therapistId?: string; bedId?: string; acceptMale?: boolean; known?: Customer; /** Reception ยืนยันแล้วว่าเป็นลูกค้าใหม่ */ isNew?: boolean; health: HealthDraft;
 }
 export type Preset = Partial<Pick<Guest, 'bedId' | 'serviceId'>>;
 
@@ -47,7 +47,10 @@ export function useBooking(source: Source, preset?: Preset) {
     /** มาพร้อมกันใช้เวลาเดียวกัน */
     setStart: (start: number) => updateAll({ start }),
     useHint: (start: number) => updateAll({ start }),
-    pickCustomer: (c: Customer) => setCurrent((g) => ({ ...g, known: c, customer: c.name, phone: c.phone, gender: c.gender, acceptMale: false, health: c.health?.flag || g.known?.health?.flag ? askHealth(c.health) : g.health })),
+    pickCustomer: (c: Customer) => setCurrent((g) => ({ ...g, known: c, isNew: false, customer: c.name, phone: c.phone, gender: c.gender, acceptMale: false, health: c.health?.flag || g.known?.health?.flag ? askHealth(c.health) : g.health })),
+    newCustomer: () => update({ isNew: true }),
+    /** กลับไปเลือกใหม่ ลูกค้าใหม่เก็บชื่อไว้ให้แก้ ลูกค้าเดิมล้างข้อมูลของคนนั้นออก ไม่ให้ติดไปกับคนถัดไป */
+    clearCustomer: () => setCurrent((g) => (g.known ? { ...g, known: undefined, customer: '', phone: '', health: g.known.health?.flag ? askHealth() : g.health } : { ...g, isNew: false })),
     setAcceptMale: (i: number, acceptMale: boolean) => (i === group.length ? update({ acceptMale }) : setGroup((l) => l.map((g, k) => (k === i ? { ...g, acceptMale } : g)))),
     addGuest: () => { setGroup(all); setCurrent(newGuest(d, source, day, { start: current.start, serviceId: current.serviceId })); },
     /** สลับคนที่เลือกขึ้นมาแก้ คนที่กรอกอยู่ถ้ามีชื่อแล้วเก็บเข้ากลุ่มไว้ */

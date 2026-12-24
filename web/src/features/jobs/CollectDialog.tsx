@@ -6,7 +6,7 @@ import { useAction } from '../../hooks/useAction';
 import { api } from '../../lib/api';
 import { METHOD_LABEL, METHODS, PAY_ICON } from '../../lib/constants';
 import { baht } from '../../lib/format';
-import { canUsePromotion, defaultPromotion, discounted } from '../../lib/jobs';
+import { courseCovers, canUsePromotion, defaultPromotion, discounted } from '../../lib/jobs';
 import type { Job, PayMethod } from '../../types';
 
 /** เก็บเงิน หรือแก้การรับเงินของงานที่จ่ายแล้ว */
@@ -17,7 +17,8 @@ export function CollectDialog({ job: j }: { job: Job }) {
   const [pay, setPay] = useState<{ method: PayMethod | null; course: string | null }>({ method: j.pay_method, course: j.course_id });
   const paid = j.status === 'paid', byCourse = pay.method === 'course';
   const promotions = d.promotions.filter((p) => p.id === j.promo_id || canUsePromotion(p, j));
-  const courses = d.courses.filter((c) => c.customer_id === j.customer_id).map((c) => ({ id: c.id, name: `${c.package} (เหลือ ${c.remaining})` }));
+  const owned = d.courses.filter((c) => c.customer_id === j.customer_id), others = owned.filter((c) => c.id !== j.course_id && !courseCovers(c, j));
+  const courses = owned.filter((c) => !others.includes(c)).map((c) => ({ id: c.id, name: `${c.package} (เหลือ ${c.remaining})` }));
   if (j.course_id && !courses.some((c) => c.id === j.course_id)) courses.push({ id: j.course_id, name: j.course_package ?? '' });
   const total = byCourse ? 0 : discounted(j.price, promotions.find((p) => p.id === promo)?.pct ?? 0);
   const submit = () => act(
@@ -34,6 +35,7 @@ export function CollectDialog({ job: j }: { job: Job }) {
       <fieldset><legend className="text-label-lg mb-2">รับชำระทาง</legend>
         <div className="grid grid-cols-2 gap-2">{METHODS.map((m) => <RadioCard key={m} name="method" icon={PAY_ICON[m]} checked={pay.method === m} onSelect={() => setPay({ method: m, course: null })}>{METHOD_LABEL[m]}</RadioCard>)}</div>
         {courses.length > 0 && <div className="grid gap-2 mt-2">{courses.map((c) => <RadioCard key={c.id} name="method" icon={PAY_ICON.course} checked={byCourse && pay.course === c.id} onSelect={() => { setPay({ method: 'course', course: c.id }); setPromo(null); }}>ตัดคอร์ส 1 ครั้ง<br /><span className="mut">{c.name}</span></RadioCard>)}</div>}</fieldset>
+      {others.length > 0 && <p className="mut">คอร์สที่ใช้กับงานนี้ไม่ได้ เพราะคนละโปรแกรมหรือเวลา: {others.map((c) => `${c.package} (เหลือ ${c.remaining})`).join(', ')}</p>}
     </Modal>
   );
 }

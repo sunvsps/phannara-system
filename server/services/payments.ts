@@ -19,6 +19,10 @@ export async function moveCourse(tx: Tx, req: FastifyRequest, courseId: string, 
 export interface Payment { method: Method | 'course'; promotionId?: string; courseId?: string }
 interface Settlement { method: Payment['method']; net: number; commission: number; pct: number; promo: { id: string; name: string } | null; courseId: string | null }
 
+/** คอร์สตัดได้เฉพาะโปรแกรมและเวลาที่ขาย คอร์สเก่าที่ไม่ได้ผูกโปรแกรมตัดได้ทุกงาน (หน้าจอใช้กฎเดียวกันใน web/src/lib/jobs.ts) */
+type CourseProgram = { service_id: string | null; service_name: string | null; minutes: number | null };
+const covers = (k: CourseProgram, j: Job) => k.service_name === null || (k.service_id !== null && k.service_id === j.service_id) || (k.service_name === j.service_name && k.minutes === j.minutes);
+
 /** คิดยอดและค่ามือ: จ่ายปกติ = 40% ของยอดหลังลด, ตัดคอร์ส = 40% ของมูลค่าคอร์สต่อครั้ง */
 export async function settle(tx: Tx, j: Job, { method, promotionId, courseId }: Payment): Promise<Settlement> {
   if ((method === 'course') !== Boolean(courseId)) throw new AppError(400, 'กรุณาเลือกคอร์สที่จะตัด');
@@ -28,6 +32,7 @@ export async function settle(tx: Tx, j: Job, { method, promotionId, courseId }: 
     if (!k || k.customer_id !== j.customer_id) throw new AppError(400, 'คอร์สนี้ไม่ใช่ของลูกค้าคนนี้');
     if (!k.active || k.expires < j.day) throw new AppError(409, 'คอร์สนี้หมดอายุหรือปิดไปแล้ว');
     if (k.remaining < 1) throw new AppError(409, 'คอร์สนี้ใช้ครบแล้ว');
+    if (!covers(k, j)) throw new AppError(409, `คอร์สนี้ใช้ได้กับ ${k.service_name} ${k.minutes} นาที เท่านั้น`);
     return { method, net: 0, commission: share(k.price / k.total), pct: 0, promo: null, courseId };
   }
   const promo = promotionId ? await promotionFor(tx, j, promotionId) : null;

@@ -1,6 +1,6 @@
 import { STATUS_LABEL } from './constants';
 import { sum } from './format';
-import type { Bed, Day, Job, Kind, Promotion, Service } from '../types';
+import type { Bed, Day, DayCourse, Job, Kind, Promotion, Service } from '../types';
 
 export const netOf = (j: Job) => j.net ?? j.price;
 export const statusOf = (j: Job) => (j.status === 'pend' && j.here_min != null ? 'มาถึงแล้ว รอเริ่ม' : STATUS_LABEL[j.status]);
@@ -28,6 +28,8 @@ export const switchProgram = (services: Service[], name: string, minutes?: numbe
 export const splitName = (name: string) => { const at = Math.max(0, name.search(/[฀-๿]/)); return { thai: name.slice(at), english: name.slice(0, at).trim() }; };
 
 export const canUsePromotion = (p: Promotion, j: Job) => p.active && (!p.tier || p.tier === j.tier) && (!p.kinds || p.kinds.includes(j.kind)) && (p.from_min == null || (j.start_min >= p.from_min && j.start_min < p.to_min!));
+/** คอร์สตัดได้เฉพาะโปรแกรมและเวลาที่ขาย กฎเดียวกับเซิร์ฟเวอร์ */
+export const courseCovers = (c: DayCourse, j: Job) => c.service_name === null || (c.service_id !== null && c.service_id === j.service_id) || (c.service_name === j.service_name && c.minutes === j.minutes);
 export const discounted = (price: number, pct: number) => Math.round(price * (100 - pct) / 100);
 /** สมาชิกมีส่วนลดของระดับตัวเอง เลือกไว้ให้ก่อน เปลี่ยนได้ */
 export const defaultPromotion = (promotions: Promotion[], j: Job) => (j.status === 'paid' ? j.promo_id : promotions.find((p) => p.tier && canUsePromotion(p, j))?.id ?? null);

@@ -112,6 +112,8 @@ model Service {
   price   Int
   sort    Int     @default(0)
   active  Boolean @default(true)
+  jobs    Job[]
+  courses Course[]
 
   @@unique([name, minutes])
   @@map("services")
@@ -186,11 +188,13 @@ model Job {
   promo_name   String                  @default("")
   course_id    String?                 @db.Uuid
   here_min     Int?
+  service_id   String?                 @db.Uuid
   course_log   CourseLog[]
   form         JobForm?
   bed          Bed                     @relation(fields: [bed_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   course       Course?                 @relation(fields: [course_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   profile      Customer?               @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  service      Service?                @relation(fields: [service_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
   promotion    Promotion?              @relation(fields: [promo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   therapist    Therapist               @relation(fields: [therapist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -224,6 +228,11 @@ model Course {
   pay_method  String? // ว่าง = ขายก่อนเริ่มใช้ระบบ ไม่นับเป็นรายรับ
   active      Boolean     @default(true)
   voided      Boolean     @default(false)
+  service_id  String?     @db.Uuid
+  /// โปรแกรมและเวลาที่ขาย ว่าง = คอร์สเก่าที่ไม่ได้ผูกโปรแกรม ตัดได้ทุกโปรแกรม
+  service_name String?
+  minutes     Int?
+  service     Service?    @relation(fields: [service_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
   log         CourseLog[]
   customer    Customer    @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   jobs        Job[]
