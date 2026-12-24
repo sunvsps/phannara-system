@@ -49,17 +49,22 @@ export default function GuidePage({ guide }: { guide: Role }) {
   const support = useQuery({ queryKey: ['support'], queryFn: () => get<{ support: Support | null }>('/support'), staleTime: Infinity }).data?.support;
   const contact = support ? `${support.name} [${support.phone}](tel:${support.phone.replace(/[^\d+]/g, '')})` : 'ถามเบอร์ผู้ดูแลระบบจากเจ้าของร้าน';
   useEffect(() => { if (location.hash) reveal(location.hash.slice(1)); }, [guide]); // หน้านี้โหลดทีหลัง ลิงก์ที่มี #หัวข้อ จึงต้องเลื่อนไปเอง
-  const links = (list: Section[], big: boolean) => <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{list.map((s) => (
-    <a key={s.id} href={`#${s.id}`} onClick={() => reveal(s.id)} className={`flex items-center gap-2.5 rounded border px-3 py-2 text-label-lg ${big ? 'min-h-[64px] bg-secondary-container text-on-secondary-container border-shining-gold' : 'min-h-[48px] bg-surface border-outline-variant'}`}><span className="font-mono text-secondary">{s.no}</span><span className="min-w-0">{s.title}</span></a>))}</div>;
+  // มือถือเป็นปุ่มให้แตะ จอตั้งแต่ iPad ขึ้นไปเป็นรายการด้านข้าง
+  const links = (list: Section[], big: boolean) => <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-2 md:gap-0">{list.map((s) => (
+    <a key={s.id} href={`#${s.id}`} onClick={() => reveal(s.id)} className={`flex items-center gap-2.5 rounded border px-3 py-2 text-label-lg md:min-h-[44px] md:px-2 md:border-transparent md:bg-transparent md:text-secondary md:hover:bg-surface-container ${big ? 'min-h-[64px] bg-secondary-container text-on-secondary-container border-shining-gold' : 'min-h-[48px] bg-surface border-outline-variant'}`}><span className="font-mono text-secondary shrink-0 md:w-5 md:text-right">{s.no}</span><span className="min-w-0">{s.title}</span></a>))}</div>;
   const content = (s: Section) => <><Text>{s.body.replace('{{ผู้ดูแลระบบ}}', contact)}</Text>{s.more.map((m) => <details key={m.title} className="rounded border border-outline-variant bg-surface-container-low"><Summary>{m.title}</Summary><div className="px-4 pb-4"><Text>{m.body}</Text></div></details>)}
-    <a href="#toc" onClick={() => reveal('toc')} className="self-start inline-flex items-center gap-1 min-h-[44px] text-label-lg text-secondary"><Icon name="arrow_upward" />กลับไปเลือกหัวข้อ</a></>;
+    <a href="#toc" onClick={() => reveal('toc')} className="md:hidden self-start inline-flex items-center gap-1 min-h-[44px] text-label-lg text-secondary"><Icon name="arrow_upward" />กลับไปเลือกหัวข้อ</a></>;
   return (
-    <div className="flex flex-col gap-4 w-full max-w-[760px] mx-auto">
+    <>
       {isOwner && <nav aria-label="เลือกคู่มือ" className="flex flex-wrap gap-2">{([['owner', 'คู่มือเจ้าของร้าน'], ['reception', 'คู่มือ Reception']] as const).map(([k, n]) => <NavLink key={k} to={`/how-to-${k}`} className={({ isActive }) => `btn ${isActive ? 'on' : ''}`}>{n}</NavLink>)}</nav>}
-      <nav id="toc" aria-label="สารบัญ" className="gold p-4 flex flex-col gap-3 scroll-mt-4"><Text>{intro}</Text><h2 className="h2">ทำทุกวัน</h2>{links(daily, true)}<h2 className="h2">นานๆ ใช้ที</h2>{links(rare, false)}</nav>
-      {daily.map((s) => <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className="card p-4 sm:p-5 flex flex-col gap-3 scroll-mt-4"><h2 id={`${s.id}-t`} className="text-headline-md text-primary">{s.no}. {s.title}</h2>{content(s)}</section>)}
-      <h2 className="h2 pt-2">นานๆ ใช้ที กดเพื่อเปิดอ่าน</h2>
-      {rare.map((s) => <details key={`${guide}-${s.id}`} id={s.id} className="card scroll-mt-4"><Summary>{`${s.no}. ${s.title}`}</Summary><div className="px-4 pb-3 flex flex-col gap-3">{content(s)}</div></details>)}
-    </div>
+      <div className="grid md:grid-cols-[230px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
+        <nav id="toc" aria-label="สารบัญ" className="card p-4 md:p-3 flex flex-col gap-3 md:gap-1 scroll-mt-4 md:sticky md:top-4 md:max-h-[calc(100dvh-32px)] md:overflow-y-auto"><div className="md:hidden"><Text>{intro}</Text></div><h2 className="h2 md:px-2">ทำทุกวัน</h2>{links(daily, true)}<h2 className="h2 md:px-2 md:pt-2">นานๆ ใช้ที</h2>{links(rare, false)}</nav>
+        <div className="flex flex-col gap-4 min-w-0 max-w-[800px]">
+          {daily.map((s) => <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className="card p-4 sm:p-5 flex flex-col gap-3 scroll-mt-4"><h2 id={`${s.id}-t`} className="text-headline-md text-primary">{s.no}. {s.title}</h2>{content(s)}</section>)}
+          <h2 className="h2 pt-2">นานๆ ใช้ที กดเพื่อเปิดอ่าน</h2>
+          {rare.map((s) => <details key={`${guide}-${s.id}`} id={s.id} className="card scroll-mt-4"><Summary>{`${s.no}. ${s.title}`}</Summary><div className="px-4 pb-3 flex flex-col gap-3">{content(s)}</div></details>)}
+        </div>
+      </div>
+    </>
   );
 }
