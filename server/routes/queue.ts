@@ -1,13 +1,14 @@
 // หน้าคิว: ข้อมูลของวัน ลงเวลาหมอนวด ดูตัวอย่างการจัดคิว และลงคิว
 import type { App, Context } from '../context.ts';
-import { CONDITIONS } from '../lib/constants.ts';
+import { CONDITIONS, METHODS } from '../lib/constants.ts';
 import { date, hhmm } from '../lib/dates.ts';
 import type { Tx } from '../lib/db.ts';
 import { AppError } from '../lib/errors.ts';
 import { day, health, id, minute, obj, optional, text, Type, type Static } from '../lib/schema.ts';
 import { log } from '../services/audit.ts';
 import { customerFor } from '../services/customers.ts';
-import { assign, freeBeds, line, ranking, suggest } from '../services/queue.ts';
+import { savePayment, settle } from '../services/payments.ts';
+import { assign, CLOSE, freeBeds, isFree, line, OPEN, ranking, suggest } from '../services/queue.ts';
 import { isClosed } from '../services/store.ts';
 
 const item = obj({
@@ -17,7 +18,12 @@ const item = obj({
 type Item = Static<typeof item>;
 const newJobs = obj({ day, source: Type.Enum(['booking', 'walkin']), items: Type.Array(item, { minItems: 1, maxItems: 8 }), allowDuplicate: optional(Type.Boolean()) });
 
-export default function queueRoutes(app: App, { db, clock, store, auth }: Context) {
+const pastJob = obj({
+  day, customer: text(120, 1), customerId: optional(id), phone: optional(text(60)), gender: Type.Enum(['F', 'M', 'O']), note: optional(text(300)), serviceId: id, start: minute, therapistId: id,
+  method: Type.Enum([...METHODS, 'course']), promotionId: optional(id), courseId: optional(id), allowDuplicate: optional(Type.Boolean()),
+});
+
+export default function queueRoutes(app: App, { db, clock, store, auth, owner }: Context) {
   const { change, dayContext } = store;
 
   app.get('/api/day', { preHandler: auth, schema: { querystring: obj({ day: optional(day) }) } }, async (req) => {
@@ -95,11 +101,45 @@ export default function queueRoutes(app: App, { db, clock, store, auth }: Contex
       return { jobs };
     });
   });
+
+  /** งานที่นวดและเก็บเงินไปแล้วแต่ยังไม่ได้ลงระบบ เช่น ตอนเน็ตล่ม ยอดเงินและค่ามือขึ้นในวันที่นวดจริง */
+  app.post('/api/jobs/past', { preHandler: owner, schema: { body: pastJob } }, async (req) => {
+    const b = req.body, customer = b.customer.trim();
+    if (!customer) throw new AppError(400, 'กรุณาใส่ชื่อลูกค้า');
+    return change(b.day, async (tx) => {
+      const now = clock(), ctx = await dayContext(tx, b.day);
+      const s = await tx.service.findFirst({ where: { id: b.serviceId, active: true } });
+      if (!s) throw new AppError(400, 'ไม่พบโปรแกรมนี้');
+      const end = b.start + s.minutes;
+      if (b.start < OPEN || end > CLOSE) throw new AppError(400, 'เวลาต้องอยู่ในช่วง 11:00–21:00');
+      if (b.day > now.day || (b.day === now.day && end > now.min)) throw new AppError(400, 'ลงย้อนหลังได้เฉพาะงานที่นวดเสร็จแล้ว');
+      const t = ctx.therapists.find((x) => x.id === b.therapistId);
+      if (!t) throw new AppError(400, 'ไม่พบหมอนวดคนนี้');
+      // คิวจองที่ค้างอยู่มักเป็นงานเดียวกับที่จดไว้ บอกให้ยกเลิกก่อน จะได้ไม่นับซ้ำ
+      if (!isFree(ctx, 'therapist_id', t.id, b.start, end)) {
+        const other = ctx.jobs.find((j) => j.therapist_id === t.id && j.status === 'pend' && j.start_min < end && j.end_min > b.start);
+        throw new AppError(409, other ? `${t.name} มีคิวจองของ ${other.customer} ${hhmm(other.start_min)} ค้างอยู่ ถ้าเป็นงานเดียวกัน ยกเลิกคิวนั้นก่อนแล้วลงใหม่` : `${t.name} มีงานอื่นในเวลานี้แล้ว`);
+      }
+      const [bed] = freeBeds(ctx, s.kind, b.start, end);
+      if (!bed) throw new AppError(409, 'จุดบริการเต็มเวลานี้');
+      const twin = !b.allowDuplicate && ctx.jobs.find((j) => sameGuest(j, b) && j.start_min < end && j.end_min > b.start);
+      if (twin) throw new AppError(409, `${customer} มีคิว ${hhmm(twin.start_min)} กับ ${twin.therapist} อยู่แล้ว ถ้าตั้งใจลงอีกงาน กดยืนยันลงซ้ำ`, 'DUPLICATE');
+      const { customerId } = await customerFor(tx, { customer, gender: b.gender, customerId: b.customerId, phone: b.phone }, true);
+      const j = await tx.job.create({ data: {
+        day: date(b.day), start_min: b.start, end_min: end, minutes: s.minutes, service_name: s.name, service_id: s.id, kind: s.kind, price: s.price, customer, gender: b.gender, customer_id: customerId, note: b.note?.trim() ?? '',
+        therapist_id: t.id, bed_id: bed.id, source: 'past', status: 'pend',
+      } });
+      const p = await settle(tx, j, b);
+      await savePayment(tx, req, j, p);
+      await log(tx, req, 'job.past', { jobId: j.id, therapistId: t.id, price: s.price, net: p.net, method: p.method, promo: p.promo?.name, courseId: p.courseId ?? undefined });
+      return { id: j.id, net: p.net, method: p.method };
+    });
+  });
 }
 
 /** ลูกค้าคนเดียวกัน: เลือกจากรายชื่อเดิม หรือชื่อและเบอร์ตรงกัน (ไม่ใส่เบอร์ทั้งคู่ก็นับ) */
 const digits = (s?: string | null) => (s ?? '').replace(/\D/g, '');
-const sameGuest = (j: { customer: string; customer_id: string | null; phone: string | null }, x: Item) =>
+const sameGuest = (j: { customer: string; customer_id: string | null; phone: string | null }, x: Pick<Item, 'customer' | 'customerId' | 'phone'>) =>
   (x.customerId !== undefined && x.customerId === j.customer_id) || (j.customer.toLowerCase() === x.customer!.trim().toLowerCase() && digits(j.phone) === digits(x.phone));
 
 /** kinds ว่าง = ใช้ได้ทุกโปรแกรม ส่งเป็น null */

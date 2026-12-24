@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Alerts } from '../components/Alerts';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Loading } from '../components/LoadState';
@@ -28,6 +28,8 @@ const MENU: Record<Role, MenuItem[]> = {
   reception: [QUEUE, BEDS, { path: 'payments', icon: 'payments', label: 'เก็บเงิน', short: 'เก็บเงิน' }, TIMECARD, COURSES, CUSTOMERS],
 };
 
+const GUIDE_TITLE: Record<string, string> = { '/how-to-owner': 'คู่มือเจ้าของร้าน', '/how-to-reception': 'คู่มือ Reception' };
+
 export const AppLayout = () => <DayProvider><ClosingDraftProvider><Shell /></ClosingDraftProvider></DayProvider>;
 
 function Shell() {
@@ -35,7 +37,7 @@ function Shell() {
   const { pathname } = useLocation();
   const menu = MENU[me!.role], base = baseOf(me!);
   const page = menu.find((m) => pathname.startsWith(`${base}/${m.path}`)) ?? menu[0];
-  const title = page.title ?? page.label;
+  const title = GUIDE_TITLE[pathname.replace(/\/$/, '')] ?? page.title ?? page.label;
   useEffect(() => { document.title = `${title} | Phannara Massage`; }, [title]);
   // เมนูมือถือมีหลายช่อง เลื่อนให้เห็นช่องที่เปิดอยู่
   const bar = useRef<HTMLElement>(null);
@@ -65,7 +67,7 @@ function Header({ title }: { title: string }) {
   return (
     <header className="border-b border-outline-variant bg-surface-container-low"><div className="wrap py-3 md:py-6 grid md:grid-cols-12 gap-4 items-center">
       <div className="md:col-span-8 lg:col-span-7 flex flex-col gap-1.5 md:gap-2 min-w-0">
-        <div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 px-3 md:px-4 py-1 rounded-full bg-primary text-on-primary border border-shining-gold text-label-sm min-w-0"><Icon name="admin_panel_settings" className="text-shining-gold" /><span className="truncate">{owner ? 'เจ้าของร้าน' : 'Reception'} • {me!.name || me!.username}</span></span><Button small icon="logout" onClick={logout}>ออกจากระบบ</Button></div>
+        <div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 px-3 md:px-4 py-1 rounded-full bg-primary text-on-primary border border-shining-gold text-label-sm min-w-0"><Icon name="admin_panel_settings" className="text-shining-gold" /><span className="truncate">{owner ? 'เจ้าของร้าน' : 'Reception'} • {me!.name || me!.username}</span></span><span className="flex gap-1.5 shrink-0"><Link to={`/how-to-${me!.role}`} className="btn sm"><Icon name="menu_book" />คู่มือ</Link><Button small icon="logout" onClick={logout}>ออกจากระบบ</Button></span></div>
         <h1 className="font-headline text-headline-sm md:text-headline-lg text-primary">{title}</h1>
         <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-secondary-container text-on-secondary-container border border-shining-gold num"><Icon name="schedule" />{time(d.clock)} น.</span><span className="text-on-surface-variant">{formatDate(d.today)}<span className="max-sm:hidden"> • เปิด 11:00–21:00 น.</span></span></div>
       </div>

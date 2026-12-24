@@ -18,6 +18,11 @@ for (const [name, width, height] of [['มือถือ', 375, 812], ['iPad �
         await expect(page.locator('main :is(section, article, .card)').first(), path).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} ล้นจอ`).toBeLessThanOrEqual(0);
       }
+      for (const path of role === 'owner' ? ['/how-to-owner', '/how-to-reception'] : ['/how-to-reception']) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 2, name: /^1\. / }), path).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} ล้นจอ`).toBeLessThanOrEqual(0);
+      }
       expect(errors).toEqual([]);
     });
 

@@ -168,7 +168,7 @@ model Job {
   gender       String
   therapist_id String                  @db.Uuid
   bed_id       String                  @db.Uuid
-  source       String // booking | walkin
+  source       String // booking | walkin | past (เจ้าของร้านลงย้อนหลัง)
   requested    Boolean                 @default(false)
   status       String                  @default("pend") // pend | in | paid | cancelled
   health       Json?

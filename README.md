@@ -5,7 +5,8 @@ TypeScript ทั้งหมด: React (`web/`) + Node Fastify (`server/`) + Po
 
 Requirement และ flow: [docs/requirements.md](docs/requirements.md)  
 ตารางในฐานข้อมูลและความสัมพันธ์: [docs/database.md](docs/database.md)  
-สำรองและกู้คืนข้อมูล: [docs/backup.md](docs/backup.md)
+สำรองและกู้คืนข้อมูล: [docs/backup.md](docs/backup.md)  
+คู่มือผู้ใช้ แก้ไฟล์แล้ว build ใหม่ หน้าเว็บเปลี่ยนตาม: [docs/how-to-owner.md](docs/how-to-owner.md), [docs/how-to-reception.md](docs/how-to-reception.md)
 
 ## รันในเครื่อง
 
@@ -19,7 +20,7 @@ npm run build
 npm start
 ```
 
-เปิด http://localhost:3100 บัญชี `owner` และ `reception` ใช้รหัสผ่านใน `.env`
+เปิด http://localhost:3000 บัญชี `owner` และ `reception` ใช้รหัสผ่านใน `.env`
 `FAKE_NOW` ใน `.env` ตรึงเวลาร้านไว้ให้ลองได้ทั้งวัน ลบบรรทัดนี้เพื่อใช้เวลาจริง
 
 ตอนแก้หน้าจอ เปิด `npm run dev` กับ `npm run dev:web` คนละหน้าต่าง แล้วใช้ http://localhost:5173

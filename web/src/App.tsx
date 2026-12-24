@@ -26,16 +26,18 @@ const ReportsPage = lazy(() => import('./pages/owner/accounts/ReportsPage'));
 const ProgramsPage = lazy(() => import('./pages/owner/ProgramsPage'));
 const StaffPage = lazy(() => import('./pages/owner/StaffPage'));
 const ActivityPage = lazy(() => import('./pages/owner/ActivityPage'));
+const GuidePage = lazy(() => import('./pages/GuidePage'));
 
 /** อีกเครื่องอาจแก้ข้อมูล จึงดึงใหม่ทุก 15 วินาที (หยุดเองเมื่อพับหน้าจอ) */
 export const createClient = () => new QueryClient({ defaultOptions: { queries: { refetchInterval: 15_000, retry: (n, e) => n < 1 && !(e instanceof ApiError && e.status > 0) } } });
 const client = createClient();
 
-function RoleRoute({ role }: { role: Role }) {
+/** ไม่ใส่ role = เข้าได้ทุกบทบาทที่ล็อกอินแล้ว */
+function RoleRoute({ role }: { role?: Role }) {
   const { me } = useSession();
   const { pathname, search } = useLocation();
   if (!me) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
-  return me.role === role ? <AppLayout /> : <Navigate to={homeOf(me)} replace />;
+  return !role || me.role === role ? <AppLayout /> : <Navigate to={homeOf(me)} replace />;
 }
 function Home() {
   const { me } = useSession();
@@ -74,6 +76,8 @@ export function AppRoutes() {
         <Route path="staff" element={<StaffPage />} />
         <Route path="activity" element={<ActivityPage />} />
       </Route>
+      <Route path="/how-to-owner" element={<RoleRoute role="owner" />}><Route index element={<GuidePage guide="owner" />} /></Route>
+      <Route path="/how-to-reception" element={<RoleRoute />}><Route index element={<GuidePage guide="reception" />} /></Route>
       <Route path="*" element={<Home />} />
     </Routes>
   );

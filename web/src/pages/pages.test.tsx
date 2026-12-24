@@ -25,6 +25,23 @@ describe('เข้าสู่ระบบและสิทธิ์', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'คิวหมอนวด' })).toBeInTheDocument();
     expect(screen.queryByText('บัญชีร้าน')).not.toBeInTheDocument();
   });
+  it('คู่มือ: ต้องล็อกอินก่อน แล้วกลับมาหน้าคู่มือ', async () => {
+    renderApp('/how-to-reception', { 'GET /me': fail(401, ''), 'POST /login': RECEPTION, 'GET /day': day() });
+    await userEvent.type(await screen.findByLabelText('ชื่อผู้ใช้'), 'reception');
+    await userEvent.type(screen.getByLabelText('รหัสผ่าน'), 'x{Enter}');
+    expect(await screen.findByRole('heading', { level: 1, name: 'คู่มือ Reception' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: /เปิดร้าน/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'คู่มือเจ้าของร้าน' })).not.toBeInTheDocument();
+  });
+  it('คู่มือ: Reception เปิดของเจ้าของร้านไม่ได้', async () => {
+    renderApp('/how-to-owner', { 'GET /me': RECEPTION, 'GET /day': day() });
+    expect(await screen.findByRole('heading', { level: 1, name: 'คิวหมอนวด' })).toBeInTheDocument();
+  });
+  it('คู่มือ: เจ้าของร้านสลับอ่านได้ทั้งสองฉบับ', async () => {
+    renderApp('/how-to-owner', { 'GET /me': OWNER, 'GET /day': day() });
+    await userEvent.click(await screen.findByRole('link', { name: 'คู่มือ Reception' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'คู่มือ Reception' })).toBeInTheDocument();
+  });
 });
 
 describe('เก็บเงิน', () => {
@@ -401,5 +418,43 @@ describe('คอร์สของลูกค้า', () => {
     renderApp('/owner/courses', { 'GET /me': OWNER, 'GET /day': day(), 'GET /courses': data });
     expect(await screen.findByRole('button', { name: /ขายคอร์สใหม่/ })).toBeInTheDocument();
     expect(buttons()).toBe(7);
+  });
+});
+
+describe('ลงงานย้อนหลัง', () => {
+  const past = { 'GET /me': OWNER, 'GET /day': day({ day: '2026-12-14' }), 'GET /accounts': accounts({ day: '2026-12-14' }), 'GET /customers': { customers: [], tiers: [] } };
+  const open = async (answers = {}) => {
+    const sent = renderApp('/owner/accounts/today?day=2026-12-14', { ...past, 'POST /jobs/past': { net: 400, method: 'cash' }, ...answers });
+    await userEvent.click(await screen.findByRole('button', { name: /ลงงานย้อนหลัง/ }));
+    const box = within(await dialog());
+    await userEvent.type(box.getByLabelText(/ชื่อลูกค้า/), 'คุณเน็ตล่ม');
+    await userEvent.click(await box.findByRole('button', { name: /เป็นลูกค้าใหม่/ }));
+    await userEvent.click(box.getByRole('radio', { name: /นวดแผนโบราณ/ }));
+    await userEvent.click(box.getByRole('button', { name: /เวลาเริ่ม/ }));
+    await userEvent.selectOptions(box.getByLabelText(/หมอนวด/), '1');
+    return { sent, box };
+  };
+  it('ส่งวันที่นวดจริงพร้อมการรับเงิน และต้องเลือกช่องทางก่อน', async () => {
+    const { sent, box } = await open();
+    await userEvent.click(box.getByRole('button', { name: /บันทึก ฿400/ }));
+    expect(await box.findByText('เลือกช่องทางรับเงินก่อน')).toBeInTheDocument();
+    expect(sent).toEqual([]);
+    await userEvent.click(box.getByRole('radio', { name: 'เงินสด' }));
+    await userEvent.click(box.getByRole('button', { name: /บันทึก ฿400/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sent).toMatchObject([{ path: '/jobs/past', body: { day: '2026-12-14', customer: 'คุณเน็ตล่ม', serviceId: '1', start: 660, therapistId: '1', method: 'cash' } }]);
+  });
+  it('ระบบเตือนว่าซ้ำ กดยืนยันอีกครั้งจึงส่งว่าตั้งใจ', async () => {
+    const { sent, box } = await open({ 'POST /jobs/past': (s: { body?: { allowDuplicate?: boolean } }) => (s.body?.allowDuplicate ? { net: 400, method: 'cash' } : new Response(JSON.stringify({ error: 'มีคิวอยู่แล้ว', code: 'DUPLICATE' }), { status: 409 })) });
+    await userEvent.click(box.getByRole('radio', { name: 'เงินสด' }));
+    await userEvent.click(box.getByRole('button', { name: /บันทึก ฿400/ }));
+    await userEvent.click(await box.findByRole('button', { name: /ยืนยันลงซ้ำ/ }));
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1].body).toMatchObject({ allowDuplicate: true });
+  });
+  it('วันที่ปิดยอดแล้วไม่มีปุ่ม', async () => {
+    renderApp('/owner/accounts/today?day=2026-12-14', { ...past, 'GET /accounts': accounts({ day: '2026-12-14', closing: { expected: {}, counted: {}, diff: 0, note: '', closed_at: '2026-12-14T14:00:00Z', closed_by: 'แม่' } as never }) });
+    expect(await screen.findByTestId('profit')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /ลงงานย้อนหลัง/ })).not.toBeInTheDocument();
   });
 });

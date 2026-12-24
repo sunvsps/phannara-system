@@ -15,7 +15,7 @@ export interface Placed { error?: undefined; therapist: QueueTherapist; bed: Que
 
 // งานที่นวดเกินเวลายังถือว่าไม่ว่าง จนกว่าจะกดเก็บเงิน
 const endOf = (j: QueueJob, now: number | null) => (j.status === 'in' && now != null ? Math.max(j.end_min, now + 1) : j.end_min);
-const isFree = (ctx: QueueContext, key: 'therapist_id' | 'bed_id', id: string, s: number, e: number) => !ctx.jobs.some((j) => j[key] === id && s < endOf(j, ctx.now) && j.start_min < e);
+export const isFree = (ctx: QueueContext, key: 'therapist_id' | 'bed_id', id: string, s: number, e: number) => !ctx.jobs.some((j) => j[key] === id && s < endOf(j, ctx.now) && j.start_min < e);
 const canWork = (ctx: QueueContext, t: QueueTherapist, s: number) => (ctx.now == null ? true : t.left_at == null && (s > ctx.now + WAIT || t.arrived != null));
 const byTurn = (a: Pick<Turn, 't' | 'n'>, b: Pick<Turn, 't' | 'n'>) => a.n - b.n || (a.t.arrived ?? 9999) - (b.t.arrived ?? 9999) || a.t.sort - b.t.sort;
 

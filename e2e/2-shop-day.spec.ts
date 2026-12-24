@@ -176,3 +176,29 @@ test('เจ้าของร้านแก้ราคาและเพิ�
   await box.locator('b').getByText('30 นาที', { exact: true }).click();
   await expect(box.getByRole('button', { name: /ตรวจสอบก่อนบันทึก/ })).toContainText('฿220');
 });
+
+// อยู่ท้ายไฟล์นี้ เพราะค่ามือค้างของวันเก่าจะไปขึ้นในขั้นจ่ายค่ามือของเทสต์ปิดยอด แต่ละขนาดจอใช้คนละวัน
+for (const [name, width, height, day] of [['มือถือ', 375, 812, '2026-09-07'], ['iPad ตั้ง', 820, 1180, '2026-09-08']] as const)
+  test(`${name}: เจ้าของร้านลงงานย้อนหลัง เงินขึ้นในวันที่นวดจริง`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await session(page, 'owner');
+    await page.goto(`/owner/accounts/today?day=${day}`);
+    await expect(page.getByTestId('profit')).toHaveText('฿0');
+    await page.getByRole('button', { name: 'ลงงานย้อนหลัง' }).click();
+    const box = page.getByRole('dialog');
+    await box.getByLabel(/ชื่อลูกค้า/).fill(`เน็ตล่ม ${day}`);
+    await box.getByRole('button', { name: /เป็นลูกค้าใหม่/ }).click();
+    await box.getByText('นวดแผนโบราณ', { exact: true }).click();
+    await box.getByText('60 นาที', { exact: true }).click();
+    await box.getByRole('button', { name: /เวลาเริ่ม/ }).click();
+    await box.getByRole('button', { name: 'เสร็จ', exact: true }).click();
+    await box.getByLabel(/หมอนวด/).selectOption({ index: 1 });
+    await box.getByText('เงินสด', { exact: true }).click();
+    expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth), 'หน้าต่างล้นจอ').toBeLessThanOrEqual(0);
+    await box.getByRole('button', { name: 'บันทึก ฿400' }).click();
+    await expect(box).toHaveCount(0);
+    await expect(page.getByTestId('profit')).toHaveText('฿240'); // 400 − ค่ามือ 160
+    await expect(page.locator('main')).toContainText(`เน็ตล่ม ${day}`);
+    await page.goto('/owner/activity');
+    await expect(page.getByText(`ลงงานย้อนหลัง เน็ตล่ม ${day}`).first()).toBeVisible();
+  });

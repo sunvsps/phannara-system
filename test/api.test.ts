@@ -516,3 +516,57 @@ test('เดารหัส: เปลี่ยน IP ทุกครั้ง�
   for (let i = 0; i < 11; i++) last = await tryLogin(`nobody${i}`, 'bad', '10.4.0.1');
   assert.deepEqual([last.status, last.error], [429, 'ลองหลายครั้งเกินไป รอ 5 นาทีแล้วลองใหม่']);
 });
+
+test('ลงงานย้อนหลัง: เจ้าของร้านเท่านั้น ยอดและค่ามืออยู่วันที่นวดจริง และวันที่ปิดยอดแล้วลงไม่ได้', async () => {
+  const P = '2026-12-09', T = '2026-12-11', Som = th["P'Som"], In = th["P'In"];
+  Object.assign(now, { day: T, min: 800 });
+  const past = (o: object = {}) => ({ day: P, customer: `ย้อนหลัง ${++guests}`, gender: 'F', serviceId: service('Traditional', 60), start: 720, therapistId: Som, method: 'cash', ...o });
+  const post = (o: object = {}, who = own) => call(who, 'POST', '/jobs/past', past(o));
+  const acc = (day: string) => ok(own, 'GET', `/accounts?day=${day}`);
+  const [before, today] = [await acc(P), await acc(T)];
+
+  assert.equal((await post({}, rec)).status, 403);
+  const first = await post({ customer: 'คุณเน็ตล่ม', phone: '0815557777' });
+  assert.deepEqual([first.status, first.net], [200, 400]);
+  const a = await acc(P);
+  assert.deepEqual([a.revenue - before.revenue, a.commission - before.commission, a.expected.cash - before.expected.cash], [400, 160, 400]);
+  assert.equal(a.therapists.find((t: Json) => t.id === Som).owed, 160);
+  assert.ok(a.who[`j${first.id}`], 'บัญชีบอกได้ว่าใครลง');
+  assert.equal((await acc(T)).revenue, today.revenue, 'วันนี้ไม่ขยับ');
+  assert.equal((await ok(rec, 'GET', '/day')).ranking.find((r: Json) => r.id === Som).n, 0, 'ไม่กระทบคิววันนี้');
+
+  // เวลาทับกัน ลูกค้าซ้ำ และงานที่ยังไม่เกิดขึ้น
+  assert.match((await post({ start: 750 })).error, /มีงานอื่น/);
+  const twin = { customer: 'คุณเน็ตล่ม', phone: '0815557777', therapistId: In };
+  assert.equal((await post(twin)).code, 'DUPLICATE');
+  assert.equal((await post({ ...twin, allowDuplicate: true })).status, 200);
+  for (const bad of [{ day: '2026-12-12' }, { day: T, start: 780 }, { start: 650 }, { start: 1230 }]) assert.equal((await post(bad)).status, 400, JSON.stringify(bad));
+  assert.equal((await post({ day: T, start: 700 })).status, 200, 'วันนี้ลงได้ถ้านวดเสร็จแล้ว');
+
+  // คิวจองที่ค้างอยู่ต้องยกเลิกก่อน จะได้ไม่นับซ้ำ
+  const { jobs: [b] } = await (async () => { Object.assign(now, { day: P, min: 660 }); const r = await ok(rec, 'POST', '/jobs', { day: P, source: 'booking', items: [item({ customer: 'คุณจอง', start: 900, therapistId: Som })] }); Object.assign(now, { day: T, min: 800 }); return r; })();
+  assert.match((await post({ start: 900 })).error, /คิวจองของ คุณจอง 15:00/);
+  await ok(own, 'POST', `/jobs/${b.id}/cancel`);
+  assert.equal((await post({ start: 900 })).status, 200);
+
+  // ลงผิด: แก้กลับแล้วยกเลิกได้ ยอดกลับมาเท่าเดิม และไม่เดาว่าลูกค้าไม่มีข้อควรระวัง
+  const sum = (await acc(P)).revenue, wrong = await post({ start: 1000, therapistId: th["P'May"] });
+  assert.equal((await db.job.findUniqueOrThrow({ where: { id: wrong.id } })).health, null);
+  await ok(own, 'DELETE', `/jobs/${wrong.id}/pay`);
+  await ok(own, 'POST', `/jobs/${wrong.id}/cancel`);
+  assert.equal((await acc(P)).revenue, sum);
+
+  // ตัดคอร์ส
+  const { customer_id } = await db.job.findUniqueOrThrow({ where: { id: first.id } });
+  const k = await db.course.create({ data: { customer_id: customer_id!, package: 'คอร์สทดสอบ', total: 10, remaining: 1, price: 3000, sold_day: new Date(DAY), expires: new Date(P) } });
+  const cut = { customer: 'คุณเน็ตล่ม', customerId: customer_id, method: 'course', courseId: k.id };
+  assert.equal((await post({ ...cut, start: 1000 })).status, 200, 'ดูวันหมดอายุจากวันที่นวด');
+  assert.equal((await db.course.findUniqueOrThrow({ where: { id: k.id } })).remaining, 0);
+  const jobs = await db.job.count();
+  assert.equal((await post({ ...cut, start: 1100 })).status, 409);
+  assert.equal(await db.job.count(), jobs, 'ตัดคอร์สไม่ได้ งานต้องไม่ค้าง');
+
+  assert.ok((await ok(own, 'GET', '/audit?kind=money')).rows.some((r: Json) => r.action === 'job.past' && r.customer === 'คุณเน็ตล่ม'));
+  await db.closing.create({ data: { day: new Date(P), expected: {}, counted: {}, diff: 0, closed_by: (await db.user.findFirstOrThrow()).id } });
+  assert.match((await post({ start: 1100 })).error, /ปิดยอด/);
+});
