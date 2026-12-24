@@ -1,9 +1,8 @@
-// งานหนึ่งงาน: เช็คอิน ยกเลิก เก็บเงิน แก้ไข และรูปใบกรอก
+// งานหนึ่งงาน: เช็คอิน ยกเลิก เก็บเงิน และแก้ไข
 import type { App, Context } from '../context.ts';
 import { METHODS } from '../lib/constants.ts';
 import { date, hhmm } from '../lib/dates.ts';
 import { AppError } from '../lib/errors.ts';
-import { jpeg } from '../lib/jpeg.ts';
 import { day, health, healthValue, id, idParam, minute, money, obj, optional, text, Type, type Health } from '../lib/schema.ts';
 import { log } from '../services/audit.ts';
 import { afterDiscount, moveCourse, notOverpaid, savePayment, settle, share } from '../services/payments.ts';
@@ -123,18 +122,7 @@ export default function jobRoutes(app: App, { db, clock, store, images, auth, ow
     return { ok: true };
   }));
 
-  // ---------- รูปใบกรอก (ลายมือ) ----------
-  app.put('/api/jobs/:id/form', { preHandler: auth, schema: idParam }, async (req) => {
-    const image = jpeg(req.body), jobId = req.params.id;
-    if (!(await db.job.count({ where: { id: jobId } }))) throw new AppError(404, 'ไม่พบคิวนี้');
-    await images.replace(`job-forms/${jobId}`, image, ({ key, bytes }) => db.$transaction(async (tx) => {
-      const old = await tx.jobForm.findUnique({ where: { job_id: jobId }, select: { image_key: true } }), data = { image_key: key, image: bytes };
-      await tx.jobForm.upsert({ where: { job_id: jobId }, create: { job_id: jobId, ...data }, update: data });
-      await log(tx, req, 'job.form', { jobId });
-      return old?.image_key;
-    }));
-    return { ok: true };
-  });
+  /** รูปใบกรอกลายมือที่แนบไว้ก่อนเลิกใช้ ดูได้อย่างเดียว */
   app.get('/api/jobs/:id/form', { preHandler: auth, schema: idParam }, async (req, reply) => {
     const form = await db.jobForm.findUnique({ where: { job_id: req.params.id } });
     return reply.type('image/jpeg').send(await images.load(form?.image_key, form?.image));

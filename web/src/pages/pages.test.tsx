@@ -461,3 +461,12 @@ describe('ลงงานย้อนหลัง', () => {
     expect(screen.queryByRole('button', { name: /ลงงานย้อนหลัง/ })).not.toBeInTheDocument();
   });
 });
+
+it('รายละเอียดงาน: กรอกข้อมูลสุขภาพเองได้ ไม่มีช่องแนบรูป', async () => {
+  renderApp('/reception/payments', { 'GET /me': RECEPTION, 'GET /day': day({ jobs: [job({ customer: 'คุณทดสอบ', health: null, status: 'pend' })] }) });
+  await userEvent.click(await screen.findByText('คุณทดสอบ'));
+  const box = within(await dialog());
+  expect(box.queryByText(/แนบรูป/)).not.toBeInTheDocument();
+  await userEvent.click(box.getByRole('button', { name: 'กรอกข้อมูลสุขภาพ' }));
+  expect(await within(await dialog()).findByRole('group', { name: /ข้อมูลสุขภาพ/ })).toBeInTheDocument();
+});
