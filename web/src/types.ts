@@ -16,7 +16,7 @@ export interface Bed { id: string; name: string; kind: BedKind }
 export interface Service { id: string; name: string; kind: Kind; minutes: number; price: number }
 /** โปรแกรมนวดหนึ่งตัวพร้อมทุกเวลาและราคา สำหรับหน้าจัดการ */
 export interface Program { id: string; name: string; kind: Kind; active: boolean; options: { minutes: number; price: number }[] }
-export interface PunchRow { day: string; therapist_id: string; name: string; nick: string; arrived: number; left_at: number | null }
+export interface PunchRow { day: string; therapist_id: string; name: string; nick: string; arrived: number; left_at: number | null; /** ลืมตอกออก ระบบใส่เวลาให้ */ auto_left: boolean }
 export interface Attendance { month: string; therapists: { id: string; name: string; nick: string }[]; rows: PunchRow[] }
 export interface Promotion {
   id: string; name: string; detail: string; pct: number | null; type: 'discount' | 'bonus'; active: boolean;

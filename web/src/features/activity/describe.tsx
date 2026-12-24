@@ -47,6 +47,7 @@ export function describe(r: AuditRow, day: Pick<Day, 'therapists' | 'beds'>): [t
     case 'day.reopen': return [<>เปิดยอดเพื่อแก้ <b>{d.day && shortDate(d.day)}</b></>, ''];
     case 'attendance.arrive': return [`ลงเวลาถึงร้าน ${r.therapist}`, time(d.at ?? 0)];
     case 'attendance.leave': return [`ลงเวลากลับ ${r.therapist}`, time(d.at ?? 0)];
+    case 'attendance.auto': return [`${r.therapist} ลืมตอกออก ระบบตอกออกให้`, `${shortDate(d.day!)} • ${time(d.at ?? 0)}`];
     case 'attendance.back': return [`${r.therapist} กลับมาทำงาน`, ''];
     case 'attendance.fix': return [`แก้เวลาเข้า-ออกงาน ${r.therapist}`, `${shortDate(d.day!)} • ${d.from} → ${d.to}`];
     case 'attendance.undo': return [`ยกเลิกเวลาถึงร้าน ${r.therapist}`, ''];

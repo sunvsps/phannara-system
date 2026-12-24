@@ -53,7 +53,7 @@ export default function attendanceRoutes(app: App, { db, clock, store, auth, own
       if (!(await tx.therapist.count({ where: { id: therapistId } }))) throw new AppError(404, 'ไม่พบหมอนวดคนนี้');
       if (d === now.day && left_at != null && (await count(tx, d, therapistId, ['pend', 'in']))) throw new AppError(409, 'ยังมีคิวค้างอยู่ จัดการคิวก่อนลงเวลากลับ');
       const old = await tx.attendance.findUnique({ where: { day_therapist_id: key } });
-      await tx.attendance.upsert({ where: { day_therapist_id: key }, create: { ...key, arrived, left_at }, update: { arrived, left_at } });
+      await tx.attendance.upsert({ where: { day_therapist_id: key }, create: { ...key, arrived, left_at }, update: { arrived, left_at, auto_left: false } });
       const says = (x: { arrived: number; left_at: number | null } | null) => (x ? `${hhmm(x.arrived)}–${x.left_at == null ? 'ยังไม่ออก' : hhmm(x.left_at)}` : 'ไม่มีเวลา');
       await log(tx, req, 'attendance.fix', { day: d, therapistId, from: says(old), to: says({ arrived, left_at }) });
       return { ok: true };

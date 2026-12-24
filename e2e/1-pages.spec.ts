@@ -68,3 +68,14 @@ test('คู่มือ: เบอร์ผู้ดูแลมาจากค
     await expect(page.getByRole('link', { name: '000-000-0000' })).toHaveAttribute('href', 'tel:0000000000');
   }
 });
+
+test('คู่มือ: บน iPad สารบัญอยู่ด้านข้างตลอด กดแล้วเปิดหัวข้อที่พับไว้', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await session(page, 'owner');
+  await page.goto('/how-to-owner');
+  const toc = page.getByRole('navigation', { name: 'สารบัญ' }), topic = page.locator('#s7');
+  await toc.getByRole('link', { name: /ขายคอร์ส/ }).click();
+  await expect(topic).toHaveAttribute('open');
+  await expect(topic).toBeInViewport();
+  await expect(toc).toBeInViewport({ ratio: 0.9 });
+});
