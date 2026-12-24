@@ -93,6 +93,21 @@
   .bedc.in { @apply bg-tertiary text-on-tertiary border-tertiary; }
   .bedc.next { @apply bg-secondary-container text-on-secondary-container border-2 border-shining-gold; }
   .bedc.late { @apply bg-[#FBE9E7] text-on-surface border-2 border-error; }
+  .guide { @apply text-body-lg flex flex-col gap-3 min-w-0; }
+  .guide p { white-space: pre-line; } /* ขึ้นบรรทัดใหม่ในไฟล์ = ขึ้นบรรทัดใหม่บนจอ */
+  .guide a { @apply inline-flex items-center min-h-[44px] font-semibold text-secondary underline; }
+  .guide strong { @apply font-semibold text-primary; }
+  .guide ol { @apply list-decimal pl-6 flex flex-col gap-1.5; }
+  .guide ul { @apply list-disc pl-6 flex flex-col gap-1.5; }
+  .guide li > :is(ul, ol) { @apply mt-1.5; }
+  .guide li::marker { @apply text-secondary font-semibold; }
+  .guide blockquote { @apply px-4 py-3 rounded border border-shining-gold bg-secondary-container; }
+  .guide img { @apply block w-full max-w-[440px] h-auto my-2 rounded border border-outline-variant; }
+  details[open] > .fold .ic { transform: rotate(180deg); }
+  .fold::-webkit-details-marker { display: none; }
+  .guide table { @apply w-full text-body-md; }
+  .guide th { @apply text-left p-3 bg-primary text-on-primary text-label-lg; }
+  .guide td { @apply p-3 align-top border-t border-outline-variant; }
   .chart text { @apply fill-on-surface-variant; font: 500 12px Poppins, 'Noto Sans Thai', sans-serif; }
   .chart .hit { fill: transparent; }
   .chart .hit:hover, .chart .hit:focus { fill: rgba(200, 157, 76, .16); outline: none; }

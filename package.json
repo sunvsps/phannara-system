@@ -19,7 +19,8 @@
     "test": "npm run test:api && npm run test:web",
     "test:api": "node --env-file-if-exists=.env --test --test-concurrency=1 \"test/*.test.ts\"",
     "test:web": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "guide:shots": "GUIDE_SHOTS=1 playwright test guide-shots"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
@@ -34,7 +35,9 @@
     "prisma": "^7.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.8",
+    "remark-gfm": "^4.0.1",
     "typebox": "^1.4.12"
   },
   "devDependencies": {

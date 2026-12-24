@@ -6,6 +6,7 @@ import { useDialog } from '../../../context/DialogContext';
 import { CloseStatus } from '../../../features/money/CloseStatus';
 import { DayLedger } from '../../../features/money/DayLedger';
 import { ExpenseDialog } from '../../../features/money/ExpenseDialog';
+import { PastJobDialog } from '../../../features/money/PastJobDialog';
 import { ReceiveDialog } from '../../../features/money/ReceiveDialog';
 import { useAccountDay } from '../../../hooks/useAccountDay';
 import { useAccountLinks } from '../../../hooks/useAccountLinks';
@@ -31,7 +32,8 @@ function Today({ accounts: a }: { accounts: Accounts }) {
           <ProfitCard accounts={a} when={when.trim()} />
           {editable && <div className="grid grid-cols-2 gap-2">
             <Button icon="add" className="!bg-shining-gold !text-on-primary-container !border-shining-gold !min-h-[60px] !text-[18px]" onClick={() => open(<ReceiveDialog />)}>รับเงิน</Button>
-            <Button icon="remove" variant="primary" className="!min-h-[60px] !text-[18px]" onClick={() => open(<ExpenseDialog day={a.day} />)}>จ่ายเงิน</Button></div>}
+            <Button icon="remove" variant="primary" className="!min-h-[60px] !text-[18px]" onClick={() => open(<ExpenseDialog day={a.day} />)}>จ่ายเงิน</Button>
+            <Button icon="history" className="col-span-2" onClick={() => open(<PastJobDialog />)}>ลงงานย้อนหลัง</Button></div>}
           {editable && <OwnerTodo accounts={a} when={when} />}
         </div>
         <DayLedger accounts={a} when={when} editable={editable} />

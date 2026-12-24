@@ -53,8 +53,8 @@ const unclosedDays = async (db: Tx, day: string) => (await db.$queryRaw<{ day: s
 /** ใครบันทึกรายการไหน (j = งาน, e = รายจ่าย, k = คอร์ส) เอาจากประวัติการทำงาน */
 const recordedBy = async (db: Tx, day: string) => Object.fromEntries((await db.$queryRaw<{ k: string; name: string }[]>`
   SELECT DISTINCT ON (k) k, name FROM (
-    SELECT a.id, coalesce(nullif(u.name, ''), u.username) AS name, CASE WHEN a.action IN ('job.pay','job.editPay') THEN 'j' || (a.detail->>'jobId') WHEN a.action LIKE 'expense.%' THEN 'e' || (a.detail->>'id') ELSE 'k' || (a.detail->>'id') END AS k
-    FROM audit a JOIN users u ON u.id = a.user_id WHERE a.action IN ('job.pay','job.editPay','expense.create','expense.edit','course.create') AND a.at >= ${day}::date - 1) x
+    SELECT a.id, coalesce(nullif(u.name, ''), u.username) AS name, CASE WHEN a.action IN ('job.pay','job.past','job.editPay') THEN 'j' || (a.detail->>'jobId') WHEN a.action LIKE 'expense.%' THEN 'e' || (a.detail->>'id') ELSE 'k' || (a.detail->>'id') END AS k
+    FROM audit a JOIN users u ON u.id = a.user_id WHERE a.action IN ('job.pay','job.past','job.editPay','expense.create','expense.edit','course.create') AND a.at >= ${day}::date - 1) x
   WHERE k IN (SELECT 'j' || id FROM jobs WHERE day = ${day}::date UNION ALL SELECT 'e' || id FROM expenses WHERE day = ${day}::date UNION ALL SELECT 'k' || id FROM courses WHERE sold_day = ${day}::date) ORDER BY k, x.id DESC`).map((r) => [r.k, r.name])) as Record<string, string>;
 
 /** สรุปย้อนหลังรายวันหรือรายเดือน */

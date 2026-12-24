@@ -11,8 +11,8 @@ export default function LoginPage() {
   const f = useForm({ username: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  // กลับไปหน้าที่ตั้งใจเปิด ถ้าเป็นหน้าของบทบาทนี้
-  if (me) return <Navigate to={from?.startsWith(baseOf(me)) ? from : homeOf(me)} replace />;
+  // กลับไปหน้าที่ตั้งใจเปิด ถ้าเป็นหน้าของบทบาทนี้หรือคู่มือ
+  if (me) return <Navigate to={from?.startsWith(baseOf(me)) || from?.startsWith('/how-to-') ? from : homeOf(me)} replace />;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;

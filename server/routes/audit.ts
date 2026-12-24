@@ -2,8 +2,8 @@ import type { App, Context } from '../context.ts';
 import { day, id, obj, optional, Type } from '../lib/schema.ts';
 
 const KINDS = {
-  money: '^(job\\.(pay|editPay|undoPay)|expense|payout|float|day\\.)',
-  queue: '^(job\\.(create|arrive|checkin|cancel|edit|form)$|attendance)',
+  money: '^(job\\.(pay|editPay|undoPay|past)|expense|payout|float|day\\.)',
+  queue: '^(job\\.(create|past|arrive|checkin|cancel|edit|form)$|attendance)',
   admin: '^(customer|course|promotion|program|therapist|user|report)\\.',
   auth: '^auth\\.',
 };

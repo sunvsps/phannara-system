@@ -29,9 +29,11 @@ import { createStore } from './services/store.ts';
 const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'";
 
-interface Options { db: Db; r2?: R2 | null; clock?: Clock; secure?: boolean; logger?: FastifyServerOptions['logger'] }
+/** คนที่ร้านติดต่อเมื่อระบบมีปัญหา แสดงท้ายคู่มือ อยู่ในค่าตั้ง ไม่อยู่ในโค้ด เพราะ repo เป็นสาธารณะ */
+export interface Support { name: string; phone: string }
+interface Options { db: Db; support?: Support | null; r2?: R2 | null; clock?: Clock; secure?: boolean; logger?: FastifyServerOptions['logger'] }
 
-export async function buildApp({ db, r2 = null, clock = bangkokClock, secure = false, logger = false }: Options) {
+export async function buildApp({ db, support = null, r2 = null, clock = bangkokClock, secure = false, logger = false }: Options) {
   const app: App = Fastify({ logger, trustProxy: secure, ajv: { customOptions: { coerceTypes: false, removeAdditional: false } } }).withTypeProvider<TypeBoxTypeProvider>();
   app.removeContentTypeParser('text/plain'); // ฟอร์มธรรมดาจากเว็บอื่นส่งเข้า API ไม่ได้
   app.addContentTypeParser('image/jpeg', { parseAs: 'buffer', bodyLimit: 3 * 1024 * 1024 }, (_req, body, done) => done(null, body));
@@ -57,6 +59,7 @@ export async function buildApp({ db, r2 = null, clock = bangkokClock, secure = f
   };
   const context: Context = { db, clock, secure, auth, owner, store: createStore(db, clock), images: createImages(r2) };
   for (const register of [authRoutes, queueRoutes, attendanceRoutes, jobRoutes, accountRoutes, customerRoutes, courseRoutes, programRoutes, staffRoutes, auditRoutes, alertRoutes, reportRoutes]) register(app, context);
+  app.get('/api/support', { preHandler: auth }, async () => ({ support }));
   app.get('/healthz', async () => { await db.$queryRaw`SELECT 1`; return { ok: true }; });
   return app;
 }

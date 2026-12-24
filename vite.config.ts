@@ -24,7 +24,7 @@ export default defineConfig({
   root: here('./web'),
   plugins: [react(), precompress],
   build: { outDir: here('./dist'), emptyOutDir: true },
-  // npm run dev:web: หน้าบ้านแบบแก้แล้วเห็นทันที ส่วน API วิ่งไปที่เซิร์ฟเวอร์พอร์ต 3100
-  server: { port: 5173, host: '127.0.0.1', proxy: { '/api': 'http://127.0.0.1:3100' } },
+  // npm run dev:web: หน้าบ้านแบบแก้แล้วเห็นทันที ส่วน API วิ่งไปที่เซิร์ฟเวอร์พอร์ต 3000
+  server: { port: 5173, host: '127.0.0.1', fs: { allow: [here('.')] }, proxy: { '/api': 'http://127.0.0.1:3000' } },
   test: { environment: 'jsdom', setupFiles: here('./web/src/test/setup.ts'), include: ['src/**/*.test.{ts,tsx}'] },
 });

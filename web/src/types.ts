@@ -7,6 +7,7 @@ export type JobStatus = 'pend' | 'in' | 'paid';
 export type Kind = 'thai' | 'oil' | 'foot';
 export type BedKind = Kind | 'spare';
 
+export interface Support { name: string; phone: string }
 export interface Me { username: string; name: string; role: Role }
 export interface Health { flag: boolean; conditions: string[]; note: string; /** ลูกค้ายินยอมให้เก็บรายละเอียดไหม ไม่มีค่า = ยังไม่ได้ถาม */ consent?: boolean }
 
@@ -25,7 +26,7 @@ export interface Promotion {
 export interface DayCourse { id: string; customer_id: string; package: string; remaining: number; service_id: string | null; service_name: string | null; minutes: number | null }
 export interface Job {
   id: string; day: string; start_min: number; end_min: number; minutes: number; service_name: string; price: number;
-  customer: string; gender: Gender; therapist_id: string; bed_id: string; source: 'booking' | 'walkin'; requested: boolean;
+  customer: string; gender: Gender; therapist_id: string; bed_id: string; source: 'booking' | 'walkin' | 'past'; requested: boolean;
   status: JobStatus; health: Health | null; known_health: Health | null; net: number | null; commission: number | null;
   pay_method: PayMethod | null; kind: Kind; oil: string; note: string; promo_id: string | null; promo_name: string | null;
   service_id: string | null; course_id: string | null; course_package: string | null; customer_id: string | null; here_min: number | null;

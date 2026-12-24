@@ -5,7 +5,7 @@ import { REPORTS } from '../../lib/reports';
 import type { AuditRow, Day, PayMethod, Program } from '../../types';
 
 const ICONS: Record<string, string> = {
-  'job.create': 'add_circle', 'job.arrive': 'how_to_reg', 'job.checkin': 'play_arrow', 'job.cancel': 'cancel', 'job.edit': 'edit', 'job.form': 'photo_camera', 'job.pay': 'payments', 'job.editPay': 'edit', 'job.undoPay': 'undo', 'day.close': 'lock', 'day.reopen': 'lock_open',
+  'job.create': 'add_circle', 'job.past': 'history', 'job.arrive': 'how_to_reg', 'job.checkin': 'play_arrow', 'job.cancel': 'cancel', 'job.edit': 'edit', 'job.form': 'photo_camera', 'job.pay': 'payments', 'job.editPay': 'edit', 'job.undoPay': 'undo', 'day.close': 'lock', 'day.reopen': 'lock_open',
   expense: 'receipt_long', expenses: 'delete', payout: 'diversity_3', payouts: 'delete', attendance: 'schedule', auth: 'login', customer: 'person', course: 'card_membership', promotion: 'sell', program: 'spa', therapist: 'groups', user: 'badge', report: 'download', float: 'savings',
 };
 export const iconOf = (action: string) => ICONS[action] ?? ICONS[action.split('.')[0]] ?? 'info';
@@ -28,6 +28,7 @@ export function describe(r: AuditRow, day: Pick<Day, 'therapists' | 'beds'>): [t
     case 'auth.login': return ['เข้าสู่ระบบ', ''];
     case 'auth.logout': return ['ออกจากระบบ', ''];
     case 'job.create': return [<>ลงคิว{d.source === 'walkin' ? ' Walk-in' : 'ล่วงหน้า'} {who}</>, withConsent(`${job} • ${money(d.price)}`, d)];
+    case 'job.past': return [<>ลงงานย้อนหลัง {who} <b>{d.method === 'course' ? 'ตัดคอร์ส' : paid(d)}</b></>, [job, d.promo].filter(Boolean).join(' • ')];
     case 'job.arrive': return [<>{who} มาถึงร้านแล้ว</>, withConsent(job, d)];
     case 'job.checkin': return [<>เริ่มนวด {who}</>, withConsent(job, d)];
     case 'job.cancel': return [<>ยกเลิกคิว {who}</>, job];

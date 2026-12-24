@@ -57,7 +57,7 @@ export function JobDetailDialog({ job: initial }: { job: Job }) {
           <KeyValue label="เพศ / อายุ / ประเทศ">{demographics(j)}</KeyValue><KeyValue label="เตียง / เก้าอี้">{j.bed}</KeyValue>
         </div>
         {j.customer_id && <div><Button small icon="person" onClick={() => open(<CustomerDialog id={j.customer_id!} />)}>ดูประวัติลูกค้า</Button></div>}</section>
-      <section className="sec"><h3 className="text-title-md text-primary">ข้อควรระวังทางการแพทย์ • Health & Medical Alerts</h3><div className="flex flex-col sm:flex-row justify-between gap-4"><HealthBox health={j.health} /><PaperForm job={j} /></div></section>
+      <section className="sec"><h3 className="text-title-md text-primary">ข้อควรระวังทางการแพทย์ • Health & Medical Alerts</h3><div className="flex flex-col sm:flex-row justify-between gap-4">{!j.health && j.source === 'past' ? <p className="text-body-md text-on-surface-variant">งานนี้ลงย้อนหลัง ไม่ได้บันทึกข้อมูลสุขภาพไว้</p> : <HealthBox health={j.health} />}<PaperForm job={j} /></div></section>
       <section className="p-4 rounded-lg bg-secondary-container border border-shining-gold grid grid-cols-2 sm:grid-cols-3 gap-3">
         <KeyValue label="ราคาอ้างอิง / ราคาจริง"><span className="num">{baht(j.price)}{paid && j.net !== j.price && <> → <b>{baht(netOf(j))}</b></>}</span>{j.promo_name && <><br /><span className="mut">{j.promo_name}</span></>}</KeyValue>
         <KeyValue label="สถานะการจ่าย"><b>{paid ? 'จ่ายแล้ว' : 'ยังไม่ได้จ่าย'}</b></KeyValue>

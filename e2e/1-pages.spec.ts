@@ -18,6 +18,11 @@ for (const [name, width, height] of [['มือถือ', 375, 812], ['iPad �
         await expect(page.locator('main :is(section, article, .card)').first(), path).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} ล้นจอ`).toBeLessThanOrEqual(0);
       }
+      for (const path of role === 'owner' ? ['/how-to-owner', '/how-to-reception'] : ['/how-to-reception']) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 2, name: /^1\. / }), path).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} ล้นจอ`).toBeLessThanOrEqual(0);
+      }
       expect(errors).toEqual([]);
     });
 
@@ -54,3 +59,12 @@ for (const [name, width] of [['iPad ตั้ง', 820], ['iPad นอน', 1180
     expect(await left()).toEqual(before);
     await expect(row.getByRole('button', { name: /กำลังนวด/ })).toBeInViewport({ ratio: 1 });
   });
+
+test('คู่มือ: เบอร์ผู้ดูแลมาจากค่าตั้งของเซิร์ฟเวอร์ และกดโทรได้', async ({ page }) => {
+  for (const role of ['reception', 'owner'] as const) {
+    await session(page, role);
+    await page.goto(`/how-to-${role}`);
+    await page.getByRole('navigation', { name: 'สารบัญ' }).getByRole('link', { name: /ติดต่อใคร/ }).click();
+    await expect(page.getByRole('link', { name: '000-000-0000' })).toHaveAttribute('href', 'tel:0000000000');
+  }
+});
