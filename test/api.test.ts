@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
 import { pgError } from '../server/lib/db.ts';
+import { autoLeave } from '../server/services/attendance.ts';
 import { startApp, type Json } from './setup.ts';
 
 const DAY = '2026-12-15';
@@ -452,6 +453,24 @@ test('ตอกบัตร: ออกงานหลังปิดยอดไ
   assert.equal((await call(own, 'GET', '/attendance?month=2027-13')).status, 400);
   const a = (await ok(own, 'GET', '/audit?kind=queue')).rows.filter((r: Json) => r.action === 'attendance.fix');
   assert.deepEqual([a[1].detail.from, a[1].detail.to, a[1].therapist], ['10:50–21:05', '10:40–20:00', "P'May"]);
+});
+
+test('ลืมตอกออก: ข้ามวันแล้วระบบตอกให้ เจ้าของร้านแก้ทีหลังได้', async () => {
+  const D = '2027-03-02', May = th["P'May"], Som = th["P'Som"], In = th["P'In"], at = new Date(D);
+  await db.attendance.updateMany({ where: { left_at: null }, data: { left_at: 1439 } }); // วันจากเทสอื่น
+  await db.attendance.createMany({ data: [{ day: at, therapist_id: May, arrived: 640 }, { day: at, therapist_id: Som, arrived: 1300 }, { day: at, therapist_id: In, arrived: 640, left_at: 1100 }] });
+  const rows = async () => Object.fromEntries((await ok(own, 'GET', '/attendance?month=2027-03')).rows.map((r: Json) => [r.therapist_id, [r.left_at, r.auto_left]]));
+  assert.equal(await autoLeave(db, D), 0, 'ยังไม่ข้ามวัน ไม่แตะ');
+  assert.equal(await autoLeave(db, '2027-03-03'), 2);
+  assert.equal(await autoLeave(db, '2027-03-03'), 0, 'ทำซ้ำไม่มีผล');
+  assert.deepEqual(await rows(), { [May]: [1260, true], [Som]: [1300, true], [In]: [1100, false] });
+  Object.assign(now, { day: '2027-03-03', min: 640 });
+  await ok(rec, 'PUT', '/attendance', { therapistId: May, action: 'arrive' }); // วันใหม่ตอกเข้าได้ตามปกติ
+  await ok(own, 'PUT', '/attendance/fix', { day: D, therapistId: May, arrived: 640, left_at: 1210 });
+  const fixed = (await ok(own, 'GET', '/attendance?month=2027-03')).rows.find((r: Json) => r.therapist_id === May && r.day === D);
+  assert.deepEqual([fixed.left_at, fixed.auto_left], [1210, false]);
+  const log = (await ok(own, 'GET', '/audit?kind=queue')).rows.filter((r: Json) => r.action === 'attendance.auto');
+  assert.deepEqual(log.map((r: Json) => [r.user, r.therapist, r.detail.day]).sort(), [[null, "P'May", D], [null, "P'Som", D]]);
 });
 
 test('ความยินยอม: เก็บรายละเอียดสุขภาพได้เมื่อลูกค้ายินยอมเท่านั้น', async () => {

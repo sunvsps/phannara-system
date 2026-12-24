@@ -87,6 +87,7 @@ model Attendance {
   therapist_id String    @db.Uuid
   arrived      Int
   left_at      Int?
+  auto_left    Boolean   @default(false) // ระบบตอกออกให้เพราะลืม
   therapist    Therapist @relation(fields: [therapist_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([day, therapist_id])

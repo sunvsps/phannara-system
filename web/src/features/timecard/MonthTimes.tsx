@@ -33,10 +33,10 @@ export function MonthTimes() {
     return (
       <>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">{people.map((t) => {
-          const mine = data.rows.filter((r) => r.therapist_id === t.id), missing = mine.filter(forgot).length;
+          const mine = data.rows.filter((r) => r.therapist_id === t.id), missing = mine.filter(forgot).length, auto = mine.filter((r) => r.auto_left).length;
           return (
             <button key={t.id} type="button" aria-pressed={who === t.id} onClick={() => put('who', who === t.id ? null : t.id)} className={`card p-4 text-left flex flex-col gap-1 ${who === t.id ? '!border-shining-gold ring-2 ring-shining-gold' : ''}`}>
-              <b className="text-title-md text-primary">{t.name} ({t.nick})</b><span className="text-body-md">มา <b className="num">{mine.length}</b> วัน • รวม <b>{duration(sum(mine, worked))}</b></span>{missing > 0 && <Pill tone="bad">ลืมตอกออก {missing} วัน</Pill>}
+              <b className="text-title-md text-primary">{t.name} ({t.nick})</b><span className="text-body-md">มา <b className="num">{mine.length}</b> วัน • รวม <b>{duration(sum(mine, worked))}</b></span>{missing > 0 && <Pill tone="bad">ลืมตอกออก {missing} วัน</Pill>}{auto > 0 && <Pill tone="bad">ลืมตอกออก {auto} วัน ระบบตอกให้แล้ว</Pill>}
             </button>);
         })}</div>
         <section className="card overflow-hidden" aria-label="เวลาเข้าออกงานรายวัน">
@@ -46,7 +46,7 @@ export function MonthTimes() {
               <span className="text-label-lg">{formatDate(r.day, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
               <span className="max-md:col-start-1">{r.name} ({r.nick})</span>
               <span className="max-md:col-start-1 num">{time(r.arrived)} – {r.left_at != null ? time(r.left_at) : forgot(r) ? <b className="text-error font-body">ลืมตอกออก</b> : <span className="font-body">ยังทำงานอยู่</span>}</span>
-              <span className="max-md:col-start-1 mut">{r.left_at != null && duration(worked(r))}</span>
+              <span className="max-md:col-start-1 mut">{r.left_at != null && duration(worked(r))}{r.auto_left && <b className="block text-error">ระบบตอกออกให้</b>}</span>
               <Button small icon="edit" className="max-md:col-start-2 max-md:row-start-1 max-md:row-span-4" aria-label={`แก้เวลา ${r.name} ${r.day}`} onClick={() => open(<TimeDialog row={r} therapists={data.therapists} />)}>แก้</Button>
             </div>))}</div> : <Empty>เดือนนี้ยังไม่มีการตอกบัตร</Empty>}
           {!all && rows.length > SHORT && <div className="p-3 border-t border-outline-variant text-center"><Button icon="expand_more" onClick={() => setAll(true)}>ดูทั้งหมด {rows.length} รายการ</Button></div>}

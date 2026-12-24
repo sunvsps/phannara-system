@@ -196,10 +196,12 @@ describe('ตอกบัตร', () => {
     expect(sent[0].body).toEqual({ therapistId: '1', action: 'arrive' });
   });
   it('เจ้าของร้านเห็นวันที่ลืมตอกออก และแก้ได้', async () => {
-    const row = { day: '2026-12-14', therapist_id: '2', name: 'B', nick: 'B', arrived: 640, left_at: null };
-    const sent = renderApp('/owner/timecard', { 'GET /me': OWNER, 'GET /day': day({ therapists: people }), 'GET /attendance': { month: '2026-12', therapists: [{ id: '2', name: 'B', nick: 'B' }], rows: [row] }, 'PUT /attendance/fix': { ok: true } });
+    const row = { day: '2026-12-14', therapist_id: '2', name: 'B', nick: 'B', arrived: 640, left_at: null, auto_left: false }, auto = { ...row, day: '2026-12-13', left_at: 1260, auto_left: true };
+    const sent = renderApp('/owner/timecard', { 'GET /me': OWNER, 'GET /day': day({ therapists: people }), 'GET /attendance': { month: '2026-12', therapists: [{ id: '2', name: 'B', nick: 'B' }], rows: [row, auto] }, 'PUT /attendance/fix': { ok: true } });
     expect(await screen.findByText('ลืมตอกออก 1 วัน')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /แก้เวลา B/ }));
+    expect(screen.getByText('ลืมตอกออก 1 วัน ระบบตอกให้แล้ว')).toBeInTheDocument();
+    expect(screen.getByText('ระบบตอกออกให้')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'แก้เวลา B 2026-12-14' }));
     const box = within(await dialog());
     await userEvent.click(box.getByRole('button', { name: /ออกงาน ยังไม่ใส่/ }));
     box.getByRole('spinbutton', { name: 'ออกงาน ชั่วโมง' }).focus();
