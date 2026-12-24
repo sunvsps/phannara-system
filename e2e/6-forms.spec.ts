@@ -26,3 +26,23 @@ test('กด Tab ครั้งแรกเจอลิงก์ข้ามเ
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
 });
+
+test('รีเฟรชแล้วตัวกรองบัญชีวันนี้ และเดือนกับชื่อในสรุปเวลาทำงานยังอยู่', async ({ page }) => {
+  await session(page, 'owner');
+  await page.goto('/owner/accounts/today');
+  const out = page.getByRole('button', { name: 'เงินออก', exact: true });
+  await out.click();
+  await page.reload();
+  await expect(out).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/owner/timecard');
+  const main = page.locator('main'), person = main.locator('button[aria-pressed]').first();
+  await person.click();
+  await main.getByRole('button', { name: 'เดือนก่อนหน้า' }).click();
+  await expect(main.getByText('พฤศจิกายน 2026').first()).toBeVisible();
+  await page.reload();
+  await expect(main.getByText('พฤศจิกายน 2026').first()).toBeVisible();
+  await expect(person).toHaveAttribute('aria-pressed', 'true');
+  await main.getByRole('button', { name: 'เดือนถัดไป' }).click();
+  await expect(main.getByRole('button', { name: 'เดือนถัดไป' })).toBeDisabled();
+});

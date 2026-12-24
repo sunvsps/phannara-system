@@ -26,3 +26,4 @@ export const demographics = (x: { gender: Gender; age: number | null; country: s
 /** เบอร์ที่พิมพ์ไม่ครบ ส่วน Line ID หรืออีเมลไม่ตรวจ */
 export const isPartialPhone = (v: string) => { const n = v.replace(/\D/g, '').length; return n > 0 && n < 9 && !/[a-zก-๙_.@]/i.test(v); };
 export const numberOrNull = (v: string) => (v === '' ? null : Number(v));
+export const coursesText = (courses: { package: string; remaining: number }[]) => courses.map((c) => `${c.package} เหลือ ${c.remaining} ครั้ง`).join(' • ');

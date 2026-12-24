@@ -13,6 +13,12 @@ for (const [name, width, height] of [['มือถือ', 375, 812], ['iPad �
     await page.screenshot({ path: info.outputPath('courses.png'), fullPage: true });
     const { courses } = await (await page.request.get('/api/courses')).json();
     const { customer, phone } = courses.find((c: { phone: string; remaining: number }) => c.phone.replace(/\D/g, '').length >= 9 && c.remaining > 0);
+    // 2-shop-day ที่รันพร้อมกันอาจเก็บเงินงานนี้ไปแล้ว ให้หน้านี้เห็นงานของลูกค้าที่มีคอร์สเป็นยังไม่จ่ายเสมอ
+    await page.route('**/api/day*', async (route) => {
+      const response = await route.fetch(), json = await response.json();
+      for (const j of json.jobs) if (json.courses.some((c: { customer_id: string; service_id: string }) => c.customer_id === j.customer_id && c.service_id === j.service_id)) j.status = 'in';
+      await route.fulfill({ response, json });
+    });
     await page.goto('/reception/queue');
     const table = page.getByRole('region', { name: 'ตารางคิวหมอนวด' });
     await expect(table.getByText(/คอร์ส เหลือ/).first()).toBeVisible();

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { ChosenCustomer, CHOOSE_CUSTOMER, CustomerPicker, useHasSimilar } from '../../components/CustomerPicker';
+import { ChosenCustomer, CHOOSE_CUSTOMER, CustomerPicker, useSimilarCheck } from '../../components/CustomerPicker';
 import { Modal } from '../../components/Modal';
 import { ServicePicker } from '../../components/ServicePicker';
 import { Button, Field, Select, type Option } from '../../components/ui';
@@ -25,16 +25,18 @@ export function CourseSaleDialog({ customer }: { customer?: Buyer }) {
   const [buyer, setBuyer] = useState(customer);
   const [isNew, setIsNew] = useState(false);
   const { notify } = useNotice();
-  const hasSimilar = useHasSimilar();
   const f = useForm({ name: '', phone: '', tier: customer?.tier ?? 'Gold Member', total: '10', expires: addDays(today, 365), promotion: '', method: 'cash', used: '0' });
   const [service, setService] = useState<Service>();
   const [ownPrice, setOwnPrice] = useState<string | null>(null); // null = ใช้ราคาตามเมนู
   const v = f.values, existing = v.method === 'before';
   // ราคาตามเมนูจนกว่าจะพิมพ์เอง เลือกโปรแกรมใหม่แล้วกลับไปใช้ราคาเมนู
   const full = service ? service.price * Number(v.total) : 0, price = ownPrice ?? (full ? String(full) : '');
+  const checkSimilar = useSimilarCheck([v, service?.id, price, buyer?.id, isNew]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!buyer && !isNew && (await hasSimilar(v.name))) { notify(CHOOSE_CUSTOMER, 'bad'); (document.activeElement as HTMLElement | null)?.blur(); return focusField('name'); }
+    const similar = buyer || isNew ? 'none' : await checkSimilar(v.name);
+    if (similar === 'stop') return;
+    if (similar === 'found') { notify(CHOOSE_CUSTOMER, 'bad'); (document.activeElement as HTMLElement | null)?.blur(); return focusField('name'); }
     if (!service) { notify('เลือกโปรแกรมของคอร์ส', 'bad'); return focusField('service'); }
     act(() => api<{ total: number }>('POST', '/courses', {
       ...(buyer ? { customerId: buyer.id } : { customer: v.name, phone: v.phone }), tier: v.tier, serviceId: service.id, total: Number(v.total), price: Number(price), expires: v.expires, method: v.method,

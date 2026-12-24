@@ -1,5 +1,6 @@
 // ชิ้นเล็กที่ใช้ซ้ำทุกหน้า
 import type { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import { coursesText } from '../lib/format';
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -44,9 +45,9 @@ export const TierPill = ({ tier }: { tier: string }) => (
   <span className={cx('inline-block px-2 py-0.5 rounded-sm text-label-sm border', /Gold|VIP/.test(tier) ? 'bg-secondary-container border-shining-gold text-on-secondary-container' : /Silver/.test(tier) ? 'bg-surface-container-high border-outline' : 'bg-surface-container-low border-outline-variant')}>{tier}</span>
 );
 
-/** ลูกค้ามีคอร์สที่ยังใช้ได้ มีหลายคอร์สบอกจำนวนคอร์ส ดูชื่อเต็มได้จาก title */
+/** ลูกค้ามีคอร์สที่ยังใช้ได้ มีหลายคอร์สบอกจำนวนคอร์ส หน้าที่ใช้ต้องมีที่ดูชื่อคอร์สด้วย เพราะ iPad ไม่เห็น title */
 export const CourseTag = ({ courses }: { courses: { package: string; remaining: number }[] }) => courses.length > 0 && (
-  <span title={courses.map((c) => `${c.package} เหลือ ${c.remaining} ครั้ง`).join('\n')} className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-sm text-label-sm whitespace-nowrap border bg-secondary-container border-shining-gold text-on-secondary-container">
+  <span title={coursesText(courses)} className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-sm text-label-sm whitespace-nowrap border bg-secondary-container border-shining-gold text-on-secondary-container">
     <Icon name="card_membership" className="text-[16px]" />{courses.length > 1 ? `มี ${courses.length} คอร์ส` : `คอร์ส เหลือ ${courses[0].remaining}`}</span>
 );
 

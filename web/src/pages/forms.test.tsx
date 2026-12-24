@@ -65,3 +65,60 @@ it('ตัวกรองสถานะอ่านจาก URL ค่าท�
   expect(await screen.findByText('Ben')).toBeInTheDocument();
   expect(screen.queryByText('Anna')).not.toBeInTheDocument();
 });
+
+const course = { id: '7', package: 'นวดไทย 10 ครั้ง', remaining: 4, total: 10, expires: '2027-01-01', service_id: '1', service_name: 'Traditional Massage นวดแผนโบราณ', minutes: 60 };
+const known = { id: '1', name: 'คุณสมหวัง', tier: 'Gold Member', phone: '081-234-5678', gender: 'F', age: null, country: '', notes: '', health: null, visits: 3, courses: [course, { ...course, id: '8', package: 'นวดเท้า 5 ครั้ง', remaining: 2 }], last: null };
+const booking = async (customers: unknown) => {
+  const sent = renderApp('/reception/queue', { 'GET /me': RECEPTION, 'GET /day': day(), 'GET /customers': customers, 'POST /preview': { results: [slot], line: [], beds: [], hint: null } });
+  await userEvent.click((await screen.findAllByRole('button', { name: /ลงคิวล่วงหน้า/ }))[0]);
+  return { sent, box: await dialog() };
+};
+
+it('ค้นด้วยเบอร์แล้วกด Tab เข้ารายชื่อได้ และเห็นชื่อคอร์สครบทุกคอร์ส', async () => {
+  const { box } = await booking({ customers: [known], tiers: [] });
+  await userEvent.type(box.getByLabelText(/เบอร์/), '0812');
+  const option = await box.findByRole('button', { name: /คุณสมหวัง/ }, { timeout: 3000 });
+  expect(option).toHaveTextContent('นวดไทย 10 ครั้ง เหลือ 4 ครั้ง • นวดเท้า 5 ครั้ง เหลือ 2 ครั้ง');
+  await userEvent.tab();
+  expect(option).toHaveFocus();
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}'); // ไม่ใช่คนเหล่านี้
+  expect(box.queryByRole('group', { name: 'เลือกลูกค้า' })).not.toBeInTheDocument();
+  expect(box.getByLabelText(/เบอร์/)).toHaveFocus();
+  await userEvent.tab();
+  expect(box.getByLabelText(/เพศลูกค้า/)).toHaveFocus();
+});
+
+it('เน็ตช้า บอกว่ากำลังตรวจชื่อ และถ้าแก้ฟอร์มระหว่างรอจะไม่ไปต่อด้วยข้อมูลเก่า', async () => {
+  const waiting: (() => void)[] = [];
+  const { box } = await booking(() => new Promise((done) => { waiting.push(() => done({ customers: [], tiers: [] })); }));
+  const release = async () => { await waitFor(() => expect(waiting.length).toBeGreaterThan(0)); waiting.splice(0).forEach((f) => f()); };
+  const next = () => box.getByRole('button', { name: /ตรวจสอบก่อนบันทึก/ });
+  await userEvent.type(box.getByLabelText(/ชื่อลูกค้า/), 'แอน');
+  await waitFor(() => expect(next()).toBeEnabled());
+  await userEvent.click(next());
+  expect(await screen.findByText('กำลังตรวจชื่อลูกค้าเดิม')).toBeInTheDocument();
+  await userEvent.type(box.getByLabelText(/หมายเหตุ/), 'x');
+  await release();
+  await waitFor(() => expect(screen.queryByText('กำลังตรวจชื่อลูกค้าเดิม')).not.toBeInTheDocument());
+  expect(next()).toBeInTheDocument(); // ยังอยู่ที่ฟอร์ม
+  await userEvent.click(next());
+  await release();
+  expect(await box.findByRole('button', { name: /ยืนยันลงคิว/ })).toBeInTheDocument();
+});
+
+it('ปิดฟอร์มขายคอร์สระหว่างรอตรวจชื่อ ต้องไม่สร้างคอร์ส', async () => {
+  let done = () => {};
+  const sent = renderApp('/owner/courses', { 'GET /me': OWNER, 'GET /day': day(), 'GET /courses': { courses: [], promotions: [], log: [], tiers: [] }, 'GET /customers': () => new Promise((r) => { done = () => r({ customers: [], tiers: [] }); }), 'POST /courses': { total: 10 } });
+  await userEvent.click(await screen.findByRole('button', { name: /ขายคอร์สใหม่/ }));
+  const box = await dialog();
+  await userEvent.click(box.getAllByRole('radio')[0]);
+  await userEvent.type(box.getByLabelText(/ชื่อลูกค้า/), 'แอน');
+  await userEvent.click(box.getByRole('button', { name: /สร้างคอร์สใหม่ทันที/ }));
+  await screen.findByText('กำลังตรวจชื่อลูกค้าเดิม');
+  await userEvent.click(box.getByRole('button', { name: 'ปิด' }));
+  await userEvent.click(await box.findByRole('button', { name: 'ทิ้งข้อมูล' }));
+  done();
+  await waitFor(() => expect(screen.queryByText('กำลังตรวจชื่อลูกค้าเดิม')).not.toBeInTheDocument());
+  expect(sent).toHaveLength(0);
+});

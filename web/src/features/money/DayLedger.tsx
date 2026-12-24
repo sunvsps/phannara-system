@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Empty, Heading, Icon } from '../../components/ui';
 import { useDay } from '../../context/DayContext';
 import { useDialog } from '../../context/DialogContext';
@@ -10,7 +11,8 @@ import { JobMainButton } from '../jobs/JobActions';
 import { JobDetailDialog } from '../jobs/JobDetailDialog';
 import { ExpenseDialog } from './ExpenseDialog';
 
-type Filter = 'all' | 'in' | 'out' | 'wait';
+const FILTERS = ['all', 'in', 'out', 'wait'] as const;
+type Filter = (typeof FILTERS)[number];
 interface Entry { key: string; direction: 'in' | 'out'; title: string; detail: string; note: string; amount: number; by?: string; onOpen?: () => void }
 interface Props { accounts: Accounts; when: string; editable: boolean }
 
@@ -18,7 +20,9 @@ interface Props { accounts: Accounts; when: string; editable: boolean }
 export function DayLedger({ accounts: a, when, editable }: Props) {
   const { jobs } = useDay();
   const { open } = useDialog();
-  const [filter, setFilter] = useState<Filter>('all');
+  const [params, setParams] = useSearchParams();
+  const filter = FILTERS.find((k) => k === params.get('show')) ?? 'all';
+  const setFilter = (k: Filter) => setParams((p) => { if (k === 'all') p.delete('show'); else p.set('show', k); return p; }, { replace: true });
   const unpaid = jobs.filter((j) => j.status !== 'paid'), booked = unpaid.filter((j) => j.status === 'pend').length;
   const entries: Entry[] = [
     ...[...a.expenses].reverse().map((x): Entry => ({ key: `e${x.id}`, direction: 'out', title: x.title, detail: `${x.category} • ${METHOD_LABEL[x.method]}`, note: 'รายจ่ายร้าน', amount: -x.amount, by: a.who[`e${x.id}`], onOpen: editable ? () => open(<ExpenseDialog day={a.day} expense={x} />) : undefined })),

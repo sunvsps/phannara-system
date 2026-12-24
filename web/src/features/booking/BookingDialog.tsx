@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChosenCustomer, CHOOSE_CUSTOMER, CustomerPicker, useHasSimilar } from '../../components/CustomerPicker';
+import { ChosenCustomer, CHOOSE_CUSTOMER, CustomerPicker, useSimilarCheck } from '../../components/CustomerPicker';
 import { HealthForm } from '../../components/Health';
 import { Modal } from '../../components/Modal';
 import { ServicePicker } from '../../components/ServicePicker';
@@ -11,7 +11,7 @@ import { useAction } from '../../hooks/useAction';
 import { api, ApiError, messageOf } from '../../lib/api';
 import { CLOSE, OPEN } from '../../lib/constants';
 import { focusField } from '../../lib/focusField';
-import { baht, isPartialPhone, shortDate, sum, time } from '../../lib/format';
+import { baht, coursesText, isPartialPhone, shortDate, sum, time } from '../../lib/format';
 import { healthProblem } from '../../lib/health';
 import { bedsFor } from '../../lib/jobs';
 import type { Customer, Gender, PreviewResult } from '../../types';
@@ -29,7 +29,7 @@ export function BookingDialog({ source, preset }: { source: Source; preset?: Pre
   const [review, setReview] = useState(false);
   const [duplicate, setDuplicate] = useState(false); // ระบบเตือนแล้วว่าลูกค้ามีคิวเวลานี้อยู่ กดยืนยันอีกครั้ง = ตั้งใจ
   const [focusName, setFocusName] = useState(false); // ช่องชื่อที่เพิ่งกลับมา ให้พิมพ์ต่อได้เลย
-  const hasSimilar = useHasSimilar();
+  const checkSimilar = useSimilarCheck([b.day, b.all]);
   const nameInput = useRef<HTMLInputElement>(null);
   const walkin = source === 'walkin', many = b.all.length > 1;
   const g = b.current, mine = b.results.at(-1);
@@ -47,7 +47,9 @@ export function BookingDialog({ source, preset }: { source: Source; preset?: Pre
   ];
   /** มีชื่อแล้ว และถ้าชื่อใกล้เคียงลูกค้าเดิมต้องเลือกก่อน ไม่งั้นได้ลูกค้าซ้ำและตัดคอร์สไม่ได้ */
   const hasCustomer = async () => {
-    const problem = !g.customer.trim() ? 'ใส่ชื่อลูกค้าก่อน' : !g.known && !g.isNew && (await hasSimilar(g.customer)) ? CHOOSE_CUSTOMER : null;
+    const similar = g.known || g.isNew ? 'none' : await checkSimilar(g.customer);
+    if (similar === 'stop') return false;
+    const problem = !g.customer.trim() ? 'ใส่ชื่อลูกค้าก่อน' : similar === 'found' ? CHOOSE_CUSTOMER : null;
     if (!problem) return true;
     notify(problem, 'bad');
     nameInput.current?.blur(); // ให้รายชื่อเปิดใหม่แม้โฟกัสยังอยู่ที่ช่องเดิม
@@ -96,9 +98,9 @@ export function BookingDialog({ source, preset }: { source: Source; preset?: Pre
             ? <div className="col-span-2 flex flex-col gap-1.5"><p className="text-label-lg">ลูกค้า</p><ChosenCustomer name={g.customer} isNew={g.isNew} detail={g.known && historyOf(g.known)} courses={g.known?.courses} onChange={() => { setFocusName(true); b.clearCustomer(); }} /></div>
             : <CustomerPicker key={b.group.length} className="col-span-2" text={g.customer} onPick={b.pickCustomer} onNew={b.newCustomer}>
               <Field label="ชื่อลูกค้า" required><input ref={nameInput} autoFocus={focusName} value={g.customer} onChange={(e) => b.update({ customer: e.target.value })} maxLength={120} autoComplete="off" placeholder="พิมพ์ชื่อหรือเบอร์ เช่น คุณสมหวัง" /></Field></CustomerPicker>}
-          <CustomerPicker className="col-span-2 grid grid-cols-2 gap-3" text={g.phone} min={3} off={Boolean(g.known)} onPick={b.pickCustomer}>
-          <PhoneField value={g.phone} onChange={(phone) => b.update({ phone })} />
-          <Field label="เพศลูกค้า"><Select value={g.gender} onChange={(e) => b.update({ gender: e.target.value as Gender, acceptMale: false })} options={[['F', 'หญิง (หมอหญิงก่อน)'], ['M', 'ชาย'], ['O', 'อื่นๆ']]} /></Field>
+          <CustomerPicker className="col-span-2 grid grid-cols-2 gap-3" text={g.phone} min={3} off={Boolean(g.known)} onPick={b.pickCustomer}
+            beside={<Field label="เพศลูกค้า"><Select value={g.gender} onChange={(e) => b.update({ gender: e.target.value as Gender, acceptMale: false })} options={[['F', 'หญิง (หมอหญิงก่อน)'], ['M', 'ชาย'], ['O', 'อื่นๆ']]} /></Field>}>
+            <PhoneField value={g.phone} onChange={(phone) => b.update({ phone })} />
           </CustomerPicker>
           {!walkin && <Field label="วันที่" required className="col-span-2"><input type="date" min={d.today} value={b.day} onChange={(e) => e.target.value && b.setDay(e.target.value)} /></Field>}
           <div className="col-span-2"><ServicePicker services={d.services} value={g.serviceId} fallback="โปรแกรมที่เลือกไว้ปิดขายแล้ว เลือกใหม่" onChange={(s) => b.update({ serviceId: s.id, bedId: undefined })} /></div>
@@ -113,7 +115,7 @@ export function BookingDialog({ source, preset }: { source: Source; preset?: Pre
   );
 }
 
-const historyOf = (c: Customer) => [c.visits > 0 && `เคยนวด ${c.visits} ครั้ง`, c.last && `ล่าสุด ${shortDate(c.last.day)} ${c.last.service} กับ ${c.last.therapist}`, c.tier, ...c.courses.map((k) => k.package)].filter(Boolean).join(' • ');
+const historyOf = (c: Customer) => [c.visits > 0 && `เคยนวด ${c.visits} ครั้ง`, c.last && `ล่าสุด ${shortDate(c.last.day)} ${c.last.service} กับ ${c.last.therapist}`, c.tier, c.courses.length > 1 ? coursesText(c.courses) : c.courses[0]?.package].filter(Boolean).join(' • ');
 
 /** เตือนเบอร์ไม่ครบหลังออกจากช่อง ไม่เตือนระหว่างพิมพ์ */
 function PhoneField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
