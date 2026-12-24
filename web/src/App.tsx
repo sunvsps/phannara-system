@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { OfflineBanner, Toast } from './components/Notices';
 import { DialogProvider } from './context/DialogContext';
 import { NoticeProvider } from './context/NoticeContext';
@@ -8,10 +9,12 @@ import { homeOf, SessionProvider, useSession } from './context/SessionContext';
 import { AppLayout } from './layouts/AppLayout';
 import { ApiError } from './lib/api';
 import BedsPage from './pages/BedsPage';
+import CoursesPage from './pages/CoursesPage';
 import CustomersPage from './pages/CustomersPage';
 import LoginPage from './pages/LoginPage';
 import PaymentsPage from './pages/PaymentsPage';
 import QueuePage from './pages/QueuePage';
+import TimecardPage from './pages/TimecardPage';
 import type { Role } from './types';
 
 // หน้าของเจ้าของร้านแยกไฟล์ออกไป เครื่อง Reception จึงไม่ต้องโหลด
@@ -20,7 +23,7 @@ const TodayPage = lazy(() => import('./pages/owner/accounts/TodayPage'));
 const ClosingPage = lazy(() => import('./pages/owner/accounts/ClosingPage'));
 const HistoryPage = lazy(() => import('./pages/owner/accounts/HistoryPage'));
 const ReportsPage = lazy(() => import('./pages/owner/accounts/ReportsPage'));
-const CoursesPage = lazy(() => import('./pages/owner/CoursesPage'));
+const ProgramsPage = lazy(() => import('./pages/owner/ProgramsPage'));
 const StaffPage = lazy(() => import('./pages/owner/StaffPage'));
 const ActivityPage = lazy(() => import('./pages/owner/ActivityPage'));
 
@@ -48,7 +51,9 @@ export function AppRoutes() {
         <Route index element={<Navigate to="queue" replace />} />
         <Route path="queue" element={<QueuePage />} />
         <Route path="beds" element={<BedsPage />} />
+        <Route path="timecard" element={<TimecardPage />} />
         <Route path="payments" element={<PaymentsPage />} />
+        <Route path="courses" element={<CoursesPage />} />
         <Route path="customers" element={<CustomersPage />} />
       </Route>
       <Route path="/owner" element={<RoleRoute role="owner" />}>
@@ -62,6 +67,8 @@ export function AppRoutes() {
         </Route>
         <Route path="queue" element={<QueuePage />} />
         <Route path="beds" element={<BedsPage />} />
+        <Route path="timecard" element={<TimecardPage />} />
+        <Route path="programs" element={<ProgramsPage />} />
         <Route path="courses" element={<CoursesPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="staff" element={<StaffPage />} />
@@ -74,8 +81,8 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={client}><SessionProvider><NoticeProvider><DialogProvider>
+    <ErrorBoundary><QueryClientProvider client={client}><NoticeProvider><SessionProvider><DialogProvider>
       <BrowserRouter><OfflineBanner /><AppRoutes /><Toast /></BrowserRouter>
-    </DialogProvider></NoticeProvider></SessionProvider></QueryClientProvider>
+    </DialogProvider></SessionProvider></NoticeProvider></QueryClientProvider></ErrorBoundary>
   );
 }

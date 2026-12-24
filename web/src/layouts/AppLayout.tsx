@@ -1,5 +1,7 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Alerts } from '../components/Alerts';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Loading } from '../components/LoadState';
 import { Button, Icon } from '../components/ui';
 import { DialogHost, useDialog } from '../context/DialogContext';
@@ -11,16 +13,19 @@ import type { Role } from '../types';
 
 interface MenuItem { path: string; icon: string; label: string; short: string; title?: string }
 const QUEUE: MenuItem = { path: 'queue', icon: 'format_list_numbered', label: 'คิวหมอนวด', short: 'คิว' };
-const BEDS: MenuItem = { path: 'beds', icon: 'bed', label: 'ตารางเตียง / เก้าอี้', short: 'เตียง' };
+const BEDS: MenuItem = { path: 'beds', icon: 'bed', label: 'ตารางเตียง', short: 'เตียง', title: 'ตารางเตียง / เก้าอี้' };
+const TIMECARD: MenuItem = { path: 'timecard', icon: 'badge', label: 'ตอกบัตร', short: 'ตอกบัตร', title: 'ตอกบัตรเข้า-ออกงาน' };
+const COURSES: MenuItem = { path: 'courses', icon: 'card_membership', label: 'คอร์ส & โปรโมชั่น', short: 'คอร์ส' };
 const CUSTOMERS: MenuItem = { path: 'customers', icon: 'person_search', label: 'รายชื่อลูกค้า', short: 'ลูกค้า' };
 const MENU: Record<Role, MenuItem[]> = {
   owner: [
-    { path: 'accounts', icon: 'payments', label: 'บัญชีร้าน', short: 'บัญชี' }, QUEUE, BEDS,
-    { path: 'courses', icon: 'card_membership', label: 'คอร์ส & โปรโมชั่น', short: 'คอร์ส', title: 'จัดการคอร์ส & โปรโมชั่น' }, CUSTOMERS,
+    { path: 'accounts', icon: 'payments', label: 'บัญชีร้าน', short: 'บัญชี' }, QUEUE, BEDS, TIMECARD,
+    { path: 'programs', icon: 'spa', label: 'โปรแกรม & ราคา', short: 'ราคา' },
+    { ...COURSES, title: 'จัดการคอร์ส & โปรโมชั่น' }, CUSTOMERS,
     { path: 'staff', icon: 'groups', label: 'รายชื่อพนักงาน', short: 'พนักงาน' },
     { path: 'activity', icon: 'history', label: 'ประวัติการทำงาน', short: 'ประวัติ' },
   ],
-  reception: [QUEUE, BEDS, { path: 'payments', icon: 'payments', label: 'เก็บเงิน', short: 'เก็บเงิน' }, CUSTOMERS],
+  reception: [QUEUE, BEDS, { path: 'payments', icon: 'payments', label: 'เก็บเงิน', short: 'เก็บเงิน' }, TIMECARD, COURSES, CUSTOMERS],
 };
 
 export const AppLayout = () => <DayProvider><ClosingDraftProvider><Shell /></ClosingDraftProvider></DayProvider>;
@@ -32,18 +37,23 @@ function Shell() {
   const page = menu.find((m) => pathname.startsWith(`${base}/${m.path}`)) ?? menu[0];
   const title = page.title ?? page.label;
   useEffect(() => { document.title = `${title} | Phannara Massage`; }, [title]);
-  const { close } = useDialog();
-  // เปลี่ยนหน้า (รวมถึงปุ่มย้อนกลับ) แล้วหน้าต่างเดิมต้องไม่ค้างอยู่
-  useEffect(() => { scrollTo(0, 0); close(); }, [pathname, close]);
+  // เมนูมือถือมีหลายช่อง เลื่อนให้เห็นช่องที่เปิดอยู่
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => { const on = bar.current?.querySelector<HTMLElement>('.on'); if (on) bar.current!.scrollLeft = on.offsetLeft - (bar.current!.clientWidth - on.offsetWidth) / 2; }, [page.path]);
+  const { leave } = useDialog();
+  // เปลี่ยนหน้า (รวมถึงปุ่มย้อนกลับ) แล้วหน้าต่างเดิมต้องไม่ค้างอยู่ ยกเว้นมีข้อมูลที่กรอกค้างไว้ ให้ถามก่อน
+  useEffect(() => { scrollTo(0, 0); leave(); }, [pathname, leave]);
   return (
     <>
+      <a href="#main" className="btn sr-only focus:not-sr-only focus:!fixed focus:!z-50 focus:!top-2 focus:!left-2 focus:!px-4 focus:!py-2">ข้ามไปเนื้อหา</a>
       <Header title={title} />
       <div className="wrap py-4 md:py-6 max-md:pb-28 flex flex-col gap-4 md:gap-6">
-        <nav className="hidden md:flex flex-wrap gap-2" aria-label="เมนูหลัก">{menu.map((m) => <NavLink key={m.path} to={`${base}/${m.path}`} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}><Icon name={m.icon} />{m.label}</NavLink>)}</nav>
-        <main className="flex flex-col gap-4 md:gap-6 min-w-0"><Suspense fallback={<Loading />}><Outlet /></Suspense></main>
+        <nav className="menu" aria-label="เมนูหลัก">{menu.map((m) => <NavLink key={m.path} to={`${base}/${m.path}`} aria-label={m.label} className={({ isActive }) => (isActive ? 'on' : '')}><Icon name={m.icon} /><span className="lg:hidden">{m.short}</span><span className="max-lg:hidden">{m.label}</span></NavLink>)}</nav>
+        <main id="main" tabIndex={-1} className="outline-none flex flex-col gap-4 md:gap-6 min-w-0"><ErrorBoundary resetKey={pathname}><Suspense fallback={<Loading />}><Outlet /></Suspense></ErrorBoundary></main>
       </div>
-      <nav className="nav" aria-label="เมนูหลัก (มือถือ)">{menu.map((m) => <NavLink key={m.path} to={`${base}/${m.path}`} className={({ isActive }) => (isActive ? 'on' : '')}><Icon name={m.icon} />{m.short}</NavLink>)}</nav>
+      <nav ref={bar} className="nav" aria-label="เมนูหลัก (มือถือ)">{menu.map((m) => <NavLink key={m.path} to={`${base}/${m.path}`} className={({ isActive }) => (isActive ? 'on' : '')}><Icon name={m.icon} />{m.short}</NavLink>)}</nav>
       <DialogHost />
+      <Alerts />
     </>
   );
 }

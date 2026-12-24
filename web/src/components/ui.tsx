@@ -11,7 +11,7 @@ export const Button = ({ variant = 'plain', small, icon, active, className, chil
   <button type={type} className={cx('btn', VARIANT[variant], small && 'sm', active && 'on', className)} aria-pressed={active} {...rest}>{icon && <Icon name={icon} />}{children}</button>
 );
 
-export const Pill = ({ tone = '', children }: { tone?: '' | 'in' | 'pend' | 'paid' | 'next' | 'bad' | 'off'; children: ReactNode }) => <span className={cx('pill', tone)}>{children}</span>;
+export const Pill = ({ tone = '', children }: { tone?: '' | 'in' | 'pend' | 'paid' | 'live' | 'next' | 'bad' | 'off'; children: ReactNode }) => <span className={cx('pill', tone)}>{children}</span>;
 
 export const KeyValue = ({ label, className, children }: { label: string; className?: string; children: ReactNode }) => <div className={cx('kv', className)}><span>{label}</span><div>{children}</div></div>;
 
@@ -32,12 +32,22 @@ export const Empty = ({ children }: { children: ReactNode }) => <p className="p-
 export const RadioCard = ({ name, checked, onSelect, icon, children }: { name: string; checked: boolean; onSelect: () => void; icon?: string; children: ReactNode }) => (
   <label className="opt"><input type="radio" name={name} checked={checked} onChange={onSelect} />{icon && <Icon name={icon} className="text-secondary" />}<span className="min-w-0">{children}</span></label>
 );
+/** ตัวเลือกแบบช่องมีไอคอน ไม่โชว์วงกลม ใช้เมื่อมีไม่กี่ตัวเลือก */
+export const RadioTile = ({ name, checked, onSelect, icon, row, className, children }: { name: string; checked: boolean; onSelect: () => void; icon: string; row?: boolean; className?: string; children: ReactNode }) => (
+  <label className={cx('tile', row && 'row', className)}><input type="radio" className="sr-only" name={name} checked={checked} onChange={onSelect} /><Icon name={icon} /><span className="min-w-0">{children}</span></label>
+);
 export const Checkbox = ({ checked, onChange, className, children }: { checked: boolean; onChange: (on: boolean) => void; className?: string; children: ReactNode }) => (
   <label className={cx('ck', className)}><input type="checkbox" className="rounded-sm" checked={checked} onChange={(e) => onChange(e.target.checked)} />{children}</label>
 );
 
 export const TierPill = ({ tier }: { tier: string }) => (
   <span className={cx('inline-block px-2 py-0.5 rounded-sm text-label-sm border', /Gold|VIP/.test(tier) ? 'bg-secondary-container border-shining-gold text-on-secondary-container' : /Silver/.test(tier) ? 'bg-surface-container-high border-outline' : 'bg-surface-container-low border-outline-variant')}>{tier}</span>
+);
+
+/** ลูกค้ามีคอร์สที่ยังใช้ได้ มีหลายคอร์สบอกจำนวนคอร์ส ดูชื่อเต็มได้จาก title */
+export const CourseTag = ({ courses }: { courses: { package: string; remaining: number }[] }) => courses.length > 0 && (
+  <span title={courses.map((c) => `${c.package} เหลือ ${c.remaining} ครั้ง`).join('\n')} className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-sm text-label-sm whitespace-nowrap border bg-secondary-container border-shining-gold text-on-secondary-container">
+    <Icon name="card_membership" className="text-[16px]" />{courses.length > 1 ? `มี ${courses.length} คอร์ส` : `คอร์ส เหลือ ${courses[0].remaining}`}</span>
 );
 
 export const SearchBox = ({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) => (

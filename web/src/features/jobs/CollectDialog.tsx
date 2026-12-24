@@ -14,7 +14,7 @@ export function CollectDialog({ job: j }: { job: Job }) {
   const d = useDay();
   const act = useAction();
   const [promo, setPromo] = useState(() => defaultPromotion(d.promotions, j));
-  const [pay, setPay] = useState<{ method: PayMethod | null; course: number | null }>({ method: j.pay_method, course: j.course_id });
+  const [pay, setPay] = useState<{ method: PayMethod | null; course: string | null }>({ method: j.pay_method, course: j.course_id });
   const paid = j.status === 'paid', byCourse = pay.method === 'course';
   const promotions = d.promotions.filter((p) => p.id === j.promo_id || canUsePromotion(p, j));
   const courses = d.courses.filter((c) => c.customer_id === j.customer_id).map((c) => ({ id: c.id, name: `${c.package} (เหลือ ${c.remaining})` }));
@@ -22,7 +22,7 @@ export function CollectDialog({ job: j }: { job: Job }) {
   const total = byCourse ? 0 : discounted(j.price, promotions.find((p) => p.id === promo)?.pct ?? 0);
   const submit = () => act(
     () => api<{ method: PayMethod; net: number }>(paid ? 'PUT' : 'POST', `/jobs/${j.id}/pay`, { method: pay.method, ...(promo && !byCourse && { promotionId: promo }), ...(byCourse && { courseId: pay.course }) }),
-    paid ? 'แก้การรับเงินแล้ว' : (r) => (r.method === 'course' ? 'ตัดคอร์ส 1 ครั้งแล้ว' : `รับเงิน ${baht(r.net)} เข้าบัญชีแล้ว`),
+    (r) => `${paid ? 'แก้การรับเงินแล้ว' : r.method === 'course' ? 'ตัดคอร์ส 1 ครั้งแล้ว' : `รับเงิน ${baht(r.net)} เข้าบัญชีแล้ว`}\n${j.customer}${r.method === 'course' ? '' : ` • ${METHOD_LABEL[r.method]}`}`,
   );
   return (
     <Modal sub={paid ? 'แก้การรับเงิน' : 'เก็บเงิน'} title={j.customer} size="s" foot={<Button variant="primary" icon="check_circle" className="w-full" disabled={!pay.method} onClick={submit}>{paid ? 'บันทึกการแก้ไข' : 'ยืนยันรับชำระ'}</Button>}>
@@ -44,7 +44,7 @@ export function FixMethodDialog({ job: j }: { job: Job }) {
   return (
     <Modal sub="กดผิดช่องทาง แก้ได้จนกว่าจะปิดยอด" title="แก้ช่องทางรับเงิน" size="s">
       <p className="text-body-lg">{j.customer} จ่าย <b>{baht(j.net ?? 0)}</b> ทาง</p>
-      <div className="grid grid-cols-2 gap-2">{METHODS.map((m) => <Button key={m} icon={PAY_ICON[m]} active={m === j.pay_method} onClick={() => act(() => api('PUT', `/jobs/${j.id}/pay`, { method: m, ...(j.promo_id && { promotionId: j.promo_id }) }), `แก้เป็น ${METHOD_LABEL[m]} แล้ว`)}>{METHOD_LABEL[m]}</Button>)}</div>
+      <div className="grid grid-cols-2 gap-2">{METHODS.map((m) => <Button key={m} icon={PAY_ICON[m]} active={m === j.pay_method} onClick={() => act(() => api('PUT', `/jobs/${j.id}/pay`, { method: m, ...(j.promo_id && { promotionId: j.promo_id }) }), `แก้ช่องทางรับเงินแล้ว\n${j.customer} เป็น ${METHOD_LABEL[m]}`)}>{METHOD_LABEL[m]}</Button>)}</div>
       <p className="mut">ระบบบันทึกชื่อคนแก้ไว้ให้เจ้าของร้านเห็น</p>
     </Modal>
   );

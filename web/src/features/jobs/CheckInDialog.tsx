@@ -3,18 +3,22 @@ import { HealthForm } from '../../components/Health';
 import { Modal } from '../../components/Modal';
 import { Button } from '../../components/ui';
 import { useDay } from '../../context/DayContext';
+import { useNotice } from '../../context/NoticeContext';
 import { useAction } from '../../hooks/useAction';
 import { api } from '../../lib/api';
+import { focusField } from '../../lib/focusField';
 import { time } from '../../lib/format';
-import { toDraft, toHealth } from '../../lib/health';
+import { askHealth, healthProblem, toHealth } from '../../lib/health';
 import { blockerOf } from '../../lib/jobs';
 import type { Job } from '../../types';
 
 export function CheckInDialog({ job: j }: { job: Job }) {
   const busy = blockerOf(useDay().jobs, j);
-  const [health, setHealth] = useState(() => toDraft(j.known_health));
+  const [health, setHealth] = useState(() => askHealth(j.known_health));
   const act = useAction();
-  const save = (wait: boolean) => act(() => api('POST', `/jobs/${j.id}/checkin`, { health: toHealth(health), ...(wait && { wait }) }), `${j.customer} ${wait ? 'มาถึงแล้ว' : 'เริ่มนวดแล้ว'}${health.flag ? ' มีข้อควรระวัง' : ''}`);
+  const { notify } = useNotice();
+  const problem = healthProblem(health);
+  const save = (wait: boolean) => (problem ? (notify(problem, 'bad'), focusField('health')) : act(() => api('POST', `/jobs/${j.id}/checkin`, { health: toHealth(health), ...(wait && { wait }) }), `${j.customer} ${wait ? 'มาถึงแล้ว' : 'เริ่มนวดแล้ว'}${health.flag ? ' มีข้อควรระวัง' : ''}`));
   return (
     <Modal sub="เช็คอินลูกค้า" title={j.customer} foot={busy
       ? <Button variant="primary" icon="how_to_reg" className="max-sm:flex-1" onClick={() => save(true)}>บันทึกว่ามาถึงแล้ว</Button>

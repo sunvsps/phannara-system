@@ -19,7 +19,7 @@ export default function ActivityPage() {
   const filter = { kind: params.get('kind') ?? '', user: params.get('user') ?? '', day: params.get('date') ?? '' };
   const set = (key: string, value: string) => setParams((p) => { if (value) p.set(key, value); else p.delete(key); return p; });
   const q = useInfiniteQuery({
-    queryKey: ['audit', filter], initialPageParam: 0, queryFn: ({ pageParam }) => get<Audit>(`/audit?${query({ ...filter, before: pageParam || null })}`),
+    queryKey: ['audit', filter], initialPageParam: '', queryFn: ({ pageParam }) => get<Audit>(`/audit?${query({ ...filter, before: pageParam || null })}`),
     getNextPageParam: (last) => (last.rows.length === PAGE ? last.rows.at(-1)!.id : undefined), placeholderData: keepPreviousData, refetchInterval: (s) => ((s.state.data?.pages.length ?? 0) > 1 ? false : 15_000),
   });
   if (!q.data) return <LoadState query={q} />;

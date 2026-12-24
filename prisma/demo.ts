@@ -5,8 +5,8 @@ import { addDays, date } from '../server/lib/dates.ts';
 import { createDb, type Db } from '../server/lib/db.ts';
 import { seed } from './seed.ts';
 
-interface Health { flag: boolean; conditions: string[]; note: string }
-const warn = (condition: string, note: string): Health => ({ flag: true, conditions: [condition], note });
+interface Health { flag: boolean; conditions: string[]; note: string; consent?: boolean }
+const warn = (condition: string, note: string): Health => ({ flag: true, conditions: [condition], note, consent: true });
 const FINE: Health = { flag: false, conditions: [], note: '' };
 const CUSTOMERS: [name: string, phone: string, gender: string, age: number, country: string, tier: string, notes: string, health: Health | null][] = [
   ['คุณกมลวรรณ', '081-234-5601', 'F', 42, 'Thailand', 'Gold Member', 'ขอเน้นสะบักขวา', warn('ปัญหาเอ็น ข้อ กระดูก', 'มีอาการปวดเส้นเอ็นข้อมือขวา หลีกเลี่ยงการบิดดึงข้อมือ')],
@@ -23,35 +23,36 @@ const CUSTOMERS: [name: string, phone: string, gender: string, age: number, coun
 const EXPENSES: [title: string, category: string, amount: number][] = [['น้ำมันอโรมา 1 ขวด', 'สมุนไพรและน้ำมัน', 420], ['ส่งซักผ้าปูและผ้าเช็ดตัว', 'ซักรีด', 250], ['ลูกประคบสมุนไพร 10 ลูก', 'สมุนไพรและน้ำมัน', 550], ['น้ำดื่มและชาสมุนไพร', 'ซ่อมบำรุง / อื่นๆ', 180], ['ค่าไฟ', 'ค่าน้ำ / ค่าไฟ', 2850]];
 const RANDOM_METHODS = ['cash', 'cash', 'promptpay', 'promptpay', 'promptpay', 'card', 'alipay'] as const;
 
-interface JobOptions { method?: string; pct?: number; course?: number; booking?: boolean; pend?: boolean; oil?: string; note?: string }
+interface JobOptions { method?: string; pct?: number; course?: string; booking?: boolean; pend?: boolean; oil?: string; note?: string }
 type Log = Prisma.AuditCreateManyInput;
 
 export async function demo(db: Db, today: string) {
   let state = 1931; // สุ่มแบบได้ผลเดิมทุกครั้ง
   const random = (n: number) => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % n; };
-  await db.$executeRaw`TRUNCATE jobs, job_forms, course_log, courses, customers, expenses, payouts, floats, closings, attendance, audit RESTART IDENTITY CASCADE`;
+  await db.$executeRaw`TRUNCATE jobs, job_forms, course_log, courses, customers, expenses, payouts, floats, closings, attendance, audit CASCADE`;
   for (const [username, name] of [['owner', 'คุณแม่ (เจ้าของร้าน)'], ['reception', 'นก']]) await db.user.updateMany({ where: { username, name: '' }, data: { name } });
 
   const userId = Object.fromEntries((await db.user.findMany()).map((u) => [u.username, u.id]));
-  const staff = await db.therapist.findMany({ where: { name: { in: ["P'Som", "P'Aor", "P'May", "P'In"] } }, orderBy: { id: 'asc' } });
+  const staff = await db.therapist.findMany({ where: { name: { in: ["P'Som", "P'Aor", "P'May", "P'In"] } }, orderBy: { sort: 'asc' } });
   const th = Object.fromEntries(staff.map((t) => [t.name, t.id]));
   const beds = await db.bed.findMany({ orderBy: { sort: 'asc' } }), services = await db.service.findMany({ orderBy: { sort: 'asc' } });
   const service = (name: string, minutes: number) => services.find((s) => s.name.startsWith(name) && s.minutes === minutes)!;
   const bed = (name: string) => beds.find((b) => b.name === name)!.id;
+  const { id: gold } = await db.promotion.findFirstOrThrow({ where: { name: 'Gold Member 10%' } });
   const customers = await db.customer.createManyAndReturn({ data: CUSTOMERS.map(([name, phone, gender, age, country, tier, notes, health]) => ({ name, phone, gender, age, country, tier, notes, health: health ? { ...health } : undefined })), select: { id: true } });
 
-  const jobs: Prisma.JobCreateManyInput[] = [], jobLogs: ((jobId: number) => Log[])[] = [], logs: Log[] = [];
+  const jobs: Prisma.JobCreateManyInput[] = [], jobLogs: ((jobId: string) => Log[])[] = [], logs: Log[] = [];
   const attendance: Prisma.AttendanceCreateManyInput[] = [], payouts: Prisma.PayoutCreateManyInput[] = [], expenses: Prisma.ExpenseCreateManyInput[] = [], floats: Prisma.CashFloatCreateManyInput[] = [], closings: Prisma.ClosingCreateManyInput[] = [];
   const entry = (day: string, min: number, user: string, action: string, detail: Prisma.InputJsonObject): Log => ({ at: new Date(Date.parse(`${day}T00:00:00+07:00`) + min * 60_000), user_id: userId[user], action, detail });
 
-  const put = (day: string, s: (typeof services)[number], who: number, therapist_id: number, bed_id: number, start: number, o: JobOptions = {}) => {
+  const put = (day: string, s: (typeof services)[number], who: number, therapist_id: string, bed_id: string, start: number, o: JobOptions = {}) => {
     const [customer, , gender, , , , , health] = CUSTOMERS[who];
     const net = o.course ? 0 : Math.round(s.price * (100 - (o.pct ?? 0)) / 100), commission = o.course ? 132 : Math.round(net * 0.4);
     const method = o.course ? 'course' : o.method, promo_name = o.pct ? 'Gold Member 10%' : '';
     jobs.push({
       day: date(day), start_min: start, end_min: start + s.minutes, minutes: s.minutes, service_name: s.name, kind: s.kind, price: s.price, customer, gender, customer_id: customers[who].id, therapist_id, bed_id,
       source: o.booking ? 'booking' : 'walkin', status: method ? 'paid' : o.pend ? 'pend' : 'in', health: o.pend ? undefined : { ...(health ?? FINE) }, oil: o.oil ?? '', note: o.note ?? '', discount_pct: o.pct ?? 0,
-      ...(method && { net, commission, pay_method: method, paid_at: new Date(Date.parse(`${day}T00:00:00+07:00`) + (start + s.minutes + 3) * 60_000) }), course_id: o.course, promo_id: o.pct ? 3 : null, promo_name,
+      ...(method && { net, commission, pay_method: method, paid_at: new Date(Date.parse(`${day}T00:00:00+07:00`) + (start + s.minutes + 3) * 60_000) }), course_id: o.course, promo_id: o.pct ? gold : null, promo_name,
     });
     jobLogs.push((jobId) => [
       entry(day, start - (o.booking ? 180 : 2), 'reception', 'job.create', { jobId, source: o.booking ? 'booking' : 'walkin', therapistId: therapist_id, price: s.price }),

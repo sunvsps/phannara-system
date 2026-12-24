@@ -1,7 +1,7 @@
 // หน้าคิว: ข้อมูลของวัน ลงเวลาหมอนวด ดูตัวอย่างการจัดคิว และลงคิว
 import type { App, Context } from '../context.ts';
 import { CONDITIONS } from '../lib/constants.ts';
-import { date } from '../lib/dates.ts';
+import { date, hhmm } from '../lib/dates.ts';
 import type { Tx } from '../lib/db.ts';
 import { AppError } from '../lib/errors.ts';
 import { day, health, id, minute, obj, optional, text, Type, type Static } from '../lib/schema.ts';
@@ -12,10 +12,10 @@ import { isClosed } from '../services/store.ts';
 
 const item = obj({
   customer: optional(text(120)), gender: Type.Enum(['F', 'M', 'O']), customerId: optional(id), phone: optional(text(60)), note: optional(text(300)), serviceId: id, start: minute,
-  therapistId: optional(id), bedId: optional(id), rush: optional(Type.Boolean()), acceptMale: optional(Type.Boolean()), health: optional(health),
+  therapistId: optional(id), bedId: optional(id), acceptMale: optional(Type.Boolean()), health: optional(health),
 });
 type Item = Static<typeof item>;
-const newJobs = obj({ day, source: Type.Enum(['booking', 'walkin']), items: Type.Array(item, { minItems: 1, maxItems: 8 }) });
+const newJobs = obj({ day, source: Type.Enum(['booking', 'walkin']), items: Type.Array(item, { minItems: 1, maxItems: 8 }), allowDuplicate: optional(Type.Boolean()) });
 
 export default function queueRoutes(app: App, { db, clock, store, auth }: Context) {
   const { change, dayContext } = store;
@@ -24,7 +24,7 @@ export default function queueRoutes(app: App, { db, clock, store, auth }: Contex
     const now = clock(), d = req.query.day ?? now.day, ctx = await dayContext(db, d);
     const customers = ctx.jobs.flatMap((j) => j.customer_id ?? []);
     const [services, promotions, courses, closed] = await Promise.all([
-      db.service.findMany({ where: { active: true }, orderBy: { sort: 'asc' }, select: { id: true, name: true, kind: true, minutes: true, price: true } }),
+      db.service.findMany({ where: { active: true }, orderBy: [{ sort: 'asc' }, { id: 'asc' }], select: { id: true, name: true, kind: true, minutes: true, price: true } }),
       db.promotion.findMany({ where: { type: 'discount' }, orderBy: { id: 'asc' }, select: { id: true, name: true, detail: true, pct: true, tier: true, from_min: true, to_min: true, kinds: true, active: true } }),
       db.course.findMany({ where: { active: true, remaining: { gt: 0 }, expires: { gte: date(d) }, customer_id: { in: customers } }, orderBy: { expires: 'asc' }, select: { id: true, customer_id: true, package: true, remaining: true, total: true, expires: true } }),
       isClosed(db, d),
@@ -32,26 +32,6 @@ export default function queueRoutes(app: App, { db, clock, store, auth }: Contex
     // ค่ามือเป็นข้อมูลของเจ้าของร้าน ไม่ส่งไปที่เครื่อง Reception
     const jobs = req.user.role === 'owner' ? ctx.jobs : ctx.jobs.map(({ commission: _, ...j }) => j);
     return { ...ctx, jobs, promotions: promotions.map(withKinds), courses, day: d, today: now.day, clock: now.min, ranking: ranking(ctx), services, conditions: CONDITIONS, closed };
-  });
-
-  app.put('/api/attendance', { preHandler: auth, schema: { body: obj({ therapistId: id, action: Type.Enum(['arrive', 'leave', 'back', 'undo']) }) } }, async (req) => {
-    const now = clock(), { therapistId, action } = req.body;
-    const who = { day: date(now.day), therapist_id: therapistId };
-    return change(now.day, async (tx) => {
-      const has = (status: string[]) => tx.job.count({ where: { ...who, status: { in: status } } });
-      if (action === 'arrive') await tx.attendance.createMany({ data: { ...who, arrived: now.min }, skipDuplicates: true });
-      if (action === 'leave') {
-        if (await has(['pend', 'in'])) throw new AppError(409, 'ยังมีคิวค้างอยู่ จัดการคิวก่อนลงเวลากลับ');
-        await tx.attendance.updateMany({ where: who, data: { left_at: now.min } });
-      }
-      if (action === 'back') await tx.attendance.updateMany({ where: who, data: { left_at: null } });
-      if (action === 'undo') {
-        if (await has(['in', 'paid'])) throw new AppError(409, 'รับงานไปแล้ว จึงยกเลิกเวลาไม่ได้');
-        await tx.attendance.deleteMany({ where: who });
-      }
-      await log(tx, req, `attendance.${action}`, { day: now.day, therapistId, at: now.min });
-      return { ok: true };
-    });
   });
 
   /** เติมโปรแกรม ราคา และเวลาจากฐานข้อมูล ไม่เชื่อราคาที่ส่งมาจากหน้าจอ */
@@ -100,6 +80,8 @@ export default function queueRoutes(app: App, { db, clock, store, auth }: Contex
         const x = list[i], customer = x.customer!.trim();
         if (r.error !== undefined) throw new AppError(409, `${customer}: ${r.error}`);
         if (r.ask && !x.acceptMale) throw new AppError(409, `${customer}: ว่างแค่หมอนวดชาย กรุณาถามลูกค้าก่อน`, 'ASK_MALE');
+        const twin = !req.body.allowDuplicate && ctx.jobs.find((j) => sameGuest(j, x) && j.start_min < r.end && j.end_min > r.start);
+        if (twin) throw new AppError(409, `${customer} มีคิว ${hhmm(twin.start_min)} กับ ${twin.therapist} อยู่แล้ว ถ้าตั้งใจลงอีกคิว กดยืนยันลงซ้ำ`, 'DUPLICATE');
         const busy = ctx.jobs.some((j) => j.status === 'in' && (j.therapist_id === r.therapist.id || j.bed_id === r.bed.id));
         const status = walkin && !busy && r.start <= ctx.now! + 5 ? 'in' : 'pend';
         const { customerId, health: known } = await customerFor(tx, { ...x, customer }, walkin);
@@ -107,13 +89,18 @@ export default function queueRoutes(app: App, { db, clock, store, auth }: Contex
           day: date(d), start_min: r.start, end_min: r.end, minutes: x.minutes, service_name: x.name, kind: x.kind, price: x.price, customer, gender: x.gender, customer_id: customerId, note: x.note?.trim() ?? '',
           therapist_id: r.therapist.id, bed_id: r.bed.id, source, requested: Boolean(x.therapistId), status, ...(walkin && { health: known, here_min: ctx.now }),
         } });
-        await log(tx, req, 'job.create', { jobId: j.id, source, therapistId: r.therapist.id, price: x.price });
+        await log(tx, req, 'job.create', { jobId: j.id, source, therapistId: r.therapist.id, price: x.price, consent: x.health?.consent });
         jobs.push({ id: j.id, customer, status, therapist: r.therapist.name, bed: r.bed.name, start: r.start });
       }
       return { jobs };
     });
   });
 }
+
+/** ลูกค้าคนเดียวกัน: เลือกจากรายชื่อเดิม หรือชื่อและเบอร์ตรงกัน (ไม่ใส่เบอร์ทั้งคู่ก็นับ) */
+const digits = (s?: string | null) => (s ?? '').replace(/\D/g, '');
+const sameGuest = (j: { customer: string; customer_id: string | null; phone: string | null }, x: Item) =>
+  (x.customerId !== undefined && x.customerId === j.customer_id) || (j.customer.toLowerCase() === x.customer!.trim().toLowerCase() && digits(j.phone) === digits(x.phone));
 
 /** kinds ว่าง = ใช้ได้ทุกโปรแกรม ส่งเป็น null */
 export const withKinds = <P extends { kinds: string[] }>(p: P) => ({ ...p, kinds: p.kinds.length ? p.kinds : null });

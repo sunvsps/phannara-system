@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { login, menu, session, title } from './helpers';
 
 const PAGES = {
-  reception: ['queue', 'beds', 'beds?view=day', 'payments', 'customers'],
-  owner: ['accounts/today', 'accounts/close?step=1', 'accounts/close?step=4', 'accounts/close?day=2026-12-10', 'accounts/history', 'accounts/history?span=6', 'accounts/reports', 'accounts/reports?report=jobs', 'queue', 'beds', 'courses', 'customers', 'staff', 'activity'],
+  reception: ['queue', 'beds', 'beds?view=day', 'timecard', 'payments', 'courses', 'customers'],
+  owner: ['accounts/today', 'accounts/close?step=1', 'accounts/close?step=4', 'accounts/close?day=2026-12-10', 'accounts/history', 'accounts/history?span=6', 'accounts/reports', 'accounts/reports?report=jobs', 'queue', 'beds', 'timecard', 'programs', 'courses', 'customers', 'staff', 'activity'],
 } as const;
 for (const [name, width, height] of [['มือถือ', 375, 812], ['iPad ตั้ง', 820, 1180], ['iPad นอน', 1180, 820], ['คอม', 1440, 900]] as const)
   for (const role of ['reception', 'owner'] as const)
@@ -34,3 +34,23 @@ test('แต่ละหน้ามี URL ของตัวเอง: เม�
   await page.getByRole('button', { name: 'ออกจากระบบ' }).click();
   await expect(page).toHaveURL(/\/login/);
 });
+
+for (const [name, width] of [['iPad ตั้ง', 820], ['iPad นอน', 1180]] as const)
+  test(`${name}: ตารางคิวมี 6 งาน เลื่อนดูงานได้ ชื่อหมอกับสถานะอยู่กับที่`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1600 });
+    await session(page, 'reception');
+    await page.route('**/api/day*', async (route) => {
+      const response = await route.fetch(), d = await response.json();
+      const j = d.jobs.find((x: { status: string }) => x.status === 'paid');
+      await route.fulfill({ response, json: { ...d, jobs: [...[1, 2, 3].map((i) => ({ ...j, id: `copy-${i}` })), ...d.jobs] } });
+    });
+    await page.goto('/reception/queue');
+    const row = page.getByRole('article', { name: "P'Som" }), scroller = page.getByRole('group', { name: /ตารางงาน/ });
+    const left = async () => [await row.getByRole('heading').boundingBox(), width > 1000 ? await row.getByText(/กำลังนวดอยู่ ถึง/).last().boundingBox() : null].map((b) => b && Math.round(b.x));
+    await scroller.evaluate((el) => { el.scrollLeft = 0; });
+    const before = await left();
+    await scroller.evaluate((el) => { el.scrollLeft = 9999; });
+    expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(200);
+    expect(await left()).toEqual(before);
+    await expect(row.getByRole('button', { name: /กำลังนวด/ })).toBeInViewport({ ratio: 1 });
+  });

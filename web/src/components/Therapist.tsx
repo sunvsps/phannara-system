@@ -1,6 +1,6 @@
 import { Icon } from './ui';
 
-interface Props { therapist: { id: number; name: string; photo: string | null }; className: string }
+interface Props { therapist: { id: string; name: string; photo: string | null }; className: string }
 const src = (t: Props['therapist']) => `/api/therapists/${t.id}/photo?v=${t.photo}`;
 
 export const TherapistFace = ({ therapist: t, className }: Props) => (t.photo

@@ -12,6 +12,13 @@ export const queueRows = (d: Day): QueueRow[] => d.ranking.map((r) => {
   return { therapist: d.therapists.find((t) => t.id === r.id)!, count: r.n, off: r.off, jobs, current: jobs.find((j) => j.status === 'in') };
 });
 
+/** แถวในตารางเรียงตามเวลาถึงร้าน คนที่ยังไม่มาหรือกลับแล้วอยู่ท้าย ส่วน no คือลำดับคิวจริงตามกติกา */
+export const byCheckIn = (rows: QueueRow[]) => {
+  let no = 0;
+  return rows.map((row) => ({ row, no: row.off ? null : ++no }))
+    .sort((a, b) => Number(a.row.off) - Number(b.row.off) || (a.row.therapist.arrived ?? 9999) - (b.row.therapist.arrived ?? 9999));
+};
+
 /** ใครคิวถัดไป และถ้าลูกค้าเป็นผู้หญิงใครคือหมอหญิงคนถัดไป */
 export function nextUp(d: Day, rows: QueueRow[]) {
   const shortest = Math.min(...d.services.map((s) => s.minutes));

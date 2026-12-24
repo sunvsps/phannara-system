@@ -19,11 +19,11 @@ import { JobEditDialog } from './JobEditDialog';
 
 export function CancelJobDialog({ job: j }: { job: Job }) {
   const act = useAction();
-  return <ConfirmDialog title="ยกเลิกคิวนี้ไหม" confirm="ยกเลิกคิว" danger onConfirm={() => act(() => api('POST', `/jobs/${j.id}/cancel`), 'ยกเลิกคิวแล้ว')}>{j.customer} {time(j.start_min)} ยอด {baht(j.price)} จะถูกตัดออกจากยอดรอเก็บ</ConfirmDialog>;
+  return <ConfirmDialog title="ยกเลิกคิวนี้ไหม" confirm="ยกเลิกคิว" danger onConfirm={() => act(() => api('POST', `/jobs/${j.id}/cancel`), `ยกเลิกคิวแล้ว\n${j.customer} ${time(j.start_min)}`)}>{j.customer} {time(j.start_min)} ยอด {baht(j.price)} จะถูกตัดออกจากยอดรอเก็บ</ConfirmDialog>;
 }
 function UndoPaymentDialog({ job: j }: { job: Job }) {
   const act = useAction();
-  return <ConfirmDialog title="แก้กลับเป็นยังไม่จ่ายไหม" confirm="แก้กลับ" danger onConfirm={() => act(() => api('DELETE', `/jobs/${j.id}/pay`), 'แก้กลับแล้ว')}>ยอด {baht(netOf(j))} และค่ามือของ {j.therapist} จะถูกตัดออกจากบัญชี{j.course_id ? ' และคืนสิทธิ์คอร์ส 1 ครั้ง' : ''}</ConfirmDialog>;
+  return <ConfirmDialog title="แก้กลับเป็นยังไม่จ่ายไหม" confirm="แก้กลับ" danger onConfirm={() => act(() => api('DELETE', `/jobs/${j.id}/pay`), `แก้กลับเป็นยังไม่จ่ายแล้ว\n${j.customer} ${baht(netOf(j))}`)}>ยอด {baht(netOf(j))} และค่ามือของ {j.therapist} จะถูกตัดออกจากบัญชี{j.course_id ? ' และคืนสิทธิ์คอร์ส 1 ครั้ง' : ''}</ConfirmDialog>;
 }
 
 export function JobDetailDialog({ job: initial }: { job: Job }) {
@@ -73,7 +73,7 @@ function PaperForm({ job: j }: { job: Job }) {
   const upload = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.target, file = input.files?.[0];
     if (!file) return;
-    await act(async () => api('PUT', `/jobs/${j.id}/form`, await toJpeg(file)), 'บันทึกรูปแล้ว', { keepOpen: true });
+    await act(async () => api('PUT', `/jobs/${j.id}/form`, await toJpeg(file)), `บันทึกรูปแล้ว\n${j.customer}`, { keepOpen: true });
     input.value = '';
   };
   return (

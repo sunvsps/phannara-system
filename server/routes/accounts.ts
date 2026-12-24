@@ -33,7 +33,7 @@ export default function accountRoutes(app: App, { db, clock, store, owner }: Con
     });
   });
   app.put('/api/expenses/:id', { preHandler: owner, schema: { ...idParam, body: obj(expense) } }, async (req) => {
-    const b = { ...req.body, title: need(req.body.title, 'กรุณาใส่รายการ') }, where = { id: Number(req.params.id) };
+    const b = { ...req.body, title: need(req.body.title, 'กรุณาใส่รายการ') }, where = { id: req.params.id };
     const found = await db.expense.findUniqueOrThrow({ where });
     return change(found.day, async (tx) => {
       const { title, category, amount, method } = await tx.expense.findUniqueOrThrow({ where });
@@ -43,7 +43,7 @@ export default function accountRoutes(app: App, { db, clock, store, owner }: Con
     });
   });
   app.delete('/api/expenses/:id', { preHandler: owner, schema: idParam }, async (req) => {
-    const where = { id: Number(req.params.id) }, found = await db.expense.findUniqueOrThrow({ where });
+    const where = { id: req.params.id }, found = await db.expense.findUniqueOrThrow({ where });
     return change(found.day, async (tx) => {
       await log(tx, req, 'expenses.delete', await tx.expense.delete({ where }));
       return { ok: true };
@@ -65,7 +65,7 @@ export default function accountRoutes(app: App, { db, clock, store, owner }: Con
     });
   });
   app.delete('/api/payouts/:id', { preHandler: owner, schema: idParam }, async (req) => {
-    const where = { id: Number(req.params.id) }, found = await db.payout.findUniqueOrThrow({ where });
+    const where = { id: req.params.id }, found = await db.payout.findUniqueOrThrow({ where });
     return change(found.day, async (tx) => {
       await log(tx, req, 'payouts.delete', await tx.payout.delete({ where }));
       return { ok: true };

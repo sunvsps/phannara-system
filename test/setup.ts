@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { seed } from '../prisma/seed.ts';
 import { buildApp } from '../server/app.ts';
 import { createDb } from '../server/lib/db.ts';
+import type { R2 } from '../server/lib/r2.ts';
 
 export function testDatabaseUrl() {
   const url = process.env.TEST_DATABASE_URL;
@@ -23,9 +24,9 @@ export async function resetDatabase(url: string, users: { OWNER_PASSWORD: string
 
 // เทสอ่านคำตอบของ API แบบเดียวกับที่หน้าจอได้รับ
 export type Json = any;
-export async function startApp(now: { day: string; min: number }) {
+export async function startApp(now: { day: string; min: number }, r2: R2 | null = null) {
   const db = await resetDatabase(testDatabaseUrl(), { OWNER_PASSWORD: 'o', RECEPTION_PASSWORD: 'r' });
-  const app = await buildApp({ db, clock: () => ({ ...now }) });
+  const app = await buildApp({ db, r2, clock: () => ({ ...now }) });
   const call = async (sid: string | null | undefined, method: string, path: string, body?: object): Promise<Json> => {
     const r = await app.inject({ method: method as 'GET', url: `/api${path}`, cookies: sid ? { sid } : {}, ...(body !== undefined && { payload: body }) });
     return { status: r.statusCode, ...r.json() };

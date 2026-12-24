@@ -3,22 +3,22 @@ import { useState } from 'react';
 import { useDay } from '../../context/DayContext';
 import { api } from '../../lib/api';
 import { CLOSE, OPEN } from '../../lib/constants';
-import { toDraft, toHealth, type HealthDraft } from '../../lib/health';
+import { askHealth, toHealth, type HealthDraft } from '../../lib/health';
 import type { Customer, Day, Gender, Preview } from '../../types';
 
 export type Source = 'booking' | 'walkin';
 /** ลูกค้าหนึ่งคนในฟอร์มลงคิว */
 export interface Guest {
-  customer: string; phone: string; note: string; gender: Gender; serviceId: number; start: number;
-  therapistId?: number; bedId?: number; rush?: boolean; acceptMale?: boolean; known?: Customer; health: HealthDraft;
+  customer: string; phone: string; note: string; gender: Gender; serviceId: string; start: number;
+  therapistId?: string; bedId?: string; acceptMale?: boolean; known?: Customer; health: HealthDraft;
 }
 export type Preset = Partial<Pick<Guest, 'bedId' | 'serviceId'>>;
 
 function newGuest(d: Day, source: Source, day: string, preset?: Partial<Guest>): Guest {
   const soon = Math.min(CLOSE - 60, Math.max(OPEN, Math.ceil((d.clock + 15) / 15) * 15));
-  return { customer: '', phone: '', note: '', gender: 'F', serviceId: d.services[0].id, start: source === 'walkin' ? Math.max(OPEN, d.clock) : day === d.today ? soon : OPEN, health: toDraft(), ...preset };
+  return { customer: '', phone: '', note: '', gender: 'F', serviceId: d.services[0].id, start: source === 'walkin' ? Math.max(OPEN, d.clock) : day === d.today ? soon : OPEN, health: askHealth(), ...preset };
 }
-const placement = (g: Guest) => ({ gender: g.gender, serviceId: g.serviceId, start: g.start, ...(g.therapistId && { therapistId: g.therapistId }), ...(g.bedId && { bedId: g.bedId }), ...(g.rush && { rush: true }) });
+const placement = (g: Guest) => ({ gender: g.gender, serviceId: g.serviceId, start: g.start, ...(g.therapistId && { therapistId: g.therapistId }), ...(g.bedId && { bedId: g.bedId }) });
 export const toItem = (g: Guest, source: Source) => ({
   ...placement(g), customer: g.customer.trim(), phone: g.phone, note: g.note, ...(g.known && { customerId: g.known.id }), ...(g.acceptMale && { acceptMale: true }), ...(source === 'walkin' && { health: toHealth(g.health) }),
 });
@@ -29,6 +29,7 @@ export function useBooking(source: Source, preset?: Preset) {
   const [day, setDay] = useState(d.day);
   const [group, setGroup] = useState<Guest[]>([]); // คนที่กรอกเสร็จแล้ว
   const [current, setCurrent] = useState(() => newGuest(d, source, d.day, preset));
+  const [removed, setRemoved] = useState<{ guest: Guest; at: number }[]>([]); // คนที่ลบไป เลิกทำได้
   const all = [...group, current];
   const update = (patch: Partial<Guest>) => setCurrent((g) => ({ ...g, ...patch }));
   const updateAll = (patch: Partial<Guest>) => { setGroup((l) => l.map((g) => ({ ...g, ...patch }))); update(patch); };
@@ -45,13 +46,21 @@ export function useBooking(source: Source, preset?: Preset) {
     day, setDay, group, current, all, plan, results, ready, error: preview.error, refetch: preview.refetch, update,
     /** มาพร้อมกันใช้เวลาเดียวกัน */
     setStart: (start: number) => updateAll({ start }),
-    useHint: (start: number) => updateAll({ start, rush: false }),
-    pickCustomer: (c: Customer) => setCurrent((g) => ({ ...g, known: c, customer: c.name, phone: c.phone, gender: c.gender, acceptMale: false, health: c.health || g.known?.health ? toDraft(c.health) : g.health })),
+    useHint: (start: number) => updateAll({ start }),
+    pickCustomer: (c: Customer) => setCurrent((g) => ({ ...g, known: c, customer: c.name, phone: c.phone, gender: c.gender, acceptMale: false, health: c.health?.flag || g.known?.health?.flag ? askHealth(c.health) : g.health })),
     setAcceptMale: (i: number, acceptMale: boolean) => (i === group.length ? update({ acceptMale }) : setGroup((l) => l.map((g, k) => (k === i ? { ...g, acceptMale } : g)))),
-    addGuest: () => { setGroup(all); setCurrent(newGuest(d, source, day, { start: current.start, serviceId: current.serviceId, rush: current.rush })); },
+    addGuest: () => { setGroup(all); setCurrent(newGuest(d, source, day, { start: current.start, serviceId: current.serviceId })); },
     /** สลับคนที่เลือกขึ้นมาแก้ คนที่กรอกอยู่ถ้ามีชื่อแล้วเก็บเข้ากลุ่มไว้ */
     editGuest: (i: number) => { setGroup(group.flatMap((g, k) => (k !== i ? [g] : current.customer.trim() ? [current] : []))); setCurrent(group[i]); },
-    removeGuest: (i: number) => setGroup((l) => l.filter((_, k) => k !== i)),
+    removed: removed.at(-1)?.guest,
+    removeGuest: (i: number) => { setRemoved([...removed, { guest: group[i], at: i }]); setGroup(group.filter((_, k) => k !== i)); },
+    /** มาพร้อมกันใช้เวลาเดียวกัน จึงใช้เวลาเริ่มล่าสุดของกลุ่ม */
+    undoRemove: () => {
+      const last = removed.at(-1);
+      if (!last) return;
+      setRemoved(removed.slice(0, -1));
+      setGroup(group.toSpliced(last.at, 0, { ...last.guest, start: current.start }));
+    },
   };
 }
 export type Booking = ReturnType<typeof useBooking>;

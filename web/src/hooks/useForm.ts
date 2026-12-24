@@ -7,7 +7,8 @@ export function useForm<T extends Record<string, string | boolean>>(initial: T) 
   const set = (patch: Partial<T>) => setValues((v) => ({ ...v, ...patch }));
   return {
     values, set,
-    bind: (name: keyof T & string) => ({ name, value: values[name] as string, onChange: (e: ChangeEvent<Field>) => set({ [name]: e.target.value } as Partial<T>) }),
+    /** ปิดการเติมอัตโนมัติ ไม่ให้ชื่อหรือเบอร์ของพนักงานไปลงในฟอร์มลูกค้า */
+    bind: (name: keyof T & string) => ({ name, autoComplete: 'off', value: values[name] as string, onChange: (e: ChangeEvent<Field>) => set({ [name]: e.target.value } as Partial<T>) }),
     check: (name: keyof T & string) => ({ name, checked: Boolean(values[name]), onChange: (e: ChangeEvent<HTMLInputElement>) => set({ [name]: e.target.checked } as Partial<T>) }),
   };
 }

@@ -77,7 +77,7 @@ function UnpaidJobs({ revenue }: { revenue: number }) {
   const jobs = useDay().jobs.filter((j) => j.status !== 'paid');
   return (
     <section className="card overflow-hidden"><div className="p-4"><Heading icon="payments" title="งานที่ยังไม่ได้เก็บเงิน" sub="เก็บเงิน หรือกดไม่มา จนไม่เหลืองานค้าง" /></div>
-      <div className="rows border-t border-outline-variant">{jobs.length ? jobs.map((j) => <div key={j.id} className="p-4 flex flex-wrap items-center justify-between gap-3"><span className="min-w-0"><b className="text-title-md">{j.customer}</b> <span className="num">{baht(j.price)}</span><br /><span className="mut">{time(j.start_min)} • {j.service_name} • {j.therapist} • {statusOf(j)}</span></span><span className="flex gap-2"><Button onClick={() => open(<CancelJobDialog job={j} />)}>{j.status === 'in' ? 'ยกเลิก' : 'ไม่มา'}</Button><JobMainButton job={j} /></span></div>)
+      <div className="rows border-t border-outline-variant">{jobs.length ? jobs.map((j) => <div key={j.id} className="p-4 flex flex-wrap items-center justify-between gap-3"><span className="min-w-0"><b className="text-title-md">{j.customer}</b> <span className="num">{baht(j.price)}</span><br /><span className="mut">{time(j.start_min)} • {j.service_name} • {j.therapist} • {statusOf(j)}</span></span><span className="flex gap-2"><Button aria-label={`${j.status === 'in' ? 'ยกเลิก' : 'ไม่มา'} ${j.customer}`} onClick={() => open(<CancelJobDialog job={j} />)}>{j.status === 'in' ? 'ยกเลิก' : 'ไม่มา'}</Button><JobMainButton job={j} /></span></div>)
         : <p className="p-6 text-title-md text-tertiary flex items-center gap-1.5"><Icon name="check_circle" />เก็บครบทุกงานแล้ว รวม {baht(revenue)}</p>}</div></section>
   );
 }

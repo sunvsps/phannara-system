@@ -13,10 +13,10 @@ const toData = (b: Static<typeof therapist>) => ({
 });
 const password = text(200, 8);
 
-export default function staffRoutes(app: App, { db, clock, store, auth, owner }: Context) {
+export default function staffRoutes(app: App, { db, clock, store, images, auth, owner }: Context) {
   app.get('/api/staff', { preHandler: owner }, async () => {
     const today = clock().day;
-    const therapists = await db.$queryRaw<object[]>`SELECT t.id, t.name, t.nick, t.gender, t.active, t.phone, t.age, t.years, t.languages, t.specialty, t.bio, t.cert, md5(t.photo) AS photo, a.arrived, a.left_at,
+    const therapists = await db.$queryRaw<object[]>`SELECT t.id, t.name, t.nick, t.gender, t.active, t.phone, t.age, t.years, t.languages, t.specialty, t.bio, t.cert, coalesce(t.photo_key, md5(t.photo)) AS photo, a.arrived, a.left_at,
         (SELECT count(*)::int FROM jobs j WHERE j.therapist_id = t.id AND j.status = 'paid' AND date_trunc('month', j.day) = date_trunc('month', ${today}::date)) AS jobs,
         (SELECT coalesce(sum(commission),0)::int FROM jobs j WHERE j.therapist_id = t.id AND j.status = 'paid' AND date_trunc('month', j.day) = date_trunc('month', ${today}::date)) AS earned,
         ((SELECT coalesce(sum(commission),0) FROM jobs j WHERE j.therapist_id = t.id AND j.status = 'paid') - (SELECT coalesce(sum(amount),0) FROM payouts p WHERE p.therapist_id = t.id))::int AS owed
@@ -26,7 +26,7 @@ export default function staffRoutes(app: App, { db, clock, store, auth, owner }:
   });
 
   app.get('/api/therapists/:id/jobs', { preHandler: owner, schema: { ...idParam, querystring: obj({ from: day, to: day }) } }, async (req) => {
-    const mine = { therapist_id: Number(req.params.id) }, range = { gte: date(req.query.from), lte: date(req.query.to) };
+    const mine = { therapist_id: req.params.id }, range = { gte: date(req.query.from), lte: date(req.query.to) };
     const [jobs, payouts] = await Promise.all([
       db.job.findMany({ where: { ...mine, day: range, status: 'paid' }, orderBy: [{ day: 'desc' }, { start_min: 'desc' }], select: { day: true, start_min: true, service_name: true, minutes: true, customer: true, net: true, commission: true, pay_method: true } }),
       db.payout.aggregate({ where: { ...mine, OR: [{ for_day: range }, { for_day: null, day: range }] }, _sum: { amount: true } }),
@@ -41,12 +41,12 @@ export default function staffRoutes(app: App, { db, clock, store, auth, owner }:
     return { id };
   }).catch(onDuplicate('มีหมอนวดชื่อนี้แล้ว')));
   app.put('/api/therapists/:id', { preHandler: owner, schema: { ...idParam, body: therapist } }, (req) => db.$transaction(async (tx) => {
-    const { id } = await tx.therapist.update({ where: { id: Number(req.params.id) }, data: toData(req.body) });
+    const { id } = await tx.therapist.update({ where: { id: req.params.id }, data: toData(req.body) });
     await log(tx, req, 'therapist.edit', { id });
     return { id };
   }).catch(onDuplicate('มีหมอนวดชื่อนี้แล้ว')));
   app.put('/api/therapists/:id/active', { preHandler: owner, schema: { ...idParam, body: activeBody } }, (req) => {
-    const id = Number(req.params.id), { active } = req.body, today = clock().day;
+    const id = req.params.id, { active } = req.body, today = clock().day;
     return store.change(today, async (tx) => {
       if (!active && (await tx.job.count({ where: { therapist_id: id, status: { in: ['pend', 'in'] }, day: { gte: date(today) } } }))) throw new AppError(409, 'ยังมีคิวค้างอยู่ ย้ายหรือยกเลิกคิวก่อน');
       await tx.therapist.update({ where: { id }, data: { active } });
@@ -55,17 +55,21 @@ export default function staffRoutes(app: App, { db, clock, store, auth, owner }:
     });
   });
   app.put('/api/therapists/:id/photo', { preHandler: owner, schema: idParam }, async (req) => {
-    const photo = jpeg(req.body);
-    return db.$transaction(async (tx) => {
-      const { id } = await tx.therapist.update({ where: { id: Number(req.params.id) }, data: { photo }, select: { id: true } });
+    const photo = jpeg(req.body), id = req.params.id;
+    if (!(await db.therapist.count({ where: { id } }))) throw new AppError(404, 'ไม่พบรายการนี้');
+    await images.replace(`therapists/${id}`, photo, ({ key, bytes }) => db.$transaction(async (tx) => {
+      const old = await tx.therapist.findUnique({ where: { id }, select: { photo_key: true } });
+      await tx.therapist.update({ where: { id }, data: { photo_key: key, photo: bytes }, select: { id: true } });
       await log(tx, req, 'therapist.photo', { id });
-      return { id };
-    });
+      return old?.photo_key;
+    }));
+    return { id };
   });
   app.get('/api/therapists/:id/photo', { preHandler: auth, schema: idParam }, async (req, reply) => {
-    const found = await db.therapist.findUnique({ where: { id: Number(req.params.id) }, select: { photo: true } });
-    if (!found?.photo) throw new AppError(404, 'ไม่มีรูป');
-    return reply.type('image/jpeg').send(Buffer.from(found.photo));
+    const found = await db.therapist.findUnique({ where: { id: req.params.id }, select: { photo_key: true, photo: true } });
+    const image = await images.load(found?.photo_key, found?.photo);
+    // หน้าจอใส่ ?v= ที่เปลี่ยนตามรูป จำไว้ในเครื่องได้ ไม่ต้องดึงจาก R2 ทุกครั้ง
+    return reply.type('image/jpeg').header('Cache-Control', 'private, max-age=86400').send(image);
   });
 
   // ---------- บัญชีเข้าใช้ระบบ ----------
@@ -78,7 +82,7 @@ export default function staffRoutes(app: App, { db, clock, store, auth, owner }:
     }).catch(onDuplicate('มีชื่อผู้ใช้นี้แล้ว'));
   });
   app.put('/api/users/:id', { preHandler: owner, schema: { ...idParam, body: obj({ name: text(100), active: Type.Boolean(), password: optional(password) }) } }, async (req) => {
-    const id = Number(req.params.id), { name, active } = req.body, me = id === req.user.id;
+    const id = req.params.id, { name, active } = req.body, me = id === req.user.id;
     if (me && !active) throw new AppError(409, 'ปิดบัญชีที่กำลังใช้อยู่ไม่ได้');
     const pass_hash = req.body.password && await hashPassword(req.body.password);
     return db.$transaction(async (tx) => {

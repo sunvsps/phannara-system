@@ -9,7 +9,7 @@ import { addDays, addMonths, baht, formatDate, monthYear, sum, time } from '../.
 import type { TherapistJobs } from '../../types';
 
 /** งานและค่ามือของหมอนวดรายเดือน */
-export function TherapistWorkDialog({ therapist: t }: { therapist: { id: number; name: string; nick: string } }) {
+export function TherapistWorkDialog({ therapist: t }: { therapist: { id: string; name: string; nick: string } }) {
   const { today } = useDay();
   const [month, setMonth] = useState(() => addMonths(today, 0));
   const q = useQuery({ queryKey: ['therapist-jobs', t.id, month], queryFn: () => get<TherapistJobs>(`/therapists/${t.id}/jobs?from=${month}&to=${addDays(addMonths(month, 1), -1)}`), placeholderData: keepPreviousData });

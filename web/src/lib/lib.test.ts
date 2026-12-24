@@ -3,9 +3,9 @@ import { accounts, day, job, therapist } from '../test/fixtures';
 import { countedOf, countSummary, notesTotal, previousRange, rangeOf } from './accounts';
 import { byMonth, fillDays, niceMax } from './chart';
 import { addDays, addMonths, baht, isPartialPhone, time } from './format';
-import { healthText, toDraft, updateHealth } from './health';
-import { canUsePromotion, defaultPromotion, splitName, switchProgram } from './jobs';
-import { nextUp, queueRows, todoList } from './queue';
+import { askHealth, healthProblem, healthText, toHealth, updateHealth } from './health';
+import { canUsePromotion, defaultPromotion, searchJobs, splitName, switchProgram } from './jobs';
+import { byCheckIn, nextUp, queueRows, todoList } from './queue';
 import { reportRange } from './reports';
 
 describe('วันที่ เวลา และเงิน', () => {
@@ -15,12 +15,21 @@ describe('วันที่ เวลา และเงิน', () => {
 });
 
 describe('ข้อมูลสุขภาพ', () => {
-  const none = toDraft(null);
-  it('ไม่ติ๊กอะไรเลย = ไม่มีข้อควรระวัง ติ๊กหรือพิมพ์ = มี', () => {
-    expect(updateHealth(none, {}, true).flag).toBe(false);
-    expect(updateHealth(none, { conditions: ['ตั้งครรภ์'] }, true).flag).toBe(true);
-    expect(updateHealth(none, { note: 'เลี่ยงไหล่' }, true).flag).toBe(true);
-    expect(updateHealth(none, { note: '   ' }, true).flag).toBe(false);
+  it('ฟอร์มที่ต้องถาม เริ่มที่มีข้อควรระวัง และยังบันทึกไม่ได้จนกว่าจะระบุ', () => {
+    const start = askHealth(null), picked = updateHealth(start, { conditions: ['ตั้งครรภ์'] }, true);
+    expect(start.flag).toBe(true);
+    expect(healthProblem(start)).toMatch(/อย่างน้อย 1 ข้อ/);
+    expect(askHealth({ flag: false, conditions: [], note: '' }).flag).toBe(true);
+    expect(healthProblem(updateHealth(start, { note: '   ' }, true))).toMatch(/อย่างน้อย 1 ข้อ/);
+    expect(healthProblem({ ...start, flag: false })).toBeNull();
+    expect(healthProblem(picked)).toMatch(/ยินยอม/);
+    expect(healthProblem({ ...picked, consent: true })).toBeNull();
+    expect(healthProblem({ ...start, consent: false })).toBeNull();
+  });
+  it('กดว่าไม่มี รายละเอียดที่ติ๊กค้างไว้ไม่ถูกส่งไป', () => expect(toHealth({ flag: false, conditions: ['ก'], note: 'x' })).toEqual({ flag: false, conditions: [], note: '' }));
+  it('ลูกค้าไม่ยินยอม รายละเอียดไม่ถูกส่งไป และครั้งหน้าถามใหม่', () => {
+    expect(toHealth({ flag: true, conditions: ['ก'], note: 'x', consent: false })).toEqual({ flag: true, conditions: [], note: '', consent: false });
+    expect(askHealth({ flag: true, conditions: [], note: '', consent: false }).consent).toBeUndefined();
   });
   it('ฟอร์มที่ไม่บังคับ: ติ๊กแล้วเอาออก กลับเป็นยังไม่ได้ถาม', () => expect(updateHealth({ flag: true, conditions: ['x'], note: '' }, { conditions: [] }, false).flag).toBeNull());
   it('ข้อความเตือนรวมข้อที่ติ๊กกับรายละเอียด', () => expect([healthText({ flag: true, conditions: ['ก', 'ข'], note: 'ค' }), healthText({ flag: false, conditions: [], note: '' })]).toEqual(['ก, ข, ค', '']));
@@ -28,7 +37,7 @@ describe('ข้อมูลสุขภาพ', () => {
 
 describe('คิว', () => {
   it('ลูกค้าหญิงแนะนำหมอหญิงคนถัดไป เมื่อคิวแรกเป็นหมอชาย', () => {
-    const d = day({ ranking: [{ id: 2, n: 0, off: false }, { id: 1, n: 1, off: false }] });
+    const d = day({ ranking: [{ id: '2', n: 0, off: false }, { id: '1', n: 1, off: false }] });
     const { first, woman } = nextUp(d, queueRows(d));
     expect([first?.therapist.name, woman?.therapist.name]).toEqual(["P'In", "P'Som"]);
   });
@@ -37,19 +46,28 @@ describe('คิว', () => {
     expect(nextUp(d, queueRows(d)).first?.therapist.name).toBe("P'In");
   });
   it('คนที่ยังไม่มาร้านไม่อยู่ในคิว', () => {
-    const d = day({ therapists: [therapist(1, 'ก'), therapist(2, 'ข')], ranking: [{ id: 1, n: 0, off: false }, { id: 2, n: 0, off: true }] });
+    const d = day({ therapists: [therapist('1', 'ก'), therapist('2', 'ข')], ranking: [{ id: '1', n: 0, off: false }, { id: '2', n: 0, off: true }] });
     expect(nextUp(d, queueRows(d)).line).toHaveLength(1);
   });
+  it('ค้นงาน: ชื่อไม่สนตัวพิมพ์ เบอร์ไม่สนขีด และชื่อหมอ', () => {
+    const jobs = [job({ id: '1', customer: 'Ms. Anna', phone: '081-234-5678', therapist: "P'Som" }), job({ id: '2', customer: 'คุณนภา', phone: null, therapist: "P'May" })];
+    const ids = (text: string) => searchJobs(jobs, text).map((j) => j.id);
+    expect([ids('anna'), ids('0812345'), ids('นภา'), ids("p'may"), ids('  '), ids('ไม่มี'), ids('-')]).toEqual([['1'], ['1'], ['2'], ['2'], ['1', '2'], [], ['1']]);
+  });
+  it('ตารางเรียงตามเวลา Check-in แต่เลขคิวยังเป็นลำดับจริง คนที่ไม่อยู่ไปท้าย', () => {
+    const d = day({ therapists: [therapist('1', 'ก', { arrived: 650 }), therapist('2', 'ข', { arrived: 640 }), therapist('3', 'ค', { arrived: null }), therapist('4', 'ง', { arrived: 600, left_at: 800 })], ranking: [{ id: '1', n: 1, off: false }, { id: '2', n: 3, off: false }, { id: '3', n: 0, off: true }, { id: '4', n: 1, off: true }] });
+    expect(byCheckIn(queueRows(d)).map((x) => [x.row.therapist.name, x.no])).toEqual([['ข', 2], ['ก', 1], ['ง', null], ['ค', null]]);
+  });
   it('รายการต้องทำ: เกินเวลาขึ้นก่อน งานที่ยังนวดอีกนานไม่ขึ้น', () => {
-    const d = day({ jobs: [job({ id: 1, end_min: 900 }), job({ id: 2, end_min: 850 }), job({ id: 3, status: 'pend', start_min: 840 })] });
-    expect(todoList(d).map((t) => [t.job.id, t.urgent, t.says])).toEqual([[3, true, 'เลยเวลานัด 15 นาที'], [2, true, 'เกินเวลา 5 นาที']]);
+    const d = day({ jobs: [job({ id: '1', end_min: 900 }), job({ id: '2', end_min: 850 }), job({ id: '3', status: 'pend', start_min: 840 })] });
+    expect(todoList(d).map((t) => [t.job.id, t.urgent, t.says])).toEqual([['3', true, 'เลยเวลานัด 15 นาที'], ['2', true, 'เกินเวลา 5 นาที']]);
   });
 });
 
 describe('โปรแกรมและโปรโมชั่น', () => {
   const [gold] = day().promotions;
   it('Gold ได้ส่วนลดของระดับตัวเองเลือกไว้ให้ คนอื่นใช้ไม่ได้', () => {
-    expect(defaultPromotion([gold], job({ tier: 'Gold Member' }))).toBe(3);
+    expect(defaultPromotion([gold], job({ tier: 'Gold Member' }))).toBe('3');
     expect(canUsePromotion(gold, job())).toBe(false);
   });
   it('โปรเฉพาะช่วงเวลา นับเวลาเริ่ม ไม่รวมเวลาจบ', () => {

@@ -40,7 +40,7 @@ export async function dayAccounts(db: Tx, day: string) {
 }
 
 /** ค่ามือของวันก่อนๆ ที่ยังไม่จ่าย ต้องไม่หายไปเงียบๆ */
-const backlog = (db: Tx, day: string) => db.$queryRaw<{ day: string; id: number; name: string; owed: number }[]>`
+const backlog = (db: Tx, day: string) => db.$queryRaw<{ day: string; id: string; name: string; owed: number }[]>`
   SELECT x.day::text AS day, x.therapist_id AS id, t.name, sum(x.n)::int AS owed FROM (
     SELECT day, therapist_id, commission AS n FROM jobs WHERE status = 'paid' AND day < ${day}::date
     UNION ALL SELECT coalesce(for_day, day), therapist_id, -amount FROM payouts WHERE coalesce(for_day, day) < ${day}::date) x

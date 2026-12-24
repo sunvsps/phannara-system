@@ -36,7 +36,12 @@ function FreeBed({ bed: b }: { bed: BedRow }) {
   const d = useDay();
   const { open } = useDialog();
   const { notify } = useNotice();
-  const book = () => (d.closed ? notify('ปิดยอดวันนี้แล้ว') : open(<BookingDialog source="walkin" preset={{ bedId: b.id, serviceId: d.services.find((s) => s.kind === (b.kind === 'spare' ? 'thai' : b.kind))!.id }} />));
+  const book = () => {
+    if (d.closed) return notify('ปิดยอดวันนี้แล้ว\nรับลูกค้าเพิ่มไม่ได้ จนกว่าเจ้าของร้านจะเปิดยอด', 'warn');
+    const service = d.services.find((s) => s.kind === (b.kind === 'spare' ? 'thai' : b.kind));
+    if (!service) return notify(`ตอนนี้ไม่มีโปรแกรมที่ใช้ ${b.name} เปิดขายอยู่`, 'bad');
+    open(<BookingDialog source="walkin" preset={{ bedId: b.id, serviceId: service.id }} />);
+  };
   return (
     <button type="button" className="bedc free" onClick={book}><span className="flex justify-between items-center gap-1"><b className="text-title-md text-primary">{b.name}</b><Icon name="add_circle" className="text-secondary" /></span><span className="text-headline-md text-tertiary">ว่าง</span><span className="mut">{b.next ? `ว่างถึง ${time(b.next.start_min)}` : 'ว่างถึงปิดร้าน'}</span><NextBooking bed={b} /></button>
   );
@@ -49,7 +54,7 @@ function BusyBed({ bed: b }: { bed: BedRow }) {
   const tone = left < 0 ? 'late' : left <= 10 ? 'next' : 'in';
   const done = Math.min(100, Math.max(4, (clock - j.start_min) / (j.end_min - j.start_min) * 100));
   return (
-    <button type="button" className={`bedc ${tone}`} onClick={() => open(<JobDetailDialog job={j} />)}><span className="flex justify-between items-center gap-1"><b className="text-title-md">{b.name}</b>{j.health?.flag && <Icon name="warning" className={tone === 'in' ? 'text-[#FFC9C2]' : 'text-error'} />}</span>
+    <button type="button" className={`bedc ${tone}`} onClick={() => open(<JobDetailDialog job={j} />)}><span className="flex justify-between items-center gap-1"><b className="text-title-md">{b.name}</b>{j.health?.flag && <span className="inline-flex" title="มีข้อควรระวัง"><Icon name="warning" className={tone === 'in' ? 'text-[#FFC9C2]' : 'text-error'} /><span className="sr-only">มีข้อควรระวัง</span></span>}</span>
       <span className={`text-headline-md ${tone === 'late' ? 'text-error' : ''}`}>{left < 0 ? `เกิน ${-left} นาที` : `เสร็จ ${time(j.end_min)}`}</span>
       <span className={`h-1.5 rounded-full ${tone === 'in' ? 'bg-white/25' : 'bg-black/10'} overflow-hidden`}><span className={`block h-full rounded-full ${tone === 'late' ? 'bg-error' : 'bg-shining-gold'}`} style={{ width: `${done}%` }} /></span>
       <span className="text-label-sm truncate">{j.customer} • {j.therapist}</span><NextBooking bed={b} /></button>

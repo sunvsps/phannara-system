@@ -21,11 +21,11 @@ export function renderApp(route: string, answers: Record<string, Answer>) {
     if (s.method !== 'GET') sent.push(s);
     const answer = answers[`${s.method} ${s.path}`] ?? answers[`${s.method} ${s.path.split('?')[0]}`];
     if (answer === undefined) return fail(404, `ไม่มีคำตอบจำลองของ ${s.method} ${s.path}`);
-    const value = typeof answer === 'function' ? answer(s) : answer;
+    const value = await (typeof answer === 'function' ? answer(s) : answer);
     return value instanceof Response ? value : new Response(JSON.stringify(value));
   });
   vi.stubGlobal('scrollTo', () => {});
-  render(<QueryClientProvider client={createClient()}><SessionProvider><NoticeProvider><DialogProvider><MemoryRouter initialEntries={[route]}><AppRoutes /><Toast /></MemoryRouter></DialogProvider></NoticeProvider></SessionProvider></QueryClientProvider>);
+  render(<QueryClientProvider client={createClient()}><NoticeProvider><SessionProvider><DialogProvider><MemoryRouter initialEntries={[route]}><AppRoutes /><Toast /></MemoryRouter></DialogProvider></SessionProvider></NoticeProvider></QueryClientProvider>);
   return sent;
 }
 export const RECEPTION = { username: 'reception', name: 'นก', role: 'reception' };

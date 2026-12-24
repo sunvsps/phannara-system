@@ -3,6 +3,8 @@ import type { Gender } from '../types';
 
 /** 875 → "14:35" */
 export const time = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+/** 215 → "3 ชม. 35 นาที" */
+export const duration = (m: number) => [m >= 60 && `${Math.floor(m / 60)} ชม.`, (m % 60 || m < 60) && `${m % 60} นาที`].filter(Boolean).join(' ');
 export const baht = (n: number) => `${n < 0 ? '-' : ''}฿${Math.abs(n).toLocaleString('en-US')}`;
 export const sum = <T,>(list: T[], pick: (x: T) => number) => list.reduce((total, x) => total + pick(x), 0);
 

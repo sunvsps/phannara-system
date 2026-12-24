@@ -16,10 +16,11 @@ const toData = (b: Static<typeof promotion>) => {
   return { name: need(b.name, 'กรุณาใส่ชื่อโปรโมชั่น'), detail: b.detail.trim(), pct: b.pct, tier: b.tier, from_min: b.fromMin, to_min: b.toMin, kinds: b.kinds ?? [] };
 };
 
-export default function courseRoutes(app: App, { db, clock, store, owner }: Context) {
+export default function courseRoutes(app: App, { db, clock, store, auth, owner }: Context) {
   const { change } = store;
 
-  app.get('/api/courses', { preHandler: owner }, async () => {
+  // Reception ดูได้อย่างเดียว ทุกอย่างที่แก้ข้อมูลเป็นของเจ้าของร้าน
+  app.get('/api/courses', { preHandler: auth }, async () => {
     const [courses, log, promotions] = await Promise.all([
       db.course.findMany({ where: { active: true }, orderBy: { id: 'desc' }, include: { customer: { select: { name: true, phone: true, tier: true } } } }),
       db.courseLog.findMany({ orderBy: { id: 'desc' }, take: 100, select: { id: true, at: true, action: true, remaining: true, course: { select: { total: true, package: true, customer: { select: { name: true } } } }, job: { select: { therapist: { select: { nick: true } } } } } }),
@@ -63,7 +64,7 @@ export default function courseRoutes(app: App, { db, clock, store, owner }: Cont
   };
 
   app.post('/api/courses/:id/adjust', { preHandler: owner, schema: { ...idParam, body: obj({ delta: Type.Enum([-1, 1]) }) } }, (req) => db.$transaction(async (tx) => {
-    const { id: courseId } = await tx.course.findFirstOrThrow({ where: { id: Number(req.params.id), active: true } }), { delta } = req.body;
+    const { id: courseId } = await tx.course.findFirstOrThrow({ where: { id: req.params.id, active: true } }), { delta } = req.body;
     const remaining = await moveCourse(tx, req, courseId, delta, delta < 0 ? 'ปรับลด 1 ครั้ง' : 'เติมสิทธิ์ 1 ครั้ง');
     await log(tx, req, 'course.adjust', { id: courseId, delta });
     return { remaining };
@@ -71,7 +72,7 @@ export default function courseRoutes(app: App, { db, clock, store, owner }: Cont
 
   // ยังไม่เคยใช้และวันที่ขายยังไม่ปิดยอด = ยกเลิกการขาย เอารายรับออก, นอกนั้นปิดคอร์สแต่คงรายรับไว้
   app.delete('/api/courses/:id', { preHandler: owner, schema: idParam }, async (req) => {
-    const where = { id: Number(req.params.id), active: true };
+    const where = { id: req.params.id, active: true };
     const { sold_day: sold } = await db.course.findFirstOrThrow({ where });
     const remove = async (tx: Tx, open: boolean) => {
       const k = await tx.course.findFirstOrThrow({ where }), voided = open && k.pay_method != null && k.remaining === k.total;
@@ -91,12 +92,12 @@ export default function courseRoutes(app: App, { db, clock, store, owner }: Cont
     return { id: p.id };
   }));
   app.put('/api/promotions/:id', { preHandler: owner, schema: { ...idParam, body: promotion } }, (req) => db.$transaction(async (tx) => {
-    const p = await tx.promotion.update({ where: { id: Number(req.params.id), type: 'discount' }, data: toData(req.body) });
+    const p = await tx.promotion.update({ where: { id: req.params.id, type: 'discount' }, data: toData(req.body) });
     await log(tx, req, 'promotion.edit', { id: p.id, ...req.body });
     return { id: p.id };
   }));
   app.put('/api/promotions/:id/active', { preHandler: owner, schema: { ...idParam, body: activeBody } }, (req) => db.$transaction(async (tx) => {
-    const p = await tx.promotion.update({ where: { id: Number(req.params.id) }, data: { active: req.body.active }, select: { id: true, active: true } });
+    const p = await tx.promotion.update({ where: { id: req.params.id }, data: { active: req.body.active }, select: { id: true, active: true } });
     await log(tx, req, 'promotion.active', p);
     return p;
   }));

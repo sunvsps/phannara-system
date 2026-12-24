@@ -2,23 +2,29 @@ import { useState, type FormEvent } from 'react';
 import { HealthForm } from '../../components/Health';
 import { Modal } from '../../components/Modal';
 import { Button, Field, Select, type Option } from '../../components/ui';
+import { useNotice } from '../../context/NoticeContext';
 import { useAction } from '../../hooks/useAction';
 import { useForm } from '../../hooks/useForm';
 import { api } from '../../lib/api';
 import { GENDER_LABEL, TIERS } from '../../lib/constants';
+import { focusField } from '../../lib/focusField';
 import { numberOrNull } from '../../lib/format';
-import { toDraft } from '../../lib/health';
+import { healthProblem, sameHealth, toDraft, toHealth } from '../../lib/health';
 import type { Customer } from '../../types';
 
 type Editable = Pick<Customer, 'id' | 'name' | 'phone' | 'gender' | 'age' | 'country' | 'tier' | 'notes' | 'health'>;
 
 export function CustomerFormDialog({ customer: c }: { customer?: Editable }) {
   const act = useAction();
-  const [health, setHealth] = useState(() => toDraft(c?.health));
+  const { notify } = useNotice();
+  const [before] = useState(() => toDraft(c?.health));
+  const [health, setHealth] = useState(before);
   const f = useForm({ name: c?.name ?? '', phone: c?.phone ?? '', gender: c?.gender ?? 'F', age: String(c?.age ?? ''), country: c?.country ?? '', tier: c?.tier ?? TIERS[0], notes: c?.notes ?? '' });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    act(() => api(c ? 'PUT' : 'POST', `/customers${c ? `/${c.id}` : ''}`, { ...f.values, age: numberOrNull(f.values.age), health: health.flag === null ? null : health }), 'บันทึกข้อมูลลูกค้าแล้ว');
+    const problem = sameHealth(health, before) ? null : healthProblem(health);
+    if (problem) { notify(problem, 'bad'); return focusField('health'); }
+    act(() => api(c ? 'PUT' : 'POST', `/customers${c ? `/${c.id}` : ''}`, { ...f.values, age: numberOrNull(f.values.age), ...(health.flag === null ? { health: null } : !sameHealth(health, before) || before.flag === null ? { health: toHealth(health) } : {}) }), `${c ? 'บันทึกข้อมูลลูกค้าแล้ว' : 'เพิ่มลูกค้าแล้ว'}\n${f.values.name}`);
   };
   return (
     <Modal sub={c ? 'แก้ไขข้อมูลลูกค้า (Admin)' : 'เพิ่มลูกค้าใหม่'} title={c?.name || 'ลูกค้าใหม่'} foot={<Button type="submit" form="customer" variant="primary" icon="save" className="max-sm:w-full">บันทึก</Button>}>

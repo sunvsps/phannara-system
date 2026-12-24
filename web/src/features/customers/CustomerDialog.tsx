@@ -2,21 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { HealthBox } from '../../components/Health';
 import { LoadState } from '../../components/LoadState';
-import { HeadEditButton, Modal } from '../../components/Modal';
+import { ConfirmDialog, HeadEditButton, Modal } from '../../components/Modal';
 import { Button, KeyValue, TierPill } from '../../components/ui';
 import { useDialog } from '../../context/DialogContext';
 import { useIsOwner } from '../../context/SessionContext';
-import { get } from '../../lib/api';
+import { useAction } from '../../hooks/useAction';
+import { api, get } from '../../lib/api';
 import { PAY_LABEL } from '../../lib/constants';
 import { baht, demographics, shortDate, time } from '../../lib/format';
 import type { CustomerDetail, Visit } from '../../types';
 import { CourseSaleDialog } from '../courses/CourseSaleDialog';
 import { CustomerFormDialog } from './CustomerFormDialog';
 
-export const useCustomer = (id: number) => useQuery({ queryKey: ['customer', id], queryFn: () => get<CustomerDetail>(`/customers/${id}`) });
+export const useCustomer = (id: string) => useQuery({ queryKey: ['customer', id], queryFn: () => get<CustomerDetail>(`/customers/${id}`) });
 const SUB = 'โปรไฟล์ลูกค้า • Customer Profile';
 
-export function CustomerDialog({ id }: { id: number }) {
+export function CustomerDialog({ id }: { id: string }) {
   const q = useCustomer(id);
   return q.data ? <Profile customer={q.data} /> : <Modal sub={SUB} title="ลูกค้า"><LoadState query={q} /></Modal>;
 }
@@ -33,8 +34,14 @@ function Profile({ customer: c }: { customer: CustomerDetail }) {
       {c.notes && <section className="sec">{title('ความชอบส่วนตัว / หมายเหตุ')}<p>{c.notes}</p></section>}
       <section className="sec">{title('ข้อควรระวังทางการแพทย์')}<HealthBox health={c.health} /></section>
       <Visits visits={c.history} heading={title('ประวัติการเข้ารับบริการ (Visit History)')} />
+      {owner && <Button variant="danger" icon="delete" className="self-start" onClick={() => open(<DeleteCustomerDialog customer={c} />)}>ลบข้อมูลลูกค้า</Button>}
     </Modal>
   );
+}
+
+function DeleteCustomerDialog({ customer: c }: { customer: CustomerDetail }) {
+  const act = useAction();
+  return <ConfirmDialog title="ลบข้อมูลลูกค้าคนนี้ไหม" confirm="ลบถาวร" danger onConfirm={() => act(() => api('DELETE', `/customers/${c.id}`), 'ลบข้อมูลลูกค้าแล้ว')}>ชื่อ เบอร์ ข้อมูลสุขภาพ หมายเหตุ และรูปใบกรอกของ <b>{c.name}</b> จะถูกลบถาวร เอากลับมาไม่ได้ ส่วนประวัติงานและยอดเงินยังอยู่ในบัญชี แต่ไม่บอกว่าเป็นใคร</ConfirmDialog>;
 }
 
 function Visits({ visits, heading }: { visits: Visit[]; heading: React.ReactNode }) {

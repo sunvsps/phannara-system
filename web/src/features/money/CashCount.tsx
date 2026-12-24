@@ -62,7 +62,7 @@ export function Reconcile({ accounts: a, when, editable }: Props) {
 function FlowNote({ accounts: a, method: m, when, editable }: { accounts: Accounts; method: Method; when: string; editable: boolean }) {
   const { open } = useDialog();
   const f = a.flow[m];
-  if (m === 'cash') return <div className="mut">เงินทอน {baht(a.float)} + เข้า {baht(f.in)} − จ่ายออก {baht(f.out)}{editable && <> <button type="button" tabIndex={-1} className="underline text-secondary min-h-[40px]" onClick={() => open(<FloatDialog day={a.day} amount={a.float} />)}>แก้เงินทอน</button></>}</div>;
+  if (m === 'cash') return <div className="mut">เงินทอน {baht(a.float)} + เข้า {baht(f.in)} − จ่ายออก {baht(f.out)}{editable && <> <button type="button" className="underline text-secondary min-h-[40px]" onClick={() => open(<FloatDialog day={a.day} amount={a.float} />)}>แก้เงินทอน</button></>}</div>;
   if (!f.in && !f.out) return <div className="mut">{when}ไม่มีรายการ</div>;
   return <div className="mut">ดูยอดเงินเข้าในแอป{f.out > 0 && ` (โอนออก ${baht(f.out)} ไม่ต้องหักเอง)`}</div>;
 }

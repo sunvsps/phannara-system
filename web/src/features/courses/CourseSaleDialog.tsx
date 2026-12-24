@@ -11,7 +11,7 @@ import { METHOD_LABEL, TIERS } from '../../lib/constants';
 import { addDays } from '../../lib/format';
 import type { Courses } from '../../types';
 
-interface Buyer { id: number; name: string; phone: string; tier: string }
+interface Buyer { id: string; name: string; phone: string; tier: string }
 export const useCourses = () => useQuery({ queryKey: ['courses'], queryFn: () => get<Courses>('/courses') });
 
 /** ขายคอร์สใหม่ หรือบันทึกคอร์สเดิมก่อนใช้ระบบ */
@@ -26,8 +26,8 @@ export function CourseSaleDialog({ customer }: { customer?: Buyer }) {
     e.preventDefault();
     act(() => api<{ total: number }>('POST', '/courses', {
       ...(buyer ? { customerId: buyer.id } : { customer: v.name, phone: v.phone }), tier: v.tier, package: v.package, total: Number(v.total), price: Number(v.price), expires: v.expires, method: v.method,
-      ...(v.promotion && { promotionId: Number(v.promotion) }), ...(existing && { used: Number(v.used || 0) }),
-    }), (r) => `สร้างคอร์ส ${r.total} ครั้งแล้ว`);
+      ...(v.promotion && { promotionId: v.promotion }), ...(existing && { used: Number(v.used || 0) }),
+    }), (r) => `สร้างคอร์สแล้ว\n${buyer?.name ?? v.name} • ${v.package} • ${r.total} ครั้ง`);
   };
   return (
     <Modal sub="สร้างคอร์สใหม่ให้ลูกค้า • Create Course" title="ขายคอร์ส" foot={<Button type="submit" form="course" variant="primary" icon="add_card" className="max-sm:w-full">สร้างคอร์สใหม่ทันที</Button>}>

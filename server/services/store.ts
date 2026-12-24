@@ -6,7 +6,7 @@ import type { Health } from '../lib/schema.ts';
 export const lockDay = (tx: Tx, day: string) => tx.$executeRaw`SELECT pg_advisory_xact_lock(19, ${day}::date - date '2000-01-01')`;
 export const isClosed = async (db: Tx, day: string) => (await db.closing.count({ where: { day: date(day) } })) > 0;
 
-export interface DayTherapist { id: number; name: string; nick: string; gender: string; sort: number; photo: string | null; arrived: number | null; left_at: number | null }
+export interface DayTherapist { id: string; name: string; nick: string; gender: string; sort: number; photo: string | null; arrived: number | null; left_at: number | null }
 
 export function createStore(db: Db, clock: Clock) {
   /** ทุกการแก้ไขของวันเดียวกันเข้าคิวกัน สองเครื่องกดพร้อมกันจึงไม่ชนกัน และวันที่ปิดยอดแล้วแก้ไม่ได้ */
@@ -16,7 +16,7 @@ export function createStore(db: Db, clock: Clock) {
     return fn(tx);
   });
 
-  const changeJob = async <T>(id: number, fn: (tx: Tx, job: Job) => Promise<T>) => {
+  const changeJob = async <T>(id: string, fn: (tx: Tx, job: Job) => Promise<T>) => {
     const found = await db.job.findUnique({ where: { id }, select: { day: true } });
     if (!found) throw new AppError(404, 'ไม่พบคิวนี้');
     return change(found.day, async (tx) => {
@@ -29,7 +29,7 @@ export function createStore(db: Db, clock: Clock) {
   /** หมอนวด เตียง และงานทั้งหมดของวัน ใช้จัดคิวและแสดงบนหน้าคิว */
   const dayContext = async (tx: Tx, day: string) => {
     const now = clock();
-    const therapists = await tx.$queryRaw<DayTherapist[]>`SELECT t.id, t.name, t.nick, t.gender, t.sort, md5(t.photo) AS photo, a.arrived, a.left_at
+    const therapists = await tx.$queryRaw<DayTherapist[]>`SELECT t.id, t.name, t.nick, t.gender, t.sort, coalesce(t.photo_key, md5(t.photo)) AS photo, a.arrived, a.left_at
       FROM therapists t LEFT JOIN attendance a ON a.therapist_id = t.id AND a.day = ${day}::date WHERE t.active ORDER BY t.sort`;
     const beds = await tx.bed.findMany({ where: { active: true }, orderBy: { sort: 'asc' }, select: { id: true, name: true, kind: true } });
     const rows = await tx.job.findMany({

@@ -3,7 +3,9 @@
 คิวหมอนวด, ตารางเตียง, Walk-in, health screen, เก็บเงิน, บัญชีเจ้าของร้าน, คอร์ส & โปรโมชั่น, ลูกค้า, พนักงาน และประวัติการทำงาน
 TypeScript ทั้งหมด: React (`web/`) + Node Fastify (`server/`) + PostgreSQL ผ่าน Prisma (`prisma/`)
 
-Requirement และ flow: [docs/requirements.md](docs/requirements.md)
+Requirement และ flow: [docs/requirements.md](docs/requirements.md)  
+ตารางในฐานข้อมูลและความสัมพันธ์: [docs/database.md](docs/database.md)  
+สำรองและกู้คืนข้อมูล: [docs/backup.md](docs/backup.md)
 
 ## รันในเครื่อง
 
@@ -22,6 +24,16 @@ npm start
 
 ตอนแก้หน้าจอ เปิด `npm run dev` กับ `npm run dev:web` คนละหน้าต่าง แล้วใช้ http://localhost:5173
 `npm run demo` ล้างฐานข้อมูลในเครื่องแล้วใส่ข้อมูลตัวอย่าง ห้ามใช้กับข้อมูลจริง
+
+## ที่เก็บรูป (Cloudflare R2)
+
+รูปหมอนวดและรูปใบกรอกข้อมูลอยู่ใน R2 ฐานข้อมูลเก็บแค่ชื่อไฟล์ หน้าจอขอรูปผ่าน API ที่ต้องเข้าสู่ระบบ
+
+1. ใน Cloudflare เปิด R2 แล้วสร้าง bucket แยกสำหรับเครื่องพัฒนาและของจริง **ห้ามเปิด public access** เพราะใบกรอกมีข้อมูลสุขภาพลูกค้า
+2. สร้าง R2 API token สิทธิ์ Object Read & Write เฉพาะ bucket นั้น
+3. ใส่ `R2_ENDPOINT` (`https://<account id>.r2.cloudflarestorage.com` ไม่มีชื่อ bucket ต่อท้าย), `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` ใน `.env` หรือ Variables ของ Railway แล้วเปิดเซิร์ฟเวอร์ใหม่
+
+รูปเดิมในฐานข้อมูลย้ายขึ้น R2 เองตอนเปิดเซิร์ฟเวอร์ ในเครื่องพัฒนาไม่ใส่ค่าก็ได้ รูปจะอยู่ในฐานข้อมูลไปก่อน แต่ production ต้องมีครบจึงเปิดได้
 
 ## ทดสอบ
 
@@ -53,3 +65,4 @@ npm run test:e2e
 
 แก้ `prisma/schema.prisma` แล้วรัน `npx prisma migrate dev --create-only` ตรวจ SQL ก่อนใช้
 กติกากันคิวซ้อน (`EXCLUDE`) และ `CHECK` อยู่ใน SQL ของ migration เท่านั้น Prisma ไม่รู้จัก อย่าให้ migration ใหม่ลบทิ้ง
+ทุกตารางมี `id` เป็น UUID ตารางใหม่ใช้ `@id @default(dbgenerated("uuid_v7()")) @db.Uuid` และห้ามใช้วันที่เป็นรหัสหลัก

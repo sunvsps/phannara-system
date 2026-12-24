@@ -3,10 +3,10 @@ export const WAIT = 10; // นาทีที่ลูกค้ารอได�
 export const OPEN = 11 * 60;
 export const CLOSE = 21 * 60;
 
-export interface QueueTherapist { id: number; name: string; gender: string; sort: number; arrived?: number | null; left_at?: number | null }
-export interface QueueBed { id: number; name: string; kind: string }
-export interface QueueJob { therapist_id: number; bed_id: number; start_min: number; end_min: number; status: string }
-export interface QueueItem { gender: string; kind: string; minutes: number; price: number; start: number; therapistId?: number; bedId?: number; rush?: boolean }
+export interface QueueTherapist { id: string; name: string; gender: string; sort: number; arrived?: number | null; left_at?: number | null }
+export interface QueueBed { id: string; name: string; kind: string }
+export interface QueueJob { therapist_id: string; bed_id: string; start_min: number; end_min: number; status: string }
+export interface QueueItem { gender: string; kind: string; minutes: number; price: number; start: number; therapistId?: string; bedId?: string }
 /** now = นาทีปัจจุบัน หรือ null ถ้าไม่ใช่วันนี้ */
 export interface QueueContext { therapists: QueueTherapist[]; beds: QueueBed[]; jobs: QueueJob[]; now: number | null }
 interface Turn { t: QueueTherapist; wait: number; n: number }
@@ -15,16 +15,16 @@ export interface Placed { error?: undefined; therapist: QueueTherapist; bed: Que
 
 // งานที่นวดเกินเวลายังถือว่าไม่ว่าง จนกว่าจะกดเก็บเงิน
 const endOf = (j: QueueJob, now: number | null) => (j.status === 'in' && now != null ? Math.max(j.end_min, now + 1) : j.end_min);
-const isFree = (ctx: QueueContext, key: 'therapist_id' | 'bed_id', id: number, s: number, e: number) => !ctx.jobs.some((j) => j[key] === id && s < endOf(j, ctx.now) && j.start_min < e);
+const isFree = (ctx: QueueContext, key: 'therapist_id' | 'bed_id', id: string, s: number, e: number) => !ctx.jobs.some((j) => j[key] === id && s < endOf(j, ctx.now) && j.start_min < e);
 const canWork = (ctx: QueueContext, t: QueueTherapist, s: number) => (ctx.now == null ? true : t.left_at == null && (s > ctx.now + WAIT || t.arrived != null));
 const byTurn = (a: Pick<Turn, 't' | 'n'>, b: Pick<Turn, 't' | 'n'>) => a.n - b.n || (a.t.arrived ?? 9999) - (b.t.arrived ?? 9999) || a.t.sort - b.t.sort;
 
 /** หมอที่ว่าง หรือเสร็จภายใน 10 นาที: งานน้อยกว่าก่อน เท่ากันดูเวลามาถึงร้าน */
-export function line(ctx: QueueContext, { start, minutes, rush }: Pick<QueueItem, 'start' | 'minutes' | 'rush'>) {
+export function line(ctx: QueueContext, { start, minutes }: Pick<QueueItem, 'start' | 'minutes'>) {
   const out: Turn[] = [];
   for (const t of ctx.therapists) {
     if (!canWork(ctx, t, start)) continue;
-    for (let wait = 0; wait <= (rush ? 0 : WAIT); wait++) {
+    for (let wait = 0; wait <= WAIT; wait++) {
       if (!isFree(ctx, 'therapist_id', t.id, start + wait, start + wait + minutes)) continue;
       out.push({ t, wait, n: ctx.jobs.filter((j) => j.therapist_id === t.id && j.start_min < start).length });
       break;
@@ -62,7 +62,7 @@ function pick(ctx: QueueContext, item: QueueItem, femalesLeft: number): Failed |
     } else if (choice?.t.gender === 'F' && q.filter((x) => x.t.gender === 'F').length <= femalesLeft) {
       choice = q.find((x) => x.t.gender === 'M') || choice; // เก็บหมอหญิงไว้ให้ลูกค้าหญิงที่มาพร้อมกัน
     }
-    if (!choice) return { error: item.rush ? 'ไม่มีหมอนวดว่างทันที' : 'ไม่มีหมอนวดว่าง หรือเสร็จภายใน 10 นาที' };
+    if (!choice) return { error: 'ไม่มีหมอนวดว่าง หรือเสร็จภายใน 10 นาที' };
   }
   const start = item.start + choice.wait;
   const end = start + item.minutes;

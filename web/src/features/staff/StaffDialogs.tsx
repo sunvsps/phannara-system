@@ -25,7 +25,7 @@ export function StaffProfileDialog({ member: t }: { member: StaffMember }) {
 
 function StaffActiveDialog({ member: t }: { member: StaffMember }) {
   const act = useAction();
-  return <ConfirmDialog title={t.active ? 'พักการใช้งานไหม' : 'กลับมาใช้งานไหม'} confirm="ยืนยัน" onConfirm={() => act(() => api('PUT', `/therapists/${t.id}/active`, { active: !t.active }), 'บันทึกแล้ว')}>{t.name} {t.active ? 'จะไม่ขึ้นในคิว แต่ประวัติงานและค่ามือยังอยู่ครบ' : 'จะกลับเข้าระบบจัดคิว'}</ConfirmDialog>;
+  return <ConfirmDialog title={t.active ? 'พักการใช้งานไหม' : 'กลับมาใช้งานไหม'} confirm="ยืนยัน" onConfirm={() => act(() => api('PUT', `/therapists/${t.id}/active`, { active: !t.active }), `${t.name} ${t.active ? 'พักการใช้งานแล้ว' : 'กลับมาใช้งานแล้ว'}`)}>{t.name} {t.active ? 'จะไม่ขึ้นในคิว แต่ประวัติงานและค่ามือยังอยู่ครบ' : 'จะกลับเข้าระบบจัดคิว'}</ConfirmDialog>;
 }
 
 export function StaffFormDialog({ member: t }: { member?: StaffMember }) {
@@ -37,10 +37,10 @@ export function StaffFormDialog({ member: t }: { member?: StaffMember }) {
     e.preventDefault();
     act(async () => {
       const file = photo.current?.files?.[0], image = file && await toJpeg(file, 900), id = saved.current;
-      const r = await api<{ id: number }>(id ? 'PUT' : 'POST', `/therapists${id ? `/${id}` : ''}`, { ...f.values, age: numberOrNull(f.values.age), years: numberOrNull(f.values.years) });
+      const r = await api<{ id: string }>(id ? 'PUT' : 'POST', `/therapists${id ? `/${id}` : ''}`, { ...f.values, age: numberOrNull(f.values.age), years: numberOrNull(f.values.years) });
       saved.current = r.id;
       if (image) await api('PUT', `/therapists/${r.id}/photo`, image);
-    }, 'บันทึกข้อมูลหมอนวดแล้ว');
+    }, `${t ? 'บันทึกข้อมูลหมอนวดแล้ว' : 'เพิ่มหมอนวดแล้ว'}\n${f.values.name}`);
   };
   return (
     <Modal sub={t ? 'แก้ไขข้อมูลหมอนวด' : 'เพิ่มหมอนวด'} title={t?.name || 'หมอนวดใหม่'} foot={<Button type="submit" form="staff" variant="primary" icon="save" className="max-sm:w-full">บันทึก</Button>}>
@@ -68,7 +68,7 @@ export function UserDialog({ user: u }: { user?: User }) {
   const v = f.values;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    act(() => (u ? api('PUT', `/users/${u.id}`, { name: v.name, active, ...(v.password && { password: v.password }) }) : api('POST', '/users', v)), 'บันทึกบัญชีแล้ว');
+    act(() => (u ? api('PUT', `/users/${u.id}`, { name: v.name, active, ...(v.password && { password: v.password }) }) : api('POST', '/users', v)), `${u ? 'บันทึกบัญชีแล้ว' : 'เพิ่มบัญชีแล้ว'}\n${v.name || u?.username || v.username}`);
   };
   return (
     <Modal sub="บัญชีเข้าใช้ระบบ" title={u ? u.name || u.username : 'เพิ่มบัญชี'} size="s" foot={<Button type="submit" form="user" variant="primary">บันทึก</Button>}>

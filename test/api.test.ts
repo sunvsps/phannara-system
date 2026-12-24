@@ -6,11 +6,12 @@ import { startApp, type Json } from './setup.ts';
 const DAY = '2026-12-15';
 const now = { day: DAY, min: 855 };
 let { db, app, call, ok, login, stop } = {} as Awaited<ReturnType<typeof startApp>>;
-let own: string | undefined, rec: string | undefined, svc: { id: number; name: string; minutes: number }[], th: Record<string, number>;
+let own: string | undefined, rec: string | undefined, svc: { id: string; name: string; minutes: number }[], th: Record<string, string>, promo: Record<string, string>;
 
 const none = { flag: false, conditions: [], note: '' };
 const service = (n: string, m: number) => svc.find((s) => s.name.startsWith(n) && s.minutes === m)!.id;
-const item = (o: object = {}) => ({ customer: 'ทดสอบ', gender: 'F', serviceId: service('Traditional', 60), start: now.min, ...o });
+let guests = 0; // ลูกค้าคนละคน ไม่อย่างนั้นระบบเตือนว่าจองซ้ำ
+const item = (o: object = {}) => ({ customer: `ทดสอบ ${++guests}`, gender: 'F', serviceId: service('Traditional', 60), start: now.min, ...o });
 const walkin = (o: object = {}) => ({ day: DAY, source: 'walkin', items: [item({ health: none, ...o })] });
 
 before(async () => {
@@ -19,6 +20,7 @@ before(async () => {
   rec = await login('reception', 'r');
   const d = await ok(rec, 'GET', '/day');
   svc = d.services;
+  promo = Object.fromEntries((await db.promotion.findMany()).map((p) => [p.name, p.id]));
   th = Object.fromEntries(d.therapists.map((t: Json) => [t.name, t.id]));
   for (const [t, m] of [["P'Som", 640], ["P'In", 645], ["P'May", 650], ["P'Aor", 660]] as const) {
     now.min = m;
@@ -31,7 +33,7 @@ after(() => stop());
 test('สิทธิ์: ต้องล็อกอิน และ Reception ไม่เห็นบัญชีหรือค่ามือ', async () => {
   assert.equal((await call(null, 'GET', '/day')).status, 401);
   assert.equal(await login('owner', 'wrong'), undefined);
-  for (const [m, p, b] of [['GET', `/accounts?day=${DAY}`], ['GET', '/period?from=2026-12-01&to=2026-12-31&by=day'], ['GET', '/courses'], ['GET', '/staff'], ['PUT', '/customers/1', { name: 'x', phone: '', gender: 'F', age: null, country: '', tier: 'VIP Member', notes: '', health: null }], ['POST', '/expenses', { day: DAY, title: 'x', category: 'x', amount: 1, method: 'cash' }], ['DELETE', `/close?day=${DAY}`]] as [string, string, object?][])
+  for (const [m, p, b] of [['GET', `/accounts?day=${DAY}`], ['GET', '/period?from=2026-12-01&to=2026-12-31&by=day'], ['GET', '/staff'], ['PUT', '/customers/00000000-0000-4000-8000-000000000000', { name: 'x', phone: '', gender: 'F', age: null, country: '', tier: 'VIP Member', notes: '', health: null }], ['POST', '/expenses', { day: DAY, title: 'x', category: 'x', amount: 1, method: 'cash' }], ['DELETE', `/close?day=${DAY}`]] as [string, string, object?][])
     assert.equal((await call(rec, m, p, b)).status, 403, p);
 });
 
@@ -42,9 +44,19 @@ test('กดจองพร้อมกันหลายเครื่อง �
   await ok(rec, 'POST', `/jobs/${r.find((x) => x.status === 200).jobs[0].id}/cancel`);
 });
 test('ฐานข้อมูลเองก็กันคิวซ้อน', async () => {
-  const insert = (bed_id: number) => db.job.create({ data: { day: new Date('2030-01-01'), start_min: 700, end_min: 760, minutes: 60, service_name: 'x', kind: 'thai', price: 1, customer: 'x', gender: 'F', therapist_id: 1, bed_id, source: 'booking' } });
-  await insert(1);
-  await assert.rejects(insert(2), (e) => pgError(e).code === '23P01');
+  const insert = (bed_id: string) => db.job.create({ data: { day: new Date('2030-01-01'), start_min: 700, end_min: 760, minutes: 60, service_name: 'x', kind: 'thai', price: 1, customer: 'x', gender: 'F', therapist_id: th["P'Som"], bed_id, source: 'booking' } });
+  const [a, b] = await db.bed.findMany({ take: 2 });
+  await insert(a.id);
+  await assert.rejects(insert(b.id), (e) => pgError(e).code === '23P01');
+});
+
+test('ทุกตารางมี id เป็น UUID และเรียงตาม id ได้ลำดับที่บันทึก', async () => {
+  const bad = await db.$queryRaw<Json[]>`SELECT t.table_name FROM information_schema.tables t WHERE t.table_schema = 'public' AND t.table_name <> '_prisma_migrations' AND NOT EXISTS (
+    SELECT 1 FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0] WHERE i.indrelid = format('public.%I', t.table_name)::regclass AND i.indisprimary AND i.indnatts = 1 AND a.attname = 'id' AND a.atttypid = 'uuid'::regtype)`;
+  assert.deepEqual(bad, []);
+  const ids = (await db.$queryRaw<{ id: string }[]>`SELECT uuid_v7() AS id FROM generate_series(1, 5000)`).map((x) => x.id);
+  assert.deepEqual(ids, [...new Set(ids)].sort());
+  assert.equal((await call(rec, 'POST', '/jobs/1/cancel')).status, 400, 'เลขแบบเดิมใช้ไม่ได้แล้ว');
 });
 
 test('จอง → รอยืนยัน → เช็คอินต้องมี health → เก็บเงิน → บัญชีตรง → ปิดยอด', async () => {
@@ -54,7 +66,7 @@ test('จอง → รอยืนยัน → เช็คอินต้อ�
   assert.deepEqual([b.status, a.revenue, a.openAmount], ['pend', 0, 400]);
   assert.equal((await call(rec, 'POST', `/jobs/${b.id}/pay`, { method: 'cash' })).status, 409);
   assert.equal((await call(rec, 'POST', `/jobs/${b.id}/checkin`, {})).status, 400);
-  await ok(rec, 'POST', `/jobs/${b.id}/checkin`, { health: { flag: true, conditions: ['ตั้งครรภ์'], note: 'เบาๆ' } });
+  await ok(rec, 'POST', `/jobs/${b.id}/checkin`, { health: { flag: true, conditions: ['ตั้งครรภ์'], note: 'เบาๆ', consent: true } });
   assert.equal((await acc()).revenue, 0);
 
   assert.equal((await call(rec, 'POST', '/jobs', { ...walkin(), items: [item()] })).status, 400, 'walk-in ต้องมี health');
@@ -63,7 +75,7 @@ test('จอง → รอยืนยัน → เช็คอินต้อ�
   assert.notEqual(w.therapist, b.therapist);
 
   now.min = 915;
-  const paid = await Promise.all([1, 2, 3].map(() => call(rec, 'POST', `/jobs/${b.id}/pay`, { method: 'cash', promotionId: 2 })));
+  const paid = await Promise.all([1, 2, 3].map(() => call(rec, 'POST', `/jobs/${b.id}/pay`, { method: 'cash', promotionId: promo['Home Stay Guest 10% Off'] })));
   assert.deepEqual(paid.map((x) => x.status).sort(), [200, 409, 409], 'กดซ้ำไม่คิดเงินซ้ำ');
   assert.equal((await call(own, 'POST', '/close', { day: DAY, counted: {}, expected: {} })).status, 400);
   await ok(rec, 'POST', `/jobs/${w.id}/pay`, { method: 'promptpay' });
@@ -110,9 +122,13 @@ test('คอร์ส: รับเงินวันขาย ตัดคร�
   const acc = () => ok(own, 'GET', `/accounts?day=${DAY}`);
   const before = await acc();
   const cu = await ok(own, 'POST', '/customers', { name: 'คุณคอร์ส', phone: '081-000-0001', gender: 'M', age: 40, country: 'Thailand', tier: 'Gold Member', notes: '', health: null });
-  const body = { customerId: cu.id, package: 'นวดไทย', total: 10, price: 3300, expires: '2027-12-15', method: 'cash', promotionId: 4 };
+  const body = { customerId: cu.id, package: 'นวดไทย', total: 10, price: 3300, expires: '2027-12-15', method: 'cash', promotionId: promo['Package 10 แถม 1'] };
   assert.equal((await call(rec, 'POST', '/courses', body)).status, 403);
   const k = await ok(own, 'POST', '/courses', body);
+  // Reception ดูคอร์สและโปรโมชั่นได้ แต่แก้ไม่ได้
+  const seen = await ok(rec, 'GET', '/courses'), promo1 = seen.promotions[0].id;
+  assert.ok(seen.courses.some((c) => c.id === k.id));
+  for (const [m, p, b] of [['POST', `/courses/${k.id}/adjust`, { delta: -1 }], ['DELETE', `/courses/${k.id}`], ['PUT', `/promotions/${promo1}/active`, { active: false }], ['POST', '/promotions', { name: 'x', detail: '', pct: 5, tier: null, fromMin: null, toMin: null, kinds: null }]] as [string, string, object?][]) assert.equal((await call(rec, m, p, b)).status, 403, p);
   assert.equal(k.total, 11, '10 แถม 1');
   let a = await acc();
   assert.deepEqual([a.revenue - before.revenue, a.expected.cash - before.expected.cash], [3300, 3300]);
@@ -123,8 +139,8 @@ test('คอร์ส: รับเงินวันขาย ตัดคร�
   const { jobs: [j] } = await ok(rec, 'POST', '/jobs', walkin({ customer: 'คุณคอร์ส', customerId: cu.id, gender: 'M' }));
   const { jobs: [x] } = await ok(rec, 'POST', '/jobs', walkin({ customer: 'คนอื่น' }));
   assert.equal((await call(rec, 'POST', `/jobs/${x.id}/pay`, { method: 'course', courseId: k.id })).status, 400, 'ตัดคอร์สคนอื่นไม่ได้');
-  assert.equal((await call(rec, 'POST', `/jobs/${x.id}/pay`, { method: 'cash', promotionId: 3 })).status, 409, 'ไม่ใช่ Gold ใช้โปร Gold ไม่ได้');
-  assert.equal((await call(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'cash', promotionId: 1 })).status, 409, 'นอกเวลา Happy Hour');
+  assert.equal((await call(rec, 'POST', `/jobs/${x.id}/pay`, { method: 'cash', promotionId: promo['Gold Member 10%'] })).status, 409, 'ไม่ใช่ Gold ใช้โปร Gold ไม่ได้');
+  assert.equal((await call(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'cash', promotionId: promo['Happy Hour 10% (11:00–13:00)'] })).status, 409, 'นอกเวลา Happy Hour');
   await ok(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'course', courseId: k.id });
   a = await acc();
   assert.deepEqual([a.revenue - paid.revenue, a.commission - paid.commission], [0, 120], 'ค่ามือ 40% ของ 300');
@@ -132,7 +148,7 @@ test('คอร์ส: รับเงินวันขาย ตัดคร�
   assert.equal(await left(), 10);
   await ok(own, 'DELETE', `/jobs/${j.id}/pay`);
   assert.equal(await left(), 11);
-  await ok(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'cash', promotionId: 3 });
+  await ok(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'cash', promotionId: promo['Gold Member 10%'] });
   assert.equal((await ok(own, 'DELETE', `/courses/${k.id}`)).voided, true);
   assert.equal((await acc()).courseRevenue, 0, 'ยกเลิกการขายที่ยังไม่ใช้ รายรับออก');
   const h = await ok(own, 'GET', `/customers/${cu.id}`);
@@ -143,7 +159,7 @@ test('คอร์ส: รับเงินวันขาย ตัดคร�
 test('Session Detail: แก้ไขงาน ราคาแก้ได้เฉพาะเจ้าของร้าน และค่ามือย้ายตามหมอ', async () => {
   const { jobs: [j] } = await ok(rec, 'POST', '/jobs', walkin({ therapistId: th["P'Som"] }));
   assert.equal((await call(rec, 'PUT', `/jobs/${j.id}`, { price: 1 })).status, 403);
-  await ok(rec, 'PUT', `/jobs/${j.id}`, { oil: 'Plumeria', note: 'เน้นไหล่', health: { flag: true, conditions: ['ตั้งครรภ์'], note: '' } });
+  await ok(rec, 'PUT', `/jobs/${j.id}`, { oil: 'Plumeria', note: 'เน้นไหล่', health: { flag: true, conditions: ['ตั้งครรภ์'], note: '', consent: true } });
   await ok(rec, 'POST', `/jobs/${j.id}/pay`, { method: 'cash' });
   assert.equal((await call(rec, 'PUT', `/jobs/${j.id}`, { oil: 'x' })).status, 403);
   const earned = async (t) => (await ok(own, 'GET', `/accounts?day=${DAY}`)).therapists.find((x) => x.name === t).earned;
@@ -195,7 +211,7 @@ test('จุดที่ผู้ทดสอบ Reception ติด: มาถ�
   const a = await add('walkin', { therapistId: som });
   const b = await add('booking', { therapistId: som, start: 725, phone: '081-11', customer: 'คุณนภา' });
   now.min = 690;
-  const sick = { flag: true, conditions: ['ตั้งครรภ์'], note: '' };
+  const sick = { flag: true, conditions: ['ตั้งครรภ์'], note: '', consent: true };
   assert.equal((await ok(rec, 'POST', `/jobs/${b.id}/checkin`, { health: sick })).waiting, true);
   let j = await get(b.id);
   assert.deepEqual([j.status, j.here_min, j.health.flag], ['pend', 690, true], 'มาถึงแล้ว ข้อมูลสุขภาพไม่หาย');
@@ -223,7 +239,7 @@ test('จุดที่ผู้ทดสอบ Reception ติด: มาถ�
 
   // หมอเต็ม: บอกเวลาเร็วสุดที่จองได้จริง
   for (const n of ["P'Aor", "P'May", "P'In"]) await add('booking', { therapistId: th[n], start: 725 });
-  const p = await ok(rec, 'POST', '/preview', { day: D2, source: 'walkin', items: [item({ gender: 'M', rush: true })] });
+  const p = await ok(rec, 'POST', '/preview', { day: D2, source: 'walkin', items: [item({ gender: 'M' })] });
   assert.ok(p.results[0].error);
   assert.equal(p.hint.short.minutes, 35);
   assert.equal(p.hint.earliest.start, 750);
@@ -304,7 +320,7 @@ test('รายงาน: ยอดตรงกับหน้าบัญชี
 });
 
 test('ข้อควรระวังเดิมไม่ถูกทับด้วย "ไม่มี" เมื่อพิมพ์ชื่อลูกค้าเก่าเอง', async () => {
-  const flagged = { flag: true, conditions: ['ปัญหาหัวใจ'], note: '' };
+  const flagged = { flag: true, conditions: ['ปัญหาหัวใจ'], note: '', consent: true };
   const c = { name: 'Old Friend', phone: '0891112222', gender: 'F', age: null, country: '', tier: 'Standard Guest', notes: '', health: flagged };
   await ok(own, 'POST', '/customers', c);
   const { today, services: [sv] } = await ok(rec, 'GET', '/day');
@@ -312,4 +328,152 @@ test('ข้อควรระวังเดิมไม่ถูกทับ�
   const r = await ok(rec, 'POST', '/jobs', { day: today, source: 'walkin', items: [{ customer: 'old friend', phone: '089-111-2222', gender: 'F', serviceId: sv.id, start: now.min, health: { flag: false, conditions: [], note: '' } }] });
   const j = (await ok(rec, 'GET', '/day')).jobs.find((x) => x.id === r.jobs[0].id);
   assert.deepEqual([j.health, j.known_health], [flagged, flagged]);
+});
+
+test('รายชื่อลูกค้า: กรองสมาชิกกับลูกค้าทั่วไป ใช้ร่วมกับค้นหาได้', async () => {
+  const c = { phone: '', gender: 'F', age: null, country: 'Filterland', notes: '', health: null };
+  for (const tier of ['Standard Guest', 'Walk-in Guest', 'Silver Member', 'Gold Member', 'VIP Member']) await ok(own, 'POST', '/customers', { ...c, name: `กรอง ${tier}`, tier });
+  const tiers = async (q: string) => (await ok(rec, 'GET', `/customers?${q}`)).customers.map((x: Json) => x.tier).sort();
+  const members = ['Gold Member', 'Silver Member', 'VIP Member'], guests = ['Standard Guest', 'Walk-in Guest'];
+  assert.deepEqual(await tiers('q=filterland&group=member'), members);
+  assert.deepEqual(await tiers('q=filterland&group=guest'), guests);
+  assert.deepEqual(await tiers('q=filterland'), [...members, ...guests].sort());
+  assert.ok((await tiers('group=member')).every((t: string) => members.includes(t)));
+  assert.equal((await call(rec, 'GET', '/customers?group=x')).status, 400);
+});
+
+test('โปรแกรมและราคา: เจ้าของร้านแก้ได้ คิวเดิมและบัญชีไม่เปลี่ยน', async () => {
+  const list = async (): Promise<Json[]> => (await ok(own, 'GET', '/programs')).programs;
+  const find = async (name: string) => (await list()).find((p) => p.name === name);
+  const menu = async (name: string) => (await ok(rec, 'GET', '/day')).services.filter((s: Json) => s.name === name).map((s: Json) => [s.minutes, s.price, s.kind]);
+  const opt = (...o: [number, number][]) => o.map(([minutes, price]) => ({ minutes, price }));
+  const stone = { name: 'Hot Stone  หินร้อน', kind: 'thai', options: opt([90, 900], [60, 700]) };
+
+  for (const [m, p, b] of [['GET', '/programs'], ['POST', '/programs', stone], ['PUT', '/programs/00000000-0000-4000-8000-000000000000', stone], ['PUT', '/programs/00000000-0000-4000-8000-000000000000/active', { active: false }]] as [string, string, object?][]) assert.equal((await call(rec, m, p, b)).status, 403);
+  await ok(own, 'POST', '/programs', stone);
+  const p = await find('Hot Stone หินร้อน');
+  assert.deepEqual([p.options, p.active], [opt([60, 700], [90, 900]), true]);
+  assert.equal((await call(own, 'POST', '/programs', stone)).status, 409, 'ชื่อซ้ำ');
+  assert.equal((await call(own, 'PUT', `/programs/${p.id}`, { ...stone, name: 'Traditional Massage นวดแผนโบราณ' })).status, 409, 'เปลี่ยนชื่อไปซ้ำ');
+  for (const options of [[], opt([60, 0]), opt([60, 1.5]), opt([0, 100]), opt([60, 1], [60, 2])]) assert.equal((await call(own, 'POST', '/programs', { ...stone, name: 'x', options })).status, 400);
+  assert.equal((await call(own, 'POST', '/programs', { ...stone, name: '  ' })).status, 400);
+
+  // ลงคิวไว้ที่ราคาเดิม แล้วเจ้าของร้านแก้ชื่อ ราคา ประเภท เพิ่มและเอาเวลาออก
+  const day = '2027-01-20', serviceId = (await ok(rec, 'GET', '/day')).services.find((s: Json) => s.name === p.name && s.minutes === 60).id;
+  const { jobs: [j] } = await ok(rec, 'POST', '/jobs', { day, source: 'booking', items: [item({ serviceId, start: 700 })] });
+  const before = await ok(own, 'GET', '/period?from=2026-12-01&to=2027-01-31&by=day');
+  await ok(own, 'PUT', `/programs/${p.id}`, { name: 'Stone หินร้อน', kind: 'oil', options: opt([60, 750], [120, 1300]) });
+  assert.deepEqual([await menu(p.name), await menu('Stone หินร้อน')], [[], [[60, 750, 'oil'], [120, 1300, 'oil']]]);
+  const old = (await ok(rec, 'GET', `/day?day=${day}`)).jobs.find((x: Json) => x.id === j.id);
+  assert.deepEqual([old.service_name, old.price, old.kind], [p.name, 700, 'thai']);
+  assert.deepEqual(await ok(own, 'GET', '/period?from=2026-12-01&to=2027-01-31&by=day'), before);
+  const { jobs: [n] } = await ok(rec, 'POST', '/jobs', { day, source: 'booking', items: [item({ serviceId, start: 800 })] });
+  assert.equal((await ok(rec, 'GET', `/day?day=${day}`)).jobs.find((x: Json) => x.id === n.id).price, 750);
+
+  // ปิดขายแล้ว Reception ลงไม่ได้ และต้องเหลือเปิดขายอย่างน้อยหนึ่งตัว
+  const { id } = await find('Stone หินร้อน');
+  await ok(own, 'PUT', `/programs/${id}/active`, { active: false });
+  assert.deepEqual(await menu('Stone หินร้อน'), []);
+  assert.equal((await call(rec, 'POST', '/jobs', { day, source: 'booking', items: [item({ serviceId, start: 900 })] })).status, 400);
+  await ok(own, 'PUT', `/programs/${id}`, { name: 'Stone หินร้อน', kind: 'oil', options: opt([60, 750], [90, 990]) });
+  assert.deepEqual(await menu('Stone หินร้อน'), [], 'แก้ตอนปิดขาย เวลาใหม่ต้องปิดด้วย');
+  const others = (await list()).filter((x) => x.active);
+  for (const x of others.slice(1)) await ok(own, 'PUT', `/programs/${x.id}/active`, { active: false });
+  assert.equal((await call(own, 'PUT', `/programs/${others[0].id}/active`, { active: false })).status, 409);
+  for (const x of others.slice(1)) await ok(own, 'PUT', `/programs/${x.id}/active`, { active: true });
+
+  const edit = (await ok(own, 'GET', '/audit?kind=admin')).rows.find((r: Json) => r.action === 'program.edit' && r.detail.from.name === p.name);
+  assert.deepEqual([edit.detail.from.options, edit.detail.to.options], [opt([60, 700], [90, 900]), opt([60, 750], [120, 1300])]);
+});
+
+test('ตอกบัตร: ออกงานหลังปิดยอดได้ เจ้าของร้านแก้เวลาย้อนหลังได้ Reception แก้ไม่ได้', async () => {
+  const D = '2027-02-02', May = th["P'May"], fix = (o: object = {}) => ({ day: D, therapistId: May, arrived: 640, left_at: 1200, ...o });
+  const row = async () => (await ok(own, 'GET', '/attendance?month=2027-02')).rows.find((r: Json) => r.therapist_id === May && r.day === D);
+  const punch = (action: string) => call(rec, 'PUT', '/attendance', { therapistId: May, action });
+  Object.assign(now, { day: D, min: 650 });
+  assert.equal((await punch('arrive')).status, 200);
+  now.min = 700;
+  await punch('arrive');
+  assert.deepEqual([(await row()).arrived, (await row()).left_at], [650, null], 'ตอกเข้าซ้ำ เวลาแรกไม่เปลี่ยน');
+
+  await db.closing.create({ data: { day: new Date(D), expected: {}, counted: {}, diff: 0, closed_by: (await db.user.findFirstOrThrow()).id } });
+  now.min = 1265;
+  assert.equal((await punch('undo')).status, 409, 'ปิดยอดแล้วลบเวลาเข้าไม่ได้');
+  assert.equal((await punch('leave')).status, 200);
+  assert.equal((await row()).left_at, 1265);
+
+  assert.equal((await call(rec, 'PUT', '/attendance/fix', fix())).status, 403);
+  assert.equal((await call(rec, 'GET', '/attendance?month=2027-02')).status, 403);
+  await ok(own, 'PUT', '/attendance/fix', fix());
+  assert.deepEqual([(await row()).arrived, (await row()).left_at], [640, 1200]);
+  for (const bad of [{ left_at: 640 }, { left_at: 600 }, { left_at: 1270 }, { day: '2027-02-03' }]) assert.equal((await call(own, 'PUT', '/attendance/fix', fix(bad))).status, 400, JSON.stringify(bad));
+  await ok(own, 'PUT', '/attendance/fix', fix({ day: '2027-02-01', left_at: null }));
+  assert.equal((await ok(own, 'GET', '/attendance?month=2027-02')).rows.length, 2);
+  assert.equal((await call(own, 'GET', '/attendance?month=2027-13')).status, 400);
+  const a = (await ok(own, 'GET', '/audit?kind=queue')).rows.filter((r: Json) => r.action === 'attendance.fix');
+  assert.deepEqual([a[1].detail.from, a[1].detail.to, a[1].therapist], ['10:50–21:05', '10:40–20:00', "P'May"]);
+});
+
+test('ความยินยอม: เก็บรายละเอียดสุขภาพได้เมื่อลูกค้ายินยอมเท่านั้น', async () => {
+  const c = { name: 'Consent', phone: '0890000001', gender: 'F', age: null, country: '', tier: 'Standard Guest', notes: '' };
+  const sick = { flag: true, conditions: ['ตั้งครรภ์'], note: 'เบาๆ' };
+  assert.equal((await call(own, 'POST', '/customers', { ...c, health: sick })).status, 400);
+  const { id } = await ok(own, 'POST', '/customers', { ...c, health: { ...sick, consent: true } });
+  const saved = async () => (await ok(own, 'GET', `/customers/${id}`)).health;
+  await ok(own, 'PUT', `/customers/${id}`, c);
+  assert.deepEqual(await saved(), { ...sick, consent: true }, 'แก้เรื่องอื่นแล้วข้อมูลสุขภาพยังอยู่');
+  await ok(own, 'PUT', `/customers/${id}`, { ...c, health: { ...sick, consent: false } });
+  assert.deepEqual(await saved(), { flag: true, conditions: [], note: '', consent: false }, 'ถอนความยินยอมแล้วรายละเอียดหายไป');
+});
+
+test('จองซ้ำ: คนเดิมเวลาเดิมต้องยืนยันก่อน คนละเวลาหรือคนละเบอร์ลงได้เลย', async () => {
+  const D5 = '2027-03-20';
+  const book = (o: object, extra: object = {}) => call(rec, 'POST', '/jobs', { day: D5, source: 'booking', items: [item({ customer: 'คุณซ้ำ', phone: '081-555-0001', start: 720, ...o })], ...extra });
+  assert.equal((await book({})).status, 200);
+  const again = await book({ customer: ' คุณซ้ำ ', phone: '0815550001', start: 750 });
+  assert.deepEqual([again.status, again.code], [409, 'DUPLICATE']);
+  assert.match(again.error, /12:00/);
+  assert.equal((await book({ start: 780 })).status, 200);
+  assert.equal((await book({ phone: '081-555-0002' })).status, 200);
+  assert.equal((await book({}, { allowDuplicate: true })).status, 200);
+});
+
+test('ลบข้อมูลลูกค้า: ข้อมูลส่วนตัวหายทุกที่ แต่งานและยอดเงินยังอยู่', async () => {
+  const D6 = '2027-03-21', name = 'คุณขอลบ', secret = 'แพ้น้ำมันมะพร้าว';
+  const { jobs: [j] } = await ok(rec, 'POST', '/jobs', { day: D6, source: 'booking', items: [item({ customer: name, phone: '0815559999', start: 720, note: secret })] });
+  const { customer_id: id } = await db.job.findUniqueOrThrow({ where: { id: j.id } });
+  assert.equal((await call(rec, 'DELETE', `/customers/${id}`)).status, 403);
+  assert.match((await call(own, 'DELETE', `/customers/${id}`)).error, /คิวที่ไม่เสร็จ/);
+  await ok(rec, 'PUT', `/jobs/${j.id}`, { oil: 'Rose', health: { flag: true, conditions: ['ตั้งครรภ์'], note: secret, consent: true } });
+  await db.audit.updateMany({ where: { action: 'job.edit', detail: { path: ['jobId'], equals: j.id } }, data: { detail: { jobId: j.id, to: { customer: name, note: secret, start: 720 } } } });
+  await db.jobForm.create({ data: { job_id: j.id, image: Buffer.from([0xff, 0xd8, 0xff]) } });
+  await db.job.update({ where: { id: j.id }, data: { status: 'paid', net: 400, commission: 160, pay_method: 'cash' } });
+  const k = await db.course.create({ data: { customer_id: id!, package: 'นวดไทย', total: 10, remaining: 3, price: 3300, sold_day: new Date(DAY), expires: new Date('2027-12-31') } });
+  assert.match((await call(own, 'DELETE', `/customers/${id}`)).error, /คอร์สเหลือ/);
+  await db.course.update({ where: { id: k.id }, data: { active: false } });
+  await ok(own, 'DELETE', `/customers/${id}`);
+  const after = await db.job.findUniqueOrThrow({ where: { id: j.id } });
+  assert.deepEqual([after.customer, after.note, after.customer_id, after.net, after.status], ['ลูกค้าที่ลบข้อมูลแล้ว', '', null, 400, 'paid']);
+  assert.equal(await db.jobForm.count({ where: { job_id: j.id } }), 0);
+  const [{ dump }] = await db.$queryRaw<[{ dump: string }]>`SELECT concat((SELECT json_agg(c) FROM customers c), (SELECT json_agg(j) FROM jobs j), (SELECT json_agg(a) FROM audit a), (SELECT json_agg(l) FROM course_log l)) AS dump`;
+  for (const x of [name, secret, '0815559999']) assert.ok(!dump.includes(x), `ยังเหลือ ${x}`);
+  assert.ok(!(await ok(own, 'GET', '/customers')).customers.some((c: Json) => c.id === id), 'ไม่อยู่ในรายชื่อ');
+  assert.equal((await ok(own, 'GET', '/audit?kind=admin')).rows[0].action, 'customer.delete');
+  const plain = await ok(own, 'POST', '/customers', { name: 'ไม่มีคอร์ส', phone: '', gender: 'F', age: null, country: '', tier: 'Standard Guest', notes: '', health: null });
+  await ok(own, 'DELETE', `/customers/${plain.id}`);
+  assert.equal((await call(own, 'GET', `/customers/${plain.id}`)).status, 404);
+});
+
+test('เดารหัส: เปลี่ยน IP ทุกครั้งก็ยังโดนจำกัดตามชื่อผู้ใช้ และข้อความเป็นภาษาไทย', async () => {
+  const tryLogin = async (username: string, password: string, remoteAddress: string) => { const r = await app.inject({ method: 'POST', url: '/api/login', remoteAddress, payload: { username, password } }); return { status: r.statusCode, error: r.json().error }; };
+  await ok(own, 'POST', '/users', { username: 'guessme', password: 'right-pass-1', name: 'x', role: 'reception' });
+  for (let i = 0; i < 9; i++) assert.equal((await tryLogin('guessme', 'bad', `10.1.0.${i}`)).status, 401);
+  assert.equal((await tryLogin('guessme', 'right-pass-1', '10.1.1.1')).status, 200, 'ใส่ถูกแล้วเริ่มนับใหม่');
+  for (let i = 0; i < 10; i++) assert.equal((await tryLogin(' GuessMe ', 'bad', `10.2.0.${i}`)).status, 401);
+  const blocked = await tryLogin('guessme', 'right-pass-1', '10.3.0.1');
+  assert.equal(blocked.status, 429);
+  assert.match(blocked.error, /ผิดหลายครั้งเกินไป รอ \d นาที/);
+  let last = { status: 0, error: '' };
+  for (let i = 0; i < 11; i++) last = await tryLogin(`nobody${i}`, 'bad', '10.4.0.1');
+  assert.deepEqual([last.status, last.error], [429, 'ลองหลายครั้งเกินไป รอ 5 นาทีแล้วลองใหม่']);
 });

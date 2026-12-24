@@ -7,6 +7,12 @@ export const statusOf = (j: Job) => (j.status === 'pend' && j.here_min != null ?
 /** เวลาที่งานถัดไปจะเสร็จ (Infinity ถ้าไม่มีใครนวดอยู่) */
 export const nextEnd = (jobs: Job[]) => Math.min(...jobs.filter((j) => j.status === 'in').map((j) => j.end_min));
 export const totalNet = (jobs: Job[]) => sum(jobs, netOf);
+/** ค้นงานจากชื่อลูกค้า เบอร์ หมอนวด หรือโปรแกรม พิมพ์เบอร์มีขีดหรือเว้นวรรคก็เจอ */
+export function searchJobs(jobs: Job[], text: string) {
+  const words = text.trim().toLowerCase(), digits = /^[\d\s-]+$/.test(words) ? words.replace(/\D/g, '') : '';
+  if (!words) return jobs;
+  return jobs.filter((j) => [j.customer, j.phone, j.therapist, j.therapist_nick, j.service_name].some((v) => v?.toLowerCase().includes(words)) || (digits !== '' && !!j.phone?.replace(/\D/g, '').includes(digits)));
+}
 /** งานที่ยังใช้หมอนวดหรือเตียงเดียวกันอยู่ */
 export const blockerOf = (jobs: Job[], j: Job) => jobs.find((x) => x.id !== j.id && x.status === 'in' && (x.therapist_id === j.therapist_id || x.bed_id === j.bed_id));
 
@@ -25,9 +31,5 @@ export const canUsePromotion = (p: Promotion, j: Job) => p.active && (!p.tier ||
 export const discounted = (price: number, pct: number) => Math.round(price * (100 - pct) / 100);
 /** สมาชิกมีส่วนลดของระดับตัวเอง เลือกไว้ให้ก่อน เปลี่ยนได้ */
 export const defaultPromotion = (promotions: Promotion[], j: Job) => (j.status === 'paid' ? j.promo_id : promotions.find((p) => p.tier && canUsePromotion(p, j))?.id ?? null);
-
-const range = (n: number, f: (i: number) => number, extra: number) => [...new Set([...Array.from({ length: n }, (_, i) => f(i)), extra])].sort((a, b) => a - b);
-export const hourOptions = (h: number): [number, string][] => range(10, (i) => i + 11, h).map((x) => [x, `${x} น.`]);
-export const minuteOptions = (m: number): [number, string][] => range(12, (i) => i * 5, m).map((x) => [x, `${String(x).padStart(2, '0')} นาที`]);
 
 export const isToday = (d: Day) => d.day === d.today;

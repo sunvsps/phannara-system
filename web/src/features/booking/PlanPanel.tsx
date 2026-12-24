@@ -8,6 +8,7 @@ import type { Booking } from './useBooking';
 export function PlanPanel({ booking: b }: { booking: Booking }) {
   return (
     <section aria-label="ระบบจัดคิวให้" aria-live="polite" className="p-4 rounded-lg bg-secondary-container border border-shining-gold"><p className="mut mb-1">ระบบจัดคิวให้</p>
+      {b.removed && b.all.length < 8 && <p className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-shining-gold/60"><span>ลบ {b.removed.customer.trim()} แล้ว</span><Button small icon="undo" onClick={b.undoRemove}>เลิกทำ</Button></p>}
       {b.error ? <b className="text-error">{messageOf(b.error)}</b> : b.results.length ? <>{b.results.map((r, i) => <PlanRow key={i} result={r} index={i} booking={b} />)}{b.plan?.hint && <HintBox hint={b.plan.hint} many={b.all.length > 1} onUse={b.useHint} />}</> : <span className="mut">กำลังจัดคิว</span>}
     </section>
   );
@@ -21,7 +22,7 @@ function PlanRow({ result: r, index: i, booking: b }: { result: PreviewResult; i
         {r.error ? <b className="text-error">{r.error}</b> : <><b className="text-title-md">{r.therapist} • {r.bed}</b><br /><span className="num">{time(r.start)}–{time(r.end)}</span>{r.wait > 0 && <span className="mut"> รอ {r.wait} นาที เพราะ {r.therapist} ถึงคิวก่อน</span>}</>}
         {r.ask && <><p className="text-error font-semibold mt-1">ไม่มีหมอนวดหญิงว่างเวลานี้{r.waitUntil ? ` หรือรอถึง ${time(r.waitUntil)}` : ''}</p><Checkbox checked={Boolean(b.all[i].acceptMale)} onChange={(on) => b.setAcceptMale(i, on)}>ถามแล้ว ลูกค้ารับหมอนวดชายได้</Checkbox></>}
       </div>
-      <div className="flex items-center gap-2">{!r.error && <span className="num text-title-md">{baht(r.price)}</span>}{i < b.group.length && <><Button small onClick={() => b.editGuest(i)}>แก้</Button><Button small onClick={() => b.removeGuest(i)}>ลบ</Button></>}</div>
+      <div className="flex items-center gap-2">{!r.error && <span className="num text-title-md">{baht(r.price)}</span>}{i < b.group.length && <><Button small aria-label={`แก้ ${b.all[i].customer.trim()}`} onClick={() => b.editGuest(i)}>แก้</Button><Button small aria-label={`ลบ ${b.all[i].customer.trim()}`} onClick={() => b.removeGuest(i)}>ลบ</Button></>}</div>
     </div>
   );
 }
