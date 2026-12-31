@@ -41,6 +41,7 @@ interface PickerProps { text: string; onPick: (c: Customer) => void; /** ไม�
 export function CustomerPicker({ text, onPick, onNew, off, min = MIN, className = '', children, beside }: PickerProps) {
   const box = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const { clear } = useNotice();
   const typed = text.trim(), q = useDebounced(typed);
   const active = open && !off && typed.length >= min;
   const { data, isError } = useQuery({ ...search(q), enabled: active && q.length >= min, refetchInterval: false, placeholderData: keepPreviousData });
@@ -49,13 +50,17 @@ export function CustomerPicker({ text, onPick, onNew, off, min = MIN, className 
   useEffect(() => {
     if (!active) return;
     const leave = (e: Event) => { const t = e.target as Node; if (!list.current?.contains(t) && !(t instanceof HTMLInputElement && box.current?.contains(t))) setOpen(false); };
+    // แตะปุ่มใน Safari โฟกัสไปที่ <dialog> ที่ครอบอยู่ก่อนเกิด click ถ้าปิดตอนนั้นปุ่มหายไปและเลือกไม่ติด
+    const refocus = (e: Event) => { if (!(e.target as Node).contains(box.current)) leave(e); };
     document.addEventListener('pointerdown', leave);
-    document.addEventListener('focusin', leave);
-    return () => { document.removeEventListener('pointerdown', leave); document.removeEventListener('focusin', leave); };
+    document.addEventListener('focusin', refocus);
+    return () => { document.removeEventListener('pointerdown', leave); document.removeEventListener('focusin', refocus); };
   }, [active]);
   const show = (e: { target: EventTarget }) => { if (e.target instanceof HTMLInputElement) setOpen(true); };
   /** รายชื่อหายไปแล้วโฟกัสต้องไม่หลุด กลับไปที่ช่องที่พิมพ์ */
   const shut = () => { if (list.current?.contains(document.activeElement)) box.current?.querySelector('input')?.focus(); setOpen(false); };
+  /** เลือกแล้ว ปิดรายชื่อและเอาคำเตือนให้เลือกออก */
+  const choose = (done: () => void) => { setOpen(false); clear('bad'); done(); };
   return (
     <div ref={box} className={`relative ${className}`} onFocus={show} onInput={show} onClick={show}
       onKeyDown={(e) => { if (active && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } }}>
@@ -63,9 +68,9 @@ export function CustomerPicker({ text, onPick, onNew, off, min = MIN, className 
       {active && (onNew || n > 0) && <div ref={list} role="group" aria-label="เลือกลูกค้า" className="absolute z-[4] inset-x-0 top-full mt-1 rounded-lg border-2 border-secondary bg-surface overflow-hidden shadow-lg">
         <p role="status" className="mut px-3 py-1.5 border-b border-outline-variant">{isError ? 'ค้นหาลูกค้าเดิมไม่ได้' : !data ? 'กำลังค้นหา' : n ? `ลูกค้าเดิม ${n} คน${LIMITS.includes(n) ? 'ขึ้นไป' : ''}${n > 3 ? ' เลื่อนดูได้ หรือพิมพ์เพิ่มให้แคบลง' : ''}` : 'ไม่พบลูกค้าเดิม'}</p>
         <div className="max-h-[188px] overflow-y-auto overscroll-contain divide-y divide-outline-variant">{found.map((c) => (
-          <button key={c.id} type="button" onClick={() => { setOpen(false); onPick(c); }} className="w-full min-h-[54px] px-3 py-1.5 flex items-center gap-2.5 text-left hover:bg-secondary-container focus-visible:bg-secondary-container focus-visible:outline-offset-[-4px]">
+          <button key={c.id} type="button" onClick={() => choose(() => onPick(c))} className="w-full min-h-[54px] px-3 py-1.5 flex items-center gap-2.5 text-left hover:bg-secondary-container focus-visible:bg-secondary-container focus-visible:outline-offset-[-4px]">
             <Icon name="person" className="text-secondary" /><span className="min-w-0 flex-1"><span className="block truncate text-label-lg">{c.name}</span><span className="block truncate mut">{[c.phone, c.tier].filter(Boolean).join(' • ')}</span>{c.courses.length > 1 && <span className="block mut">{coursesText(c.courses)}</span>}</span><CourseTag courses={c.courses} /></button>))}</div>
-        <button type="button" onClick={() => { if (onNew) { setOpen(false); onNew(); } else shut(); }} className="w-full min-h-[48px] px-3 py-1.5 flex items-center gap-2.5 text-left text-label-lg border-t-2 border-shining-gold bg-secondary-container focus-visible:outline-offset-[-4px]">
+        <button type="button" onClick={() => { if (onNew) choose(onNew); else shut(); }} className="w-full min-h-[48px] px-3 py-1.5 flex items-center gap-2.5 text-left text-label-lg border-t-2 border-shining-gold bg-secondary-container focus-visible:outline-offset-[-4px]">
           <Icon name={onNew ? 'person_add' : 'close'} className="text-secondary" /><span className="min-w-0 truncate">{onNew ? `เพิ่ม “${typed}” เป็นลูกค้าใหม่` : 'ไม่ใช่คนเหล่านี้'}</span></button>
       </div>}
       {beside}
