@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { accounts, day, job, therapist } from '../test/fixtures';
@@ -348,6 +348,24 @@ describe('คอร์สของลูกค้า', () => {
     const [item] = sent.find((x) => x.path === '/jobs')!.body!.items as Record<string, unknown>[];
     expect(item.customer).toBe('คุณสม');
     expect(item.customerId).toBeUndefined();
+  });
+  it.each([[/คุณสมหวัง/, /คุณสมหวัง.*ลูกค้าเดิม/, '081-234-5678'], [/เพิ่ม “คุณสม” เป็นลูกค้าใหม่/, /คุณสม.*ลูกค้าใหม่/, '']])('Safari บน iPhone ย้ายโฟกัสไปที่หน้าต่างตอนแตะ ต้องยังเลือก %s ได้ และคำเตือนหายไป', async (option, chosen, phone) => {
+    const slot = { therapist: "P'Som", bed: 'เตียงไทย 1', start: 855, end: 915, price: 400, wait: 0 };
+    renderApp('/reception/queue', { 'GET /me': RECEPTION, 'GET /day': day(), 'GET /customers': { customers: [known], tiers: [] }, 'POST /preview': { hint: null, results: [slot], line: [], beds: [] } });
+    await userEvent.click((await screen.findAllByRole('button', { name: /ลงคิว/ }))[0]);
+    const modal = await dialog(), box = within(modal);
+    await userEvent.type(box.getByLabelText(/ชื่อลูกค้า/), 'คุณสม');
+    await userEvent.click(box.getByRole('button', { name: /ตรวจสอบก่อนบันทึก/ }));
+    expect(await box.findByText(/มีลูกค้าเดิมชื่อใกล้เคียง/)).toBeInTheDocument();
+    const button = await box.findByRole('button', { name: option }, { timeout: 3000 });
+    // ปุ่มไม่รับโฟกัสจากการแตะ โฟกัสจึงไปที่ <dialog tabindex="-1"> ก่อนเกิด click
+    fireEvent.pointerDown(button);
+    act(() => modal.focus());
+    expect(button).toBeInTheDocument();
+    fireEvent.click(button);
+    expect(box.getByRole('group', { name: 'ลูกค้าที่เลือก' })).toHaveTextContent(chosen);
+    expect(box.getByLabelText(/เบอร์/)).toHaveValue(phone);
+    expect(box.queryByText(/มีลูกค้าเดิมชื่อใกล้เคียง/)).not.toBeInTheDocument();
   });
   it('Esc ปิดแค่รายชื่อ ฟอร์มยังอยู่', async () => {
     renderApp('/reception/queue', { 'GET /me': RECEPTION, 'GET /day': day(), 'GET /customers': { customers: [known], tiers: [] }, 'POST /preview': { hint: null, results: [], line: [], beds: [] } });
